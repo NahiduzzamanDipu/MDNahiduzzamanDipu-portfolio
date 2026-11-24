@@ -72,7 +72,6 @@
           <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}" data-nav="{{ s.id }}">{{ s.label }}</a>
         {% endif %}{% endfor %}
         <a href="{% url 'portfolio:github' %}" data-nav="github">GitHub stars</a>
-        <a href="{% url 'portfolio:blog' %}" data-nav="blog">Writing</a>
         <a class="nav__admin" href="{% url 'portfolio:cms_login_no_slash' %}" aria-label="Admin login">{% icon "lock" 14 %}<span>Admin Login</span></a>
       </nav>
 
@@ -98,7 +97,6 @@
         <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}"><span>{{ s.num }}</span>{{ s.label }}</a>
       {% endif %}{% endfor %}
       <a href="{% url 'portfolio:github' %}"><span>GH</span>GitHub stars</a>
-      <a href="{% url 'portfolio:blog' %}"><span>✎</span>Writing</a>
       <a class="drawer__admin" href="{% url 'portfolio:cms_login_no_slash' %}" aria-label="Admin login"><span>{% icon "lock" 15 %}</span>Admin Login</a>
       {% if CV.available %}
         <a href="{{ CV.url }}" download><span>↓</span>Download CV (PDF)</a>
@@ -156,3 +154,4 @@
   <script src="{% static 'js/github.js' %}" defer></script>
 </body>
 </html>
+
