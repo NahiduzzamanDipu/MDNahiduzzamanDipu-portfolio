@@ -1,0 +1,56 @@
+name: Encrypted CMS backup
+
+on:
+  schedule:
+    - cron: "17 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backup dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client age
+          python -m pip install boto3
+      - name: Export database and private R2 media
+        env:
+          DATABASE_URL: ${{ secrets.CMS_DATABASE_URL }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -eu
+          test -n "$DATABASE_URL"
+          test -n "$R2_ACCOUNT_ID"
+          test -n "$R2_BUCKET"
+          test -n "$R2_ACCESS_KEY_ID"
+          test -n "$R2_SECRET_ACCESS_KEY"
+          python tools/backup_database.py "$RUNNER_TEMP/cms.dump"
+          python tools/backup_r2_media.py "$RUNNER_TEMP/media.tar.gz"
+          tar -czf "$RUNNER_TEMP/cms-backup.tar.gz" -C "$RUNNER_TEMP" cms.dump media.tar.gz
+      - name: Encrypt backup bundle
+        env:
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+        run: |
+          set -eu
+          test -n "$AGE_RECIPIENT"
+          age --encrypt --recipient "$AGE_RECIPIENT" \
+            --output "$RUNNER_TEMP/cms-backup.age" "$RUNNER_TEMP/cms-backup.tar.gz"
+          rm -f "$RUNNER_TEMP/cms.dump" "$RUNNER_TEMP/media.tar.gz" "$RUNNER_TEMP/cms-backup.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cms-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/cms-backup.age
+          retention-days: 90
+          if-no-files-found: error

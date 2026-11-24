@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ asset.title }} — {{ IDENTITY.name }}{% endblock %}
+{% block description %}{{ asset.description|default:asset.alt_text }}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical }}">{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ asset.title }} — {{ IDENTITY.name }}{% endblock %}
+{% block og_description %}{{ asset.description|default:asset.alt_text }}{% endblock %}
+{% block og_image %}<meta property="og:image" content="{{ image_url }}"><meta property="og:image:alt" content="{{ asset.alt_text }}"><meta name="twitter:image" content="{{ image_url }}"><meta name="twitter:image:alt" content="{{ asset.alt_text }}">{% endblock %}
+{% block head %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endblock %}
+{% block body_class %}case-page{% endblock %}
+{% block content %}
+<article class="case shell">
+  <p class="eyebrow">IMAGE · {{ asset.get_category_display|upper }}</p>
+  <h1 class="case__title">{{ asset.title }}</h1>
+  {% if asset.description %}<p class="case__tagline">{{ asset.description }}</p>{% endif %}
+  <figure class="media-seo-figure"><img src="{{ image_url }}" width="{{ asset.width|default:1200 }}" height="{{ asset.height|default:1500 }}" alt="{{ asset.alt_text }}" decoding="async"><figcaption>{{ asset.alt_text }}{% if asset.creator %} · Photo by {{ asset.creator }}{% endif %}</figcaption></figure>
+  <p class="muted"><a href="{% url 'portfolio:home' %}#about">About {{ IDENTITY.name }}</a> · <a href="{% url 'portfolio:home' %}#work">Projects</a></p>
+</article>
+{% endblock %}

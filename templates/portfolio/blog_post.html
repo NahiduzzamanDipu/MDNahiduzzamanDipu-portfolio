@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ post.seo_title|default:post.title }} — {{ IDENTITY.name }}{% endblock %}
+{% block description %}{{ post.seo_description|default:post.excerpt }}{% endblock %}
+{% block robots %}{% if preview_mode %}noindex, nofollow{% else %}index, follow, max-image-preview:large{% endif %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{% if post.canonical_url %}{{ post.canonical_url }}{% else %}{{ SITE_URL }}{{ post.get_absolute_url }}{% endif %}">{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ post.seo_title|default:post.title }}{% endblock %}
+{% block og_description %}{{ post.seo_description|default:post.excerpt }}{% endblock %}
+{% block og_extra %}{% if post.published_at %}<meta property="article:published_time" content="{{ post.published_at|date:'c' }}">{% endif %}<meta property="article:author" content="{{ IDENTITY.name }}">{% endblock %}
+{% block content %}
+<article class="writing-page writing-article"><div class="shell writing-shell">{% if preview_mode %}<p class="notice" role="status">Preview only · this article is not public</p>{% endif %}<a class="writing-back" href="{% url 'portfolio:blog' %}">← All writing</a><header class="writing-article-head">{% if post.category %}<p class="eyebrow">{{ post.category.name }}</p>{% endif %}<h1>{{ post.title }}</h1>{% if post.excerpt %}<p class="writing-intro">{{ post.excerpt }}</p>{% endif %}<div class="writing-meta">{% if post.published_at %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>{% endif %}<span>{{ post.reading_minutes }} min read</span>{% for tag in post.tags.all %}<span>#{{ tag.name }}</span>{% endfor %}</div></header>{% if post.cover_id %}<img class="writing-cover" src="{% url 'portfolio:media_file' post.cover_id %}" alt="{{ post.cover.alt_text|default:post.title }}" loading="lazy">{% endif %}<div class="writing-body">{{ rendered_body }}</div><footer class="writing-footer"><a href="{% url 'portfolio:home' %}#contact">Get in touch →</a></footer></div></article>
+{% endblock %}

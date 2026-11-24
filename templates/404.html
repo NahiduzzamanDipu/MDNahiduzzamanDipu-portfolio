@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Not found — {{ IDENTITY.name }}{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block canonical %}{% endblock %}
+{% block content %}
+<section class="lost">
+  <div class="shell">
+    <p class="eyebrow">Error 404 · no objects detected</p>
+    <h1 class="lost__title">Nothing in <em>frame.</em></h1>
+    <p class="lost__lede">The page you were looking for isn't here. It may have moved, or the link may be wrong.</p>
+    <div class="hero__cta">
+      <a class="btn btn--solid" href="{% url 'portfolio:home' %}">Back to the homepage <span aria-hidden="true">→</span></a>
+      <a class="btn" href="{% url 'portfolio:home' %}#work">See projects</a>
+      <a class="btn btn--ghost" href="{% url 'portfolio:home' %}#contact">Contact me</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

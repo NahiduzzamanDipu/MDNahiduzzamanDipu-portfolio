@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load portfolio_tags %}
+
+{% block title %}{{ page_seo.title|default:project.seo_title|default:project.name }} — {{ IDENTITY.name }}{% endblock %}
+{% block description %}{{ page_seo.description|default:project.seo_description|default:project.tagline }}{% endblock %}
+{% block robots %}{% if project.noindex %}noindex,follow{% else %}index,follow,max-image-preview:large{% endif %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_extra %}<meta property="article:author" content="{{ SITE_URL }}/">{% endblock %}
+{% block tw_title %}{{ project.name }} — {{ project.tagline }}{% endblock %}
+{% block tw_description %}{{ project.description|truncatechars:200 }}{% endblock %}
+{% block og_image %}{% if share %}
+  <meta property="og:image" content="{{ share.url }}">
+  <meta property="og:image:width" content="{{ share.width }}">
+  <meta property="og:image:height" content="{{ share.height }}">
+  <meta property="og:image:alt" content="{{ share.alt }}">
+  <meta name="twitter:image" content="{{ share.url }}">
+  <meta name="twitter:image:alt" content="{{ share.alt }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_title %}{{ page_seo.title|default:project.seo_title|default:project.name }} — {{ IDENTITY.name }}{% endblock %}
+{% block og_description %}{{ page_seo.description|default:project.seo_description|default:project.tagline }}{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">{{ json_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+<article class="case">
+  <div class="shell">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{% url 'portfolio:home' %}">Home</a><span aria-hidden="true">/</span>
+      <a href="{% url 'portfolio:home' %}#work">Projects</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ project.name }}</span>
+    </nav>
+
+    <header class="case__head">
+      <p class="eyebrow"><span class="pill pill--kind">{{ project.get_kind_display }}</span> {{ project.get_category_display }}{% if project.year %} · {{ project.year }}{% endif %}</p>
+      <h1 class="case__title">{{ project.name }}</h1>
+      {% if project.short_title and project.short_title != project.title %}<p class="case__full">{{ project.title }}</p>{% endif %}
+      <p class="case__tagline">{{ project.tagline }}</p>
+      {% if project.placeholder %}
+        <p class="flash flash--warning">This is a placeholder. Replace it in the admin at <code>/studio/</code>.</p>
+      {% endif %}
+      {% if project.links.all %}
+        <div class="hero__cta">
+          {% for l in project.links.all %}
+            <a class="btn {% if forloop.first %}btn--solid{% endif %}" href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{% if "github.com" in l.url %}{% icon "github" 16 %}{% endif %}{{ l.label }} {% icon "external" 14 %}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </header>
+
+    <dl class="ledger ledger--case">
+      <div><dt>Type</dt><dd>{{ project.get_kind_display }}</dd></div>
+      <div><dt>Status</dt><dd><span class="pill {% if project.status == 'live' or project.status == 'in-progress' %}pill--live{% endif %}">{% if project.status == 'live' or project.status == 'in-progress' %}<i aria-hidden="true"></i>{% endif %}{{ project.get_status_display }}</span></dd></div>
+      <div><dt>Year</dt><dd>{{ project.year|default:"—" }}</dd></div>
+      <div><dt>{% if project.role %}My role{% else %}Source{% endif %}</dt><dd>{% if project.role %}{{ project.role }}{% elif project.repo_url %}<a href="{{ project.repo_url }}" target="_blank" rel="noopener">Public repository ↗</a>{% else %}Not public{% endif %}</dd></div>
+    </dl>
+
+    {% if project.metrics %}
+      <dl class="stats" data-stagger aria-label="Measured results">
+        {% for m in project.metrics %}
+          <div class="stat reveal"><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd><span>{{ m.note }}</span></div>
+        {% endfor %}
+      </dl>
+    {% endif %}
+
+    <div class="case__body">
+      <aside class="case__aside">
+        <nav class="toc" aria-label="On this page" data-toc>
+          <p class="eyebrow">On this page</p>
+          <ol>
+            {% for s in sections %}<li><a href="#{{ s.id }}" data-toc-link="{{ s.id }}">{{ s.label }}</a></li>{% endfor %}
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="case__story">
+        <section id="overview" data-toc-section>
+          <h2><span>01</span>Overview</h2>
+          <p class="case__lead">{{ project.description }}</p>
+          {% if project.highlights %}
+            <ul class="ticks ticks--lg">{% for h in project.highlights %}<li>{% icon "check" 16 %}<span>{{ h }}</span></li>{% endfor %}</ul>
+          {% endif %}
+        </section>
+
+        {% if project.problem %}
+        <section id="problem" data-toc-section>
+          <h2><span>02</span>The problem</h2>
+          <p>{{ project.problem }}</p>
+        </section>
+        {% endif %}
+
+        {% if project.architecture or project.pipeline or project.approach %}
+        <section id="architecture" data-toc-section>
+          <h2><span>03</span>Architecture</h2>
+          {% if project.approach %}<p>{{ project.approach }}</p>{% endif %}
+          {% if project.pipeline %}
+            <ol class="arch" aria-label="{{ project.name }} architecture, in order" data-stagger>
+              {% for s in project.pipeline %}
+                <li class="reveal"><span class="arch__n">{{ forloop.counter|stringformat:"02d" }}</span><strong>{{ s.title }}</strong><em>{{ s.detail }}</em></li>
+              {% endfor %}
+            </ol>
+          {% endif %}
+          {% for para in project.architecture_lines %}<p>{{ para }}</p>{% endfor %}
+        </section>
+        {% endif %}
+
+        {% if project.stack_list %}
+        <section id="technologies" data-toc-section>
+          <h2><span>04</span>Technologies</h2>
+          <ul class="tags tags--stack">{% for s in project.stack_list %}<li>{{ s }}</li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+
+        {% if project.implementation %}
+        <section id="implementation" data-toc-section>
+          <h2><span>05</span>Implementation</h2>
+          <ul class="points">{% for line in project.implementation_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+
+        {% if project.challenges %}
+        <section id="challenges" data-toc-section>
+          <h2><span>06</span>Challenges</h2>
+          <ul class="points">{% for line in project.challenge_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+
+        {% if project.outcome or project.metrics or project.results_table %}
+        <section id="results" data-toc-section>
+          <h2><span>07</span>Results</h2>
+          {% if project.outcome %}<p>{{ project.outcome }}</p>{% endif %}
+          {% if project.results_table.rows %}
+            {% include "partials/results_chart.html" %}
+            <div class="table-wrap reveal" tabindex="0" role="region" aria-label="{{ project.results_table.caption }}">
+              <table class="table">
+                <caption>{{ project.results_table.caption }}</caption>
+                <thead><tr>{% for c in project.results_table.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                  {% for row in project.results_rows %}
+                    <tr {% if row.thin %}class="is-thin"{% endif %}>{% for cell in row.cells %}{% if forloop.first %}<th scope="row">{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </section>
+        {% endif %}
+
+        {% if project.limitations %}
+        <section id="limitations" data-toc-section>
+          <h2><span>08</span>Limitations</h2>
+          <ul class="points points--limits">{% for line in project.limitation_lines %}<li>{{ line }}</li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+
+        <section id="media" data-toc-section>
+          <h2><span>09</span>Screenshots</h2>
+            {% if gallery_items %}
+            <p>Taken from the project's own repository{% if project.repo_url %} (<a href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer">view on GitHub</a>){% endif %}.</p>
+            <div class="gallery-shots">
+              {% for g in gallery_items %}
+                <figure class="shot-fig reveal">
+                  <a class="shot" href="{% img_src g 'large' %}" target="_blank" rel="noopener">
+                    <img src="{% img_src g %}" srcset="{% srcset g %}" sizes="(max-width: 900px) 100vw, 800px"
+                         width="{{ g.w }}" height="{{ g.h }}" alt="{{ g.alt }}" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption>{{ g.caption }}</figcaption>
+                </figure>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty">
+              <p><strong>No screenshots published here yet.</strong> I'd rather show nothing than a mock-up.</p>
+              <p>
+                {% if project.repo_url %}The code, setup instructions and documentation are in the <a href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer">public repository</a>.{% else %}This project has no public repository.{% endif %}
+              </p>
+            </div>
+          {% endif %}
+          {% if project.links.all %}
+            <p class="case__links">{% for l in project.links.all %}<a class="btn" href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{% if "github.com" in l.url %}{% icon "github" 16 %}{% endif %}{{ l.label }} {% icon "external" 14 %}</a>{% endfor %}</p>
+          {% endif %}
+        </section>
+
+        {% if ASSISTANT_ENABLED %}
+        <aside class="case__ask">
+          <p>Want the short version, or a deeper technical walk-through?</p>
+          <button class="btn" type="button" data-ask-question="Explain {{ project.name }} technically"><span class="spark" aria-hidden="true"></span>Ask the assistant about {{ project.name }}</button>
+        </aside>
+        {% endif %}
+        <aside class="case__ask">
+          <p>Hiring for a junior Python, Django or ML role? I'm happy to walk through this project in an interview.</p>
+          <a class="btn btn--solid" href="{% url 'portfolio:home' %}#contact">Contact me {% icon "arrow-right" 16 %}</a>
+        </aside>
+      </div>
+    </div>
+
+    {% if next_project %}
+      <a class="next" href="{{ next_project.get_absolute_url }}">
+        <span class="eyebrow">Next project</span>
+        <span class="next__title">{{ next_project.name }} <span aria-hidden="true">→</span></span>
+      </a>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

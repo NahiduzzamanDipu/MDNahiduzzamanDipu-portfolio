@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}Portfolio content studio{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/cms-admin.css' %}">{% endblock %}
+{% block branding %}<h1 id="site-name"><a href="{% url 'portfolio:cms_dashboard' %}">MD Nahiduzzaman Dipu · Content Studio</a></h1>{% endblock %}
+{% block nav-global %}<a href="{% url 'portfolio:cms_dashboard' %}">CMS overview</a> · <a href="/" target="_blank" rel="noopener">View public site</a>{% endblock %}

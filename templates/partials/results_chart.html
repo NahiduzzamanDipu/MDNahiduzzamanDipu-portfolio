@@ -1,0 +1,20 @@
+{# A horizontal bar chart of one measured column. Values are printed, not just drawn. #}
+<figure class="chart reveal" data-chart>
+  <figcaption class="chart__cap">
+    <strong>{{ project.bar_label }} by class</strong>
+    <span>{{ project.results_table.caption }}</span>
+  </figcaption>
+  <ul class="chart__rows">
+    {% for row in project.results_rows %}
+      <li class="chart__row {% if row.thin %}is-thin{% endif %}">
+        <span class="chart__label">{{ row.label }}</span>
+        <span class="chart__track" aria-hidden="true"><span class="chart__bar" style="--w: {{ row.bar|default:0|floatformat:1 }}%"></span></span>
+        <span class="chart__val">{{ row.value|floatformat:3 }}</span>
+        {% if row.support != None %}<span class="chart__n">n = {{ row.support }}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% if project.results_table.footnote %}
+    <p class="chart__note"><span class="chart__key" aria-hidden="true"></span>Hatched bars have fewer than {{ project.results_table.support_min }} test boxes. {{ project.results_table.footnote }}</p>
+  {% endif %}
+</figure>

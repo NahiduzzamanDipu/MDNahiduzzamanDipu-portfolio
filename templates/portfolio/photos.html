@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Photos of {{ IDENTITY.name }}{% endblock %}
+{% block description %}Photos of {{ IDENTITY.name }} (Nahiduzzaman Dipu), Machine Learning and AI Engineer from Dhaka, Bangladesh.{% endblock %}
+{% block og_title %}Photos of {{ IDENTITY.name }}{% endblock %}
+{% block og_description %}Photos of {{ IDENTITY.name }}, Machine Learning and AI Engineer from Dhaka, Bangladesh.{% endblock %}
+{% block robots %}{% if photos %}index, follow, max-image-preview:large{% else %}noindex, follow{% endif %}{% endblock %}
+
+{% block head %}
+{% if photos %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<article class="case">
+  <div class="shell">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{% url 'portfolio:home' %}">Home</a><span aria-hidden="true">/</span>
+      <span aria-current="page">Photos</span>
+    </nav>
+
+    <header class="case__head">
+      <p class="eyebrow">Gallery</p>
+      <h1 class="case__title">Photos of {{ IDENTITY.name }}</h1>
+      <p class="case__tagline">{{ IDENTITY.name }} — Machine Learning and AI Engineer from Dhaka, Bangladesh. <a href="{% url 'portfolio:home' %}#about">About him</a> · <a href="{% url 'portfolio:home' %}#work">His projects</a></p>
+    </header>
+
+    {% if photos %}
+      <ul class="gallery" data-stagger>
+        {% for p in photos %}
+          <li class="reveal">
+            <figure>
+              <a href="{% static p.path %}" title="{{ p.title }}">
+                <img src="{% static p.path %}" alt="{{ p.alt }}" title="{{ p.title }}" loading="{% if forloop.counter <= 3 %}eager{% else %}lazy{% endif %}" decoding="async">
+              </a>
+              <figcaption>{{ IDENTITY.name }}{% if p.caption %} — {{ p.caption }}{% endif %}</figcaption>
+            </figure>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty" style="margin-top: 48px">
+        <p><strong>No photos here yet.</strong></p>
+        <p>Add image files to <code>static/img/photos/</code> and they appear on this page automatically.</p>
+      </div>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,23 @@
+# Cloudflare Pages configuration — used by `npx wrangler pages deploy`.
+# The project name becomes the free address: https://<name>.pages.dev
+# If the name is taken when you create the project, Cloudflare adds a suffix:
+# use the address it shows you as SITE_URL and rebuild.
+name = "mdnahiduzzaman-dipu"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-11-01"
+
+# Secrets are NOT set here. Add them in the dashboard
+# (Workers & Pages → mdnahiduzzaman-dipu → Settings → Variables and Secrets)
+# or with:  npx wrangler pages secret put RESEND_API_KEY --project-name mdnahiduzzaman-dipu
+#
+#   RESEND_API_KEY        required for the contact form
+#   CONTACT_TO            optional (defaults to mdnahiduzzamandipu@gmail.com)
+#   CONTACT_FROM          optional (defaults to onboarding@resend.dev)
+#   TURNSTILE_SECRET_KEY  optional
+
+# Optional: per-IP rate limit for the contact form (5 messages / 10 minutes).
+# Create a KV namespace first:  npx wrangler kv namespace create CONTACT_RATE_LIMIT
+# then uncomment and paste the id it prints:
+# [[kv_namespaces]]
+# binding = "CONTACT_RATE_LIMIT"
+# id = "paste-the-namespace-id-here"

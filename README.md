@@ -74,4 +74,3 @@ This publishes the static site and keeps the `pages.dev` URL. To activate the dy
 - [ARCHITECTURE.md](ARCHITECTURE.md) — existing Django and static-export design
 - [DEPLOYMENT.md](DEPLOYMENT.md) — Pages deployment quick reference
 - [.env.example](.env.example) — variable names only; never put secrets in the repository
-

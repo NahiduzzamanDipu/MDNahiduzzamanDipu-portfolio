@@ -1,0 +1,19 @@
+{% load static %}
+<dialog class="palette" data-palette aria-label="Command menu">
+  <form method="dialog" class="palette__inner">
+    <input class="palette__input" data-palette-input placeholder="Jump to a section, open a project, copy email…" autocomplete="off" aria-label="Search commands" role="combobox" aria-expanded="true" aria-controls="palette-list">
+    <ul class="palette__list" id="palette-list" data-palette-list role="listbox">
+      {% for s in SECTIONS %}
+        <li role="option" data-cmd="go" data-target="{{ s.id }}" data-keywords="{{ s.label|lower }} {{ s.id }}"><span>{{ s.num }}</span>Go to {{ s.label }}</li>
+      {% endfor %}
+      {% if ASSISTANT_ENABLED %}<li role="option" data-cmd="ask" data-keywords="ai assistant ask question chat llm"><span>✦</span>Ask Dipu AI</li>{% endif %}
+      <li role="option" data-cmd="copy-email" data-keywords="email contact copy mail"><span>@</span>Copy email address</li>
+      {% if CV.available %}<li role="option" data-cmd="resume" data-keywords="resume cv download pdf"><span>↓</span>Download CV</li>{% endif %}
+      <li role="option" data-cmd="theme" data-keywords="theme dark light mode"><span>◐</span>Toggle theme</li>
+      {% for s in PROFILES %}
+        <li role="option" data-cmd="link" data-href="{{ s.href }}" data-keywords="{{ s.label|lower }} profile social"><span>↗</span>Open {{ s.label }}</li>
+      {% endfor %}
+    </ul>
+    <p class="palette__hint"><kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to run · <kbd>Esc</kbd> to close</p>
+  </form>
+</dialog>

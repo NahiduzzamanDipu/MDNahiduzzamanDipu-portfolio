@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static portfolio_tags %}
+{% block title %}GitHub stars and repository notes — {{ IDENTITY.name }}{% endblock %}
+{% block description %}Explore public repositories starred by {{ IDENTITY.name }}. Open any repository here for its details and rendered README.{% endblock %}
+{% block og_title %}GitHub stars — {{ IDENTITY.name }}{% endblock %}
+{% block og_description %}A live, searchable collection of public GitHub repositories I’ve starred, with polished on-site README pages.{% endblock %}
+{% block og_extra %}{% endblock %}
+{% block content %}
+<section class="gh-page" data-github-page data-repo-name="{{ repo_name|escape }}">
+  <div class="shell">
+    <a class="gh-back" href="{% url 'portfolio:home' %}#github-stars">← Portfolio</a>
+    <header class="gh-page__head">
+      <p class="eyebrow"><span class="eyebrow__num">GITHUB / OPEN SOURCE</span></p>
+      <h1 data-gh-title>Repositories I’ve <em>starred.</em></h1>
+      <p data-gh-intro>A live collection from my public GitHub stars. Pick a repository to explore its README here.</p>
+    </header>
+    <div class="gh-view" data-gh-overview>
+      <div class="gh-toolbar gh-toolbar--page">
+        <label class="gh-search"><span class="gh-search__label">Filter repositories</span><input type="search" data-gh-search placeholder="Name, description, language…" autocomplete="off"></label>
+        <label class="gh-language"><span class="gh-search__label">Language</span><select data-gh-language><option value="">Every language</option></select></label>
+        <p class="gh-status" data-gh-status role="status" aria-live="polite">Loading my public GitHub stars…</p>
+        <button class="btn btn--sm" type="button" data-gh-refresh>Refresh stars</button>
+      </div>
+      <div class="gh-grid gh-grid--page" data-gh-list></div>
+    </div>
+    <article class="gh-detail" data-gh-detail hidden>
+      <button class="gh-back gh-back--button" type="button" data-gh-back>← All starred repositories</button>
+      <header class="gh-repo-head">
+        <div class="gh-repo-head__main">
+          <p class="gh-repo-owner" data-gh-owner></p>
+          <h1 data-gh-repo-title></h1>
+          <p data-gh-description></p>
+          <div class="gh-topics" data-gh-topics></div>
+        </div>
+        <div class="gh-repo-actions">
+          <a class="btn btn--solid" data-gh-repo-link href="#" target="_blank" rel="noopener noreferrer">Open repository ↗</a>
+          <a class="btn" data-gh-homepage href="#" target="_blank" rel="noopener noreferrer" hidden>Live project ↗</a>
+        </div>
+      </header>
+      <dl class="gh-stats" data-gh-stats></dl>
+      <div class="gh-readme-shell">
+        <div class="gh-readme-top"><span>README.md</span><span data-gh-readme-state>Loading from GitHub…</span></div>
+        <div class="gh-readme" data-gh-readme aria-live="polite"></div>
+      </div>
+    </article>
+    <p class="gh-footnote">Repository descriptions, star counts and README content are fetched live from the public GitHub API. The repository itself remains on GitHub.</p>
+  </div>
+</section>
+{% endblock %}

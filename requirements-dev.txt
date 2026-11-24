@@ -1,0 +1,2 @@
+# Development-only tools (image resizing, share-card generator). Not needed to run or build the site.
+Pillow>=11.0

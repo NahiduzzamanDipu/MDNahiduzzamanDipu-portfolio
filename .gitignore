@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-portfolio-build/
+venv/
+.env
+.env.*
+!.env.example
+db.sqlite3
+*.sqlite3
+staticfiles/
+media/*
+!media/certificates/
+media/certificates/*
+.vscode/
+.idea/
+.claude/
+
+# build output and tooling
+dist/
+dist.tmp/
+.wrangler/
+node_modules/
+_archive/
+*.log
+.pytest_cache/
+.ruff_cache/

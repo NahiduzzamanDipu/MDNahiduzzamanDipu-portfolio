@@ -1,0 +1,510 @@
+{% extends "base.html" %}
+{% load static portfolio_tags %}
+{% block body_class %}home-page{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">{{ json_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+
+{# ============================== HERO ============================== #}
+<section id="top" class="hero" data-page-section="top" style="order:{{ SECTION_ORDER_MAP.top }}" aria-labelledby="hero-title" {% if "top" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="hero__bg" aria-hidden="true"></div>
+  <div class="shell hero__grid">
+    <div class="hero__copy">
+      <p class="status" data-in>
+        <span class="status__dot" aria-hidden="true"></span>
+        {{ IDENTITY.availability.label }}
+      </p>
+      <h1 id="hero-title" class="hero__title" data-in>
+        <span class="hero__name">{{ IDENTITY.name }}</span>
+        {{ IDENTITY.headline }}
+      </h1>
+      <p class="hero__lede" data-in>{{ IDENTITY.statement }}</p>
+      <div class="hero__cta" data-in>
+        <a class="btn btn--solid" href="{{ IDENTITY.projects_cta_href|default:'#work' }}">{{ IDENTITY.projects_cta_label|default:'View projects' }} {% icon "arrow-right" 16 %}</a>
+        {% if CV.available %}
+          <a class="btn" href="{{ CV.url }}" download>{% icon "download" 16 %}Download CV</a>
+        {% else %}
+          <a class="btn" href="{{ CV.request_href }}">{% icon "mail" 16 %}Request CV</a>
+        {% endif %}
+        <a class="btn btn--ghost" href="{{ IDENTITY.contact_cta_href|default:'#contact' }}">{{ IDENTITY.contact_cta_label|default:'Contact me' }}</a>
+      </div>
+      <ul class="hero__social" data-in aria-label="Profiles">
+        {% for s in PROFILES %}
+          <li><a href="{{ s.href }}" target="_blank" rel="noopener noreferrer me" aria-label="{{ s.label }} profile (opens in a new tab)">{% icon s.id 18 %}<span>{{ s.label }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <figure class="viewfinder" data-in aria-label="Illustration of my thesis project PothPradarshak: a camera view of a footpath where objects are detected and described aloud in Bengali and English">
+      <div class="viewfinder__bar">
+        <span><i class="rec" aria-hidden="true"></i> POTHPRADARSHAK · ILLUSTRATION</span>
+        <span data-vf-frame>FRAME 0001</span>
+      </div>
+      <div class="viewfinder__stage">
+        <svg viewBox="0 0 520 380" class="scene" aria-hidden="true">
+          <g class="scene__lines">
+            <path d="M0 150H520" class="faint"/>
+            <path d="M150 380L236 150M470 380L300 150"/>
+            <path d="M40 380L212 150" class="faint"/>
+            <path d="M190 300h225M206 256h175M218 222h140M227 196h112" class="faint"/>
+            <path d="M150 380L236 150" stroke-width="2.4"/>
+            <path d="M0 150V62h64v88M64 150V88h58v62M392 150V70h70v80M462 150V96h58" class="faint"/>
+            <path d="M96 352V86M82 100h30"/>
+            <circle cx="246" cy="196" r="9"/><path d="M246 205v40M246 214l-12 18M246 214l12 16M246 245l-9 30M246 245l10 30"/>
+            <path d="M338 300l10-44h92l22 44v38H338z"/><path d="M352 262h80l14 34H346z" class="faint"/>
+            <circle cx="366" cy="340" r="13"/><circle cx="436" cy="340" r="13"/>
+            <path d="M356 176v-34"/><circle cx="356" cy="126" r="20"/>
+          </g>
+          <g class="dets">
+            <g class="det" data-det="0"><rect x="222" y="180" width="48" height="100"/><g class="tag"><rect x="222" y="164" width="52" height="16"/><text x="227" y="175">person</text></g></g>
+            <g class="det" data-det="1"><rect x="330" y="248" width="140" height="110"/><g class="tag"><rect x="330" y="232" width="100" height="16"/><text x="335" y="243">parked_vehicle</text></g></g>
+            <g class="det" data-det="2"><rect x="76" y="80" width="40" height="278"/><g class="tag"><rect x="76" y="64" width="38" height="16"/><text x="81" y="75">pole</text></g></g>
+            <g class="det" data-det="3"><rect x="330" y="100" width="52" height="80"/><g class="tag"><rect x="330" y="84" width="38" height="16"/><text x="335" y="95">tree</text></g></g>
+            <g class="det" data-det="4"><rect x="150" y="300" width="64" height="74"/><g class="tag"><rect x="150" y="284" width="38" height="16"/><text x="155" y="295">curb</text></g></g>
+          </g>
+          <g class="zones"><path d="M172 0V380M343 0V380"/><text x="86" y="372">LEFT</text><text x="258" y="372">CENTER</text><text x="430" y="372">RIGHT</text></g>
+        </svg>
+        <span class="corner corner--tl"></span><span class="corner corner--tr"></span>
+        <span class="corner corner--bl"></span><span class="corner corner--br"></span>
+      </div>
+      <figcaption class="viewfinder__caption">
+        <span class="speaker" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </span>
+        <span>
+          <span class="say say--bn" lang="bn" data-vf-bn>সামনে একটু বাঁ দিকে একজন মানুষ।</span>
+          <span class="say say--en" data-vf-en>“Person ahead, slightly left.”</span>
+        </span>
+      </figcaption>
+      <p class="viewfinder__note">A drawing of what my thesis system does — not a live model. <a href="{% if research %}{{ research.get_absolute_url }}{% else %}#work{% endif %}">See the real results →</a></p>
+    </figure>
+  </div>
+
+  <div class="shell">
+    <dl class="ledger" data-in>
+      <div><dt>Based in</dt><dd>{{ CONTACT.location }} <span class="muted">UTC+6</span></dd></div>
+      <div><dt>Education</dt><dd>B.Sc. in Computer Science and Engineering</dd></div>
+      <div><dt>Experience</dt><dd>Python/Django Intern, {{ internship.company }}</dd></div>
+      <div><dt>Looking for</dt><dd>Junior Python · Django · ML roles</dd></div>
+    </dl>
+  </div>
+</section>
+
+{# ============================== PROOF ============================== #}
+<section id="pillars" class="pillars" data-page-section="pillars" style="order:{{ SECTION_ORDER_MAP.pillars }}" aria-label="What I bring" {% if "pillars" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell pillars__grid" data-stagger>
+    {% for p in pillars %}
+      <a class="pillar reveal" href="{% url 'portfolio:project' p.href %}">
+        <span class="pillar__num">{{ p.index }}</span>
+        <h2 class="pillar__title">{{ p.title }}</h2>
+        <p>{{ p.body }}</p>
+        <span class="pillar__more">See the project {% icon "arrow-right" 14 %}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{# ============================== ABOUT ============================== #}
+<section id="about" class="section" data-page-section="about" style="order:{{ SECTION_ORDER_MAP.about }}" aria-labelledby="about-title" {% if "about" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    {% include "partials/section_head.html" with section_key="about" num="01" eyebrow="About me" title_id="about-title" title="I like software that <em>does a job</em> for someone." %}
+    <div class="about">
+      <aside class="facts reveal" aria-label="Quick facts">
+        <div class="facts__portrait">
+          {% if PROFILE_PHOTO %}<img src="{{ PROFILE_PHOTO }}" width="960" height="1200" alt="{{ PROFILE_PHOTO_ALT }}" decoding="async">{% endif %}
+        </div>
+        <dl>
+          <div><dt>{% icon "map-pin" 15 %}Location</dt><dd>{{ CONTACT.location }}</dd></div>
+          <div><dt>{% icon "graduation" 15 %}Degree</dt><dd>B.Sc. in CSE, Green University of Bangladesh</dd></div>
+          <div><dt>{% icon "briefcase" 15 %}Internship</dt><dd>{{ internship.role }}, {{ internship.company }}</dd></div>
+          <div><dt>{% icon "cpu" 15 %}Training</dt><dd>Machine Learning &amp; Deep Learning, Creative IT Institute</dd></div>
+        </dl>
+      </aside>
+      <div class="about__body">
+        {% for para in IDENTITY.bio %}
+          <p class="reveal {% if forloop.first %}about__lead{% endif %}">{{ para }}</p>
+        {% endfor %}
+        <div class="about__cols reveal">
+          <div>
+            <h3 class="eyebrow">Outside of code</h3>
+            <ul class="plain-list">
+              {% for i in interests %}<li><strong>{{ i.label }}.</strong> {{ i.body }}</li>{% endfor %}
+            </ul>
+          </div>
+          <div>
+            <h3 class="eyebrow">Languages</h3>
+            <ul class="lang-list">
+              {% for l in languages %}<li><span>{{ l.name }}</span><span class="muted">{{ l.level }}</span></li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== SKILLS ============================== #}
+<section id="skills" class="section section--tint" data-page-section="skills" style="order:{{ SECTION_ORDER_MAP.skills }}" aria-labelledby="skills-title" {% if "skills" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    {% include "partials/section_head.html" with section_key="skills" num="02" eyebrow="Technical skills" title_id="skills-title" title="Skills, with the <em>evidence</em> attached." lede="No percentages or progress bars. Each skill links to the projects on this site that use it — choose a project to see what it took." %}
+
+    <div class="lens reveal" role="group" aria-label="Highlight skills by project">
+      <span class="lens__label">Show skills used in</span>
+      <button type="button" class="chip is-active" data-lens="all" aria-pressed="true">Everything</button>
+      {% for p in featured %}
+        <button type="button" class="chip" data-lens="{{ p.slug }}" aria-pressed="false">{{ p.name }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="caps" data-caps data-stagger>
+      {% for item in expertise %}
+        <article class="cap reveal">
+          <header>
+            <span class="cap__icon">{% if item.group.slug == "backend" %}{% icon "server" 20 %}{% elif item.group.slug == "ml" %}{% icon "cpu" 20 %}{% elif item.group.slug == "frontend" %}{% icon "layout" 20 %}{% else %}{% icon "wrench" 20 %}{% endif %}</span>
+            <h3>{{ item.group.label }}</h3>
+            <p>{{ item.group.blurb }}</p>
+          </header>
+          <ul class="skills">
+            {% for s in item.skills %}
+              <li>
+                <button type="button" class="skill {% if not s.projects %}skill--study{% endif %}" data-skill data-projects="{{ s.slugs }}" aria-expanded="false">
+                  <span>{{ s.name }}</span>
+                  {% if s.projects %}<i class="skill__n" aria-label="used in {{ s.projects|length }} project{{ s.projects|length|pluralize }}">{{ s.projects|length }}</i>{% endif %}
+                </button>
+                <span class="skill__why" hidden>
+                  {% if s.projects %}
+                    Used in {% for p in s.projects %}<a href="{{ p.get_absolute_url }}">{{ p.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                  {% elif s.source %}
+                    {{ s.source }}
+                  {% else %}
+                    Used day to day
+                  {% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="legend reveal">
+      <span><i class="skill__n">2</i> projects on this site that use it — select a skill to see which</span>
+      <span><i class="legend__study"></i> from training or coursework — no public project yet</span>
+    </p>
+  </div>
+</section>
+
+{# ============================== PROJECTS ============================== #}
+<section id="work" class="section" data-page-section="work" style="order:{{ SECTION_ORDER_MAP.work }}" aria-labelledby="work-title" {% if "work" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    {% include "partials/section_head.html" with section_key="work" num="03" eyebrow="Featured projects" title_id="work-title" title="Real projects, with their <em>results</em> and their <em>limits.</em>" lede="Screenshots are from the projects' own repositories. Each project has a full write-up: the problem, the architecture, how it was built, what was measured and what still doesn't work." %}
+
+    <div class="features">
+      {% for p in featured %}
+        <article class="feature reveal" aria-labelledby="feat-{{ p.slug }}">
+          <div class="feature__media">
+            {% if p.cover_image %}
+              <a class="shot" href="{{ p.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+                <img src="{% img_src p.cover_image %}" srcset="{% srcset p.cover_image %}" sizes="(max-width: 900px) 100vw, 640px"
+                     width="{{ p.cover_image.w }}" height="{{ p.cover_image.h }}" alt="" loading="lazy" decoding="async">
+              </a>
+            {% else %}
+              <div class="shot shot--empty"><p>Screenshot coming soon</p></div>
+            {% endif %}
+          </div>
+          <div class="feature__body">
+            <p class="feature__meta"><span class="pill pill--kind">{{ p.get_kind_display }}</span><span>{{ p.year }}</span></p>
+            <h3 id="feat-{{ p.slug }}" class="feature__title"><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+            <p class="feature__tag">{{ p.tagline }}</p>
+            {% if p.problem %}<p class="feature__problem"><strong>Problem.</strong> {{ p.problem|truncatewords:38 }}</p>{% endif %}
+            {% if p.highlights %}
+              <ul class="ticks">{% for h in p.highlights %}<li>{% icon "check" 15 %}<span>{{ h }}</span></li>{% endfor %}</ul>
+            {% endif %}
+            {% if p.role %}<p class="feature__role"><span>My role</span>{{ p.role }}</p>{% endif %}
+            <ul class="tags" aria-label="Technologies">{% for s in p.stack_list|slice:":8" %}<li>{{ s }}</li>{% endfor %}</ul>
+            <div class="feature__actions">
+              <a class="btn btn--sm btn--solid" href="{{ p.get_absolute_url }}">Read the case study {% icon "arrow-right" 15 %}</a>
+              {% for l in p.links.all %}
+                <a class="btn btn--sm" href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{% if "github.com" in l.url %}{% icon "github" 15 %}{% endif %}{{ l.label }} {% icon "external" 13 %}</a>
+              {% endfor %}
+            </div>
+            <p class="feature__status">{% if p.status == "live" %}Live demo available{% else %}No public live demo — {% if p.slug == "pos-odelltech" %}the company deployment needs a staff login{% else %}runs locally from the repository{% endif %}{% endif %}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if more %}
+      <h3 class="eyebrow more-head reveal">More work</h3>
+      <ol class="index">
+        {% for p in more %}
+          <li class="index__row reveal {% if p.placeholder %}is-placeholder{% endif %}">
+            <a href="{{ p.get_absolute_url }}" class="index__link">
+              <span class="index__num">{{ forloop.counter|stringformat:"02d" }}</span>
+              <span class="index__main">
+                <span class="index__title">{{ p.name }}</span>
+                <span class="index__tag">{{ p.tagline }}</span>
+                <span class="index__stack">{% for s in p.stack_list|slice:":5" %}<i>{{ s }}</i>{% endfor %}</span>
+              </span>
+              <span class="index__meta">
+                <span>{{ p.get_kind_display }}</span>
+                <span>{% if p.year %}{{ p.year }}{% else %}—{% endif %}</span>
+                <span class="pill">{{ p.get_status_display }}</span>
+              </span>
+              <span class="index__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+  </div>
+</section>
+
+{# ============================== GITHUB STARS ============================== #}
+<section id="github" class="section gh-section" data-page-section="github" style="order:{{ SECTION_ORDER_MAP.github }}" data-github-stars aria-labelledby="github-stars-title" {% if "github" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    <div class="section-head">
+      <p class="eyebrow"><span class="eyebrow__num">GH</span> On GitHub</p>
+      <div class="section-head__row">
+        <h2 id="github-stars-title">Projects I’ve <em>starred.</em></h2>
+        <p class="section-head__lede">A live shelf of repositories I find useful or interesting. Star or unstar something on my GitHub profile and this list follows along.</p>
+      </div>
+    </div>
+    <div class="gh-toolbar">
+      <p class="gh-status" data-gh-status role="status" aria-live="polite">Loading my public GitHub stars…</p>
+      <a class="btn btn--sm" href="https://github.com/NahiduzzamanDipu?tab=stars" target="_blank" rel="noopener noreferrer">All GitHub stars ↗</a>
+    </div>
+    <div class="gh-grid" data-gh-list></div>
+    <noscript><p>Browse my <a href="https://github.com/NahiduzzamanDipu?tab=stars">public GitHub stars</a> on GitHub.</p></noscript>
+  </div>
+</section>
+
+{# ============================== THESIS ============================== #}
+{% if research %}
+<section id="research" class="section section--tint" data-page-section="research" style="order:{{ SECTION_ORDER_MAP.research }}" aria-labelledby="research-title" {% if "research" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    {% include "partials/section_head.html" with section_key="research" num="04" eyebrow="Thesis & research" title_id="research-title" title="Teaching a camera to <em>describe a footpath.</em>" %}
+    <article class="paper reveal">
+      <header class="paper__head">
+        <span>Undergraduate thesis · {{ research.year }}</span>
+        <span>Green University of Bangladesh</span>
+        <span>Research prototype</span>
+      </header>
+      <h3 class="paper__title">PothPradarshak: {{ research.title }}</h3>
+      <div class="paper__grid">
+        <div>
+          <h4 class="eyebrow">Abstract</h4>
+          <p class="paper__abstract">{{ research.description }}</p>
+          <dl class="paper__dl">
+            {% if research.outcome %}<div><dt>Where it stands</dt><dd>{{ research.outcome }}</dd></div>{% endif %}
+          </dl>
+        </div>
+        <div>
+          {% if research.results_table.rows %}
+            {% include "partials/results_chart.html" with project=research %}
+          {% endif %}
+        </div>
+      </div>
+      {% if research.pipeline %}
+        <ol class="pipeline" aria-label="System pipeline" data-stagger>
+          {% for s in research.pipeline %}
+            <li class="reveal"><span>{{ forloop.counter|stringformat:"02d" }}</span><strong>{{ s.title }}</strong><em>{{ s.detail }}</em></li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+      <footer class="paper__foot">
+        <ul class="tags">{% for s in research.stack_list %}<li>{{ s }}</li>{% endfor %}</ul>
+        <span class="paper__actions">
+          {% if research.repo_url %}<a class="btn" href="{{ research.repo_url }}" target="_blank" rel="noopener noreferrer">{% icon "github" 16 %}GitHub</a>{% endif %}
+          <a class="btn btn--solid" href="{{ research.get_absolute_url }}">Full case study {% icon "arrow-right" 16 %}</a>
+        </span>
+      </footer>
+    </article>
+
+    <h3 class="eyebrow more-head reveal">Currently learning</h3>
+    <div class="learn" data-stagger>
+      {% for l in learning %}
+        <article class="learn__item reveal">
+          <span class="learn__tag">{{ l.tag }}</span>
+          <h4>{{ l.title }}</h4>
+          <p>{{ l.body }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ============================== EXPERIENCE ============================== #}
+<section id="experience" class="section" data-page-section="experience" style="order:{{ SECTION_ORDER_MAP.experience }}" aria-labelledby="exp-title" {% if "experience" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    {% include "partials/section_head.html" with section_key="experience" num="05" eyebrow="Experience" title_id="exp-title" title="Professional experience." lede="Internship and project experience." %}
+
+    {% for exp in experiences %}<article class="job reveal" aria-labelledby="job-title-{{ forloop.counter }}">
+      <div class="job__when">
+        <span class="job__icon">{% icon "briefcase" 22 %}</span>
+        {% if exp.start_date %}<time datetime="{{ exp.start_date|date:'Y-m-d' }}">{{ exp.start_date|date:'j F Y' }}</time>{% endif %}
+        <span aria-hidden="true">—</span>
+        {% if exp.ongoing %}<span>Present</span>{% elif exp.end_date %}<time datetime="{{ exp.end_date|date:'Y-m-d' }}">{{ exp.end_date|date:'j F Y' }}</time>{% endif %}
+        <span class="pill">{{ exp.employment_type|default:"Experience" }}</span>
+      </div>
+      <div class="job__body">
+        <h3 id="job-title-{{ forloop.counter }}" class="job__title">{{ exp.role }}</h3>
+        <p class="job__company">{{ exp.company }}</p>
+        <p class="job__summary">{{ exp.summary }}</p>
+        {% if exp.responsibilities %}<ul class="ticks">{% for pt in exp.responsibilities %}<li>{% icon "check" 15 %}<span>{{ pt }}</span></li>{% endfor %}</ul>{% endif %}
+        {% if exp.technology_list %}<ul class="tags" aria-label="Technologies">{% for s in exp.technology_list %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+        <div class="feature__actions">
+          {% if exp.project %}<a class="btn btn--sm btn--solid" href="{{ exp.project.get_absolute_url }}">{{ exp.project.name }} case study {% icon "arrow-right" 15 %}</a>{% endif %}
+          {% if exp.repository_url %}<a class="btn btn--sm" href="{{ exp.repository_url }}" target="_blank" rel="noopener noreferrer">{% icon "github" 15 %}Repository {% icon "external" 13 %}</a>{% endif %}
+        </div>
+      </div>
+    </article>{% endfor %}
+
+    <h3 class="eyebrow more-head reveal">The path so far</h3>
+    <ol class="timeline">
+      {% for j in journey %}
+        <li class="timeline__item reveal {% if forloop.last %}is-now{% endif %}">
+          <span class="timeline__period">{{ j.period }}</span>
+          <span class="timeline__node" aria-hidden="true"></span>
+          <div class="timeline__body">
+            <span class="timeline__tag">{{ j.tag }}</span>
+            <h4>{{ j.title }}</h4>
+            <p>{{ j.body }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{# ============================== EDUCATION ============================== #}
+<section id="education" class="section section--tint" data-page-section="education" style="order:{{ SECTION_ORDER_MAP.education }}" aria-labelledby="edu-title" {% if "education" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    {% include "partials/section_head.html" with section_key="education" num="06" eyebrow="Education & training" title_id="edu-title" title="Education &amp; <em>training.</em>" %}
+    <div class="creds">
+      <div>
+        <h3 class="eyebrow">{% icon "graduation" 15 %} Education</h3>
+        <ul class="cred-list">
+          {% for e in education %}
+            <li class="reveal">
+              <span class="cred-list__when">{{ e.start }} – {{ e.end }}</span>
+              <div>
+                <h4>{{ e.credential }}{% if e.ongoing %} <span class="pill pill--live"><i aria-hidden="true"></i>Ongoing</span>{% endif %}</h4>
+                <p class="cred-list__where">{{ e.institution }}</p>
+                {% if e.summary %}<p>{{ e.summary }}</p>{% endif %}
+                {% if e.result %}<p class="cred-list__where">Result: {{ e.result }}</p>{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3 class="eyebrow">{% icon "cpu" 15 %} Training</h3>
+        <ul class="cred-list">
+          {% for c in certifications %}
+            <li class="reveal">
+              <span class="cred-list__when">{{ c.start }}{% if c.end != c.start %} – {{ c.end }}{% endif %}</span>
+              <div>
+                <h4>{{ c.title }}{% if c.ongoing %} <span class="pill pill--live"><i aria-hidden="true"></i>Ongoing</span>{% endif %}</h4>
+                <p class="cred-list__where">{{ c.provider }}</p>
+                {% if c.summary %}<p>{{ c.summary }}</p>{% endif %}
+                {% if c.credential_url %}
+                  <p class="cred-list__links"><a href="{{ c.credential_url }}" target="_blank" rel="noopener noreferrer">Verify {% icon "external" 13 %}</a></p>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% if achievements %}<div class="achievements"><h3 class="eyebrow">{% icon "sparkles" 15 %} Achievements</h3><ul class="cred-list">{% for achievement in achievements %}<li class="reveal"><span class="cred-list__when">{% if achievement.awarded_on %}{{ achievement.awarded_on|date:"M Y" }}{% else %}Recognition{% endif %}</span><div><h4>{{ achievement.title }}</h4>{% if achievement.issuer %}<p class="cred-list__where">{{ achievement.issuer }}</p>{% endif %}{% if achievement.description %}<p>{{ achievement.description }}</p>{% endif %}{% if achievement.credential_url %}<p class="cred-list__links"><a href="{{ achievement.credential_url }}" target="_blank" rel="noopener noreferrer">View credential {% icon "external" 13 %}</a></p>{% endif %}</div></li>{% endfor %}</ul></div>{% endif %}
+  </div>
+</section>
+
+{# ============================== OPPORTUNITIES ============================== #}
+<section id="opportunities" class="section" data-page-section="opportunities" style="order:{{ SECTION_ORDER_MAP.opportunities }}" aria-labelledby="opp-title" {% if "opportunities" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell">
+    {% include "partials/section_head.html" with section_key="opportunities" num="07" eyebrow="Career opportunities" title_id="opp-title" title="What I'm <em>looking for.</em>" lede="I'm actively applying for junior roles. If your team is hiring for one of these, I'd like to hear from you." %}
+    <div class="roles" data-stagger>
+      {% for r in career %}
+        <article class="role reveal">
+          <span class="role__icon">{% icon r.icon 22 %}</span>
+          <h3>{{ r.title }}</h3>
+          <p>{{ r.body }}</p>
+          <a class="role__proof" href="{% url 'portfolio:project' r.href %}">{{ r.evidence }} {% icon "arrow-right" 14 %}</a>
+        </article>
+      {% endfor %}
+    </div>
+    <div class="hire reveal">
+      <dl class="hire__facts">
+        <div><dt>Where</dt><dd>{{ CONTACT.location }} — on-site, hybrid or remote</dd></div>
+        <div><dt>Level</dt><dd>Junior / entry-level, full-time</dd></div>
+        <div><dt>Available</dt><dd>Now</dd></div>
+      </dl>
+      <div class="hire__cta">
+        <a class="btn btn--solid" href="#contact">{% icon "send" 16 %}Contact me</a>
+        {% if CV.available %}<a class="btn" href="{{ CV.url }}" download>{% icon "download" 16 %}Download CV</a>{% else %}<a class="btn" href="{{ CV.request_href }}">{% icon "mail" 16 %}Request CV</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="writing" class="section section--tint" data-page-section="writing" style="order:{{ SECTION_ORDER_MAP.writing }}" aria-labelledby="writing-title" {% if "writing" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell"><div class="section-head"><p class="eyebrow">Field notes <span aria-hidden="true">/ 09</span></p><h2 id="writing-title">Writing on what I’m <em>building.</em></h2><p>Short notes from projects, learning and working with software.</p></div>
+    {% if blog_posts %}<div class="writing-list">{% for post in blog_posts %}<article class="writing-card"><div class="writing-meta">{% if post.category %}<span>{{ post.category.name }}</span>{% endif %}{% if post.published_at %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>{% endif %}<span>{{ post.reading_minutes }} min read</span></div><h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>{% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}<a class="writing-read" href="{{ post.get_absolute_url }}">Read article →</a></article>{% endfor %}</div>{% else %}<p class="writing-empty">No articles published yet. New writing will appear here.</p>{% endif %}
+    <p class="writing-all"><a class="btn" href="{% url 'portfolio:blog' %}">All writing {% icon "arrow-right" 14 %}</a></p>
+  </div>
+</section>
+
+{% if ASSISTANT_ENABLED %}
+{# ============================== ASSISTANT (server hosting only) ============================== #}
+<section id="askband" class="section askband" data-page-section="askband" style="order:{{ SECTION_ORDER_MAP.askband }}" aria-labelledby="askband-title" {% if "askband" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell askband__grid">
+    <div class="reveal">
+      <p class="eyebrow"><span class="spark" aria-hidden="true"></span> AI assistant</p>
+      <h2 id="askband-title" class="askband__title">Short on time? <em>Ask the portfolio.</em></h2>
+      <p class="askband__lede">The assistant answers only from this site's content and links its sources.</p>
+      <p class="askband__mode {% if ASSISTANT.live %}is-live{% endif %}"><i aria-hidden="true"></i>{{ ASSISTANT.label }}</p>
+    </div>
+    <ul class="askband__qs reveal" data-stagger>
+      {% for s in ASSISTANT_SUGGESTIONS %}
+        <li><button type="button" class="askq" data-ask-suggest><span>{{ s }}</span><span aria-hidden="true">→</span></button></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{# ============================== CONTACT ============================== #}
+<section id="contact" class="section section--tint contact" data-page-section="contact" style="order:{{ SECTION_ORDER_MAP.contact }}" aria-labelledby="contact-title" {% if "contact" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
+  <div class="shell contact__grid">
+    <div>
+      {% with contact_section=SECTION_CONTENT.contact %}
+      <p class="eyebrow"><span class="eyebrow__num">{{ contact_section.number|default:"08" }}</span> {{ contact_section.eyebrow|default:"Contact" }}</p>
+      <h2 id="contact-title" class="contact__title">{{ contact_section.heading|default:"Let's talk." }}</h2>
+      <p class="contact__lede">{% if contact_section.description %}{{ contact_section.description }}{% else %}{{ IDENTITY.availability.detail }} The form sends straight to my inbox; I reply from {{ CONTACT.email }}.{% endif %}</p>
+      {% endwith %}
+      <ul class="channels">
+        <li>
+          <span>{% icon "mail" 15 %}Email</span>
+          <span class="channel-row">
+            <a class="channel" href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a>
+            <button type="button" class="copy" data-copy="{{ CONTACT.email }}" aria-label="Copy email address">{% icon "copy" 14 %}<span data-copy-label>Copy</span></button>
+          </span>
+        </li>
+        {% if CONTACT.show_phone %}<li><span>Phone</span><a class="channel" href="tel:{{ CONTACT.phone }}">{{ CONTACT.phone }}</a></li>{% endif %}
+        {% for s in PROFILES %}
+          <li><span>{% icon s.id 15 %}{{ s.label }}</span><a class="channel" href="{{ s.href }}" target="_blank" rel="noopener noreferrer me">{{ s.handle }} {% icon "external" 13 %}</a></li>
+        {% endfor %}
+        <li><span>{% icon "map-pin" 15 %}Time zone</span><span class="channel">{{ CONTACT.timezone }}</span></li>
+      </ul>
+    </div>
+
+    {% include "partials/contact_form.html" %}
+  </div>
+</section>
+
+{% endblock %}

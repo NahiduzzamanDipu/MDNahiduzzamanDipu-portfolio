@@ -1,0 +1,8 @@
+{% load portfolio_tags %}
+{% with editable=SECTION_CONTENT|get_item:section_key %}
+<header class="section-head reveal">
+  <p class="eyebrow"><span class="eyebrow__num">{{ editable.number|default:num }}</span> {{ editable.eyebrow|default:eyebrow }}</p>
+  <h2 id="{{ title_id }}" class="section-head__title">{% if editable.heading %}{{ editable.heading }}{% else %}{{ title|safe }}{% endif %}</h2>
+  {% if editable.description %}<p class="section-head__lede">{{ editable.description }}</p>{% elif lede %}<p class="section-head__lede">{{ lede }}</p>{% endif %}
+</header>
+{% endwith %}

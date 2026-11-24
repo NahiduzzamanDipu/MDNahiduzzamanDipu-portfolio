@@ -1,0 +1,158 @@
+{% load static portfolio_tags %}<!doctype html>
+<html lang="en" class="no-js{% if REDUCED_MOTION %} motion-reduced{% endif %}" data-theme="{% if SITE_SETTINGS %}{{ SITE_SETTINGS.default_theme }}{% else %}dark{% endif %}" style="--brand:{{ BRAND_COLOR|default:'#b9f27c' }};--accent:{{ ACCENT_COLOR|default:'#ff6a33' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ PAGE_SEO.title|default:SITE.title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ PAGE_SEO.description|default:SITE.description }}{% endblock %}">
+  <meta name="author" content="{{ IDENTITY.name }}">
+  <meta name="robots" content="{% block robots %}{% if PAGE_SEO.noindex %}noindex,follow{% else %}index, follow, max-image-preview:large{% endif %}{% endblock %}">
+  {% block canonical %}<link rel="canonical" href="{% if PAGE_SEO.canonical_url %}{{ PAGE_SEO.canonical_url }}{% else %}{{ SITE_URL }}{{ request.path }}{% endif %}">{% endblock %}
+  {% block og %}
+  <meta property="og:type" content="{% block og_type %}profile{% endblock %}">
+  <meta property="og:site_name" content="{{ IDENTITY.name }}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="{% block og_title %}{{ PAGE_SEO.title|default:SITE.title }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ PAGE_SEO.description|default:SITE.description }}{% endblock %}">
+  <meta property="og:url" content="{% if PAGE_SEO.canonical_url %}{{ PAGE_SEO.canonical_url }}{% else %}{{ SITE_URL }}{{ request.path }}{% endif %}">
+  {% block og_image %}
+  <meta property="og:image" content="{{ SHARE_IMAGE.url }}">
+  <meta property="og:image:width" content="{{ SHARE_IMAGE.width }}">
+  <meta property="og:image:height" content="{{ SHARE_IMAGE.height }}">
+  <meta property="og:image:alt" content="{{ SHARE_IMAGE.alt }}">
+  <meta name="twitter:image" content="{{ SHARE_IMAGE.url }}">
+  <meta name="twitter:image:alt" content="{{ SHARE_IMAGE.alt }}">
+  {% endblock %}
+  {% block og_extra %}<meta property="profile:first_name" content="Nahiduzzaman"><meta property="profile:last_name" content="Dipu">{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% block tw_title %}{{ PAGE_SEO.title|default:SITE.title }}{% endblock %}">
+  <meta name="twitter:description" content="{% block tw_description %}{{ PAGE_SEO.description|default:SITE.description }}{% endblock %}">
+  {% endblock %}
+  {% if ANALYTICS.google_verification %}<meta name="google-site-verification" content="{{ ANALYTICS.google_verification }}">{% endif %}
+  {% if ANALYTICS.bing_verification %}<meta name="msvalidate.01" content="{{ ANALYTICS.bing_verification }}">{% endif %}
+  <meta name="theme-color" content="#0b0c0f">
+  <meta name="color-scheme" content="dark light">
+  {% if not STATIC_BUILD %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
+  <link rel="icon" href="{{ FAVICON_URL }}" sizes="any">
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png" sizes="256x256">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {# Fonts load without blocking the first paint: site.js switches media to "all"; system fonts show until then. #}
+  <link id="webfonts" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/github.css' %}">
+  <script>(function(){var d=document.documentElement;d.classList.remove("no-js");d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
+  {% if ANALYTICS.ga4 %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ANALYTICS.ga4 }}"></script>
+  <script src="{% static 'js/analytics.js' %}" data-ga4="{{ ANALYTICS.ga4 }}" defer></script>
+  {% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% include "partials/icons.html" %}
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead" data-masthead>
+    <div class="shell masthead__row">
+      <a class="mark" href="{% url 'portfolio:home' %}" title="Home">
+        {% if SITE_LOGO %}<img class="mark__photo" src="{{ SITE_LOGO }}" width="40" height="40" alt="" aria-hidden="true" decoding="async">
+        {% elif PROFILE_PHOTO_HEADER %}<img class="mark__photo" src="{{ PROFILE_PHOTO_HEADER }}" width="40" height="40" alt="" aria-hidden="true" decoding="async">
+        {% else %}<span class="mark__box" aria-hidden="true">{{ IDENTITY.initials }}</span>{% endif %}
+        <span class="mark__text">
+          <strong>{{ IDENTITY.name }}</strong>
+          <span>{{ IDENTITY.tagline }}</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Main" data-nav-root>
+        <span class="nav__ind" data-nav-ind aria-hidden="true"></span>
+        {% for s in SECTIONS %}{% if s.id != "contact" and s.id not in HIDDEN_SECTION_IDS %}
+          <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}" data-nav="{{ s.id }}">{{ s.label }}</a>
+        {% endif %}{% endfor %}
+        <a href="{% url 'portfolio:github' %}" data-nav="github">GitHub stars</a>
+        <a href="{% url 'portfolio:blog' %}" data-nav="blog">Writing</a>
+        <a class="nav__admin" href="{% url 'portfolio:cms_login_no_slash' %}" aria-label="Admin login">{% icon "lock" 14 %}<span>Admin Login</span></a>
+      </nav>
+
+      <div class="masthead__tools">
+        <a class="btn btn--sm btn--solid masthead__cta" href="{% url 'portfolio:home' %}#contact" data-nav="contact">Contact</a>
+        {% if ASSISTANT_ENABLED %}
+        <button class="tool tool--ask" type="button" data-ask-open aria-haspopup="dialog">
+          <span class="spark" aria-hidden="true"></span>Ask AI
+        </button>
+        {% endif %}
+        <button class="tool tool--icon" type="button" data-theme-toggle aria-label="Switch between light and dark theme">{% icon "theme" %}</button>
+        <button class="tool tool--icon nav-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="drawer">{% icon "menu" 20 %}</button>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><span data-progress></span></div>
+  </header>
+
+  {% if ANNOUNCEMENT.enabled and ANNOUNCEMENT.text %}<aside class="announcement" role="status">{% if ANNOUNCEMENT.url %}<a href="{{ ANNOUNCEMENT.url }}" rel="noopener">{{ ANNOUNCEMENT.text }}</a>{% else %}{{ ANNOUNCEMENT.text }}{% endif %}</aside>{% endif %}
+
+  <div class="drawer" id="drawer" data-drawer hidden>
+    <nav class="shell" aria-label="Mobile">
+      {% for s in SECTIONS %}{% if s.id not in HIDDEN_SECTION_IDS %}
+        <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}"><span>{{ s.num }}</span>{{ s.label }}</a>
+      {% endif %}{% endfor %}
+      <a href="{% url 'portfolio:github' %}"><span>GH</span>GitHub stars</a>
+      <a href="{% url 'portfolio:blog' %}"><span>✎</span>Writing</a>
+      <a class="drawer__admin" href="{% url 'portfolio:cms_login_no_slash' %}" aria-label="Admin login"><span>{% icon "lock" 15 %}</span>Admin Login</a>
+      {% if CV.available %}
+        <a href="{{ CV.url }}" download><span>↓</span>Download CV (PDF)</a>
+      {% endif %}
+    </nav>
+  </div>
+
+  <main id="main">
+    {% if messages %}
+      <div class="shell flash-stack">
+        {% for m in messages %}<p class="flash flash--{{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <div class="footer__big">
+        <p class="eyebrow">Currently</p>
+        <p class="footer__line">{{ IDENTITY.availability.label }}. <a href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a></p>
+      </div>
+      <div class="footer__grid">
+        <div>
+          <p class="eyebrow">Profiles</p>
+          <ul class="footer__links">
+            {% for s in SOCIALS %}<li><a href="{{ s.href }}" target="_blank" rel="noopener noreferrer me">{% icon s.id 16 %}{{ s.label }}</a></li>{% endfor %}
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">On this site</p>
+          <ul class="footer__links">
+            {% for s in SECTIONS %}{% if s.id != "top" and s.id not in HIDDEN_SECTION_IDS %}<li><a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}">{{ s.label }}</a></li>{% endif %}{% endfor %}
+            {% if PHOTO_GALLERY_PUBLIC %}<li><a href="{% url 'portfolio:photos' %}">Photos</a></li>{% endif %}
+            <li><a href="{% url 'portfolio:github' %}">GitHub stars</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">Colophon</p>
+          <p class="footer__note">{{ FOOTER_TEXT|default:"Designed and written by me, built with Python and Django, and published as a static site. No trackers" }}{% if ANALYTICS.ga4 %} apart from Google Analytics{% endif %}. Local time in Bangladesh: <span data-clock>—</span></p>
+        </div>
+      </div>
+      <div class="footer__base">
+        <span>{% if COPYRIGHT_TEXT %}{{ COPYRIGHT_TEXT }}{% else %}© {% now "Y" %} {{ IDENTITY.name }}{% endif %}</span>
+        <span>{{ SITE_HOST }}</span>
+      </div>
+    </div>
+  </footer>
+
+  {% if ASSISTANT_ENABLED %}{% include "partials/assistant.html" %}{% endif %}
+  {% include "partials/palette.html" %}
+
+  <script id="site-config" type="application/json">{"home": "{% url 'portfolio:home' %}", "resume": "{{ CV.url|escapejs }}", "email": "{{ CONTACT.email|escapejs }}"{% if ASSISTANT_ENABLED %}, "ask": "{% url 'portfolio:ask' %}", "askReset": "{% url 'portfolio:ask_reset' %}"{% endif %}}</script>
+  <script src="{% static 'js/site.js' %}" defer></script>
+  <script src="{% static 'js/github.js' %}" defer></script>
+</body>
+</html>

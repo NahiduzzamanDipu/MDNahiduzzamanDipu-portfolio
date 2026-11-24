@@ -1,0 +1,43 @@
+<button class="ask-fab" type="button" data-ask-open aria-haspopup="dialog" aria-controls="ask-panel">
+  <span class="spark" aria-hidden="true"></span>
+  Ask Dipu AI
+</button>
+
+<section class="ask" id="ask-panel" data-ask hidden role="dialog" aria-modal="false" aria-labelledby="ask-title">
+  <header class="ask__head">
+    <div>
+      <h2 id="ask-title">Ask about Dipu</h2>
+      <p class="ask__mode {% if ASSISTANT.live %}is-live{% endif %}" data-ask-mode>
+        <i aria-hidden="true"></i><span>{{ ASSISTANT.label }}</span>
+      </p>
+    </div>
+    <div class="ask__tools">
+      <button class="tool tool--text" type="button" data-ask-reset title="Start a new conversation">New chat</button>
+      <button class="tool tool--icon" type="button" data-ask-close aria-label="Close assistant">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="ask__log" data-ask-log role="log" aria-live="polite" aria-label="Conversation" tabindex="0">
+    <div class="msg msg--bot" data-ask-welcome>
+      <div class="msg__body">
+        <p>I answer questions about Dipu's projects, skills and background from this portfolio's own content. If something isn't here, I'll say so rather than guess.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ask__chips" data-ask-chips aria-label="Suggested questions">
+    {% for s in ASSISTANT_SUGGESTIONS|slice:":4" %}<button type="button" class="chip" data-ask-suggest>{{ s }}</button>{% endfor %}
+  </div>
+
+  <form class="ask__form" data-ask-form>
+    <label class="sr-only" for="ask-input">Your question</label>
+    <input id="ask-input" name="message" maxlength="500" autocomplete="off" placeholder="Ask about a project, a skill, his background…" required>
+    <button type="submit" class="btn btn--solid btn--sm" data-ask-send>
+      <span>Ask</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </form>
+  <p class="ask__foot">Answers come from this site. Verify anything important with Dipu directly.</p>
+</section>

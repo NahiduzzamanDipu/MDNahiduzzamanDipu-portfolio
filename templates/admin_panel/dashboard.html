@@ -1,0 +1,32 @@
+{% extends "admin_panel/shell.html" %}
+{% block title %}Dashboard — Portfolio CMS{% endblock %}
+{% block cms_content %}
+<header class="page-head"><div><p class="eyebrow">OVERVIEW</p><h1>Good to have you here.</h1><p class="muted">Manage the content and settings behind your portfolio.</p></div><a class="button button--primary" href="{% url 'admin:portfolio_project_add' %}">Add a project</a></header>
+<section class="stats-grid" aria-label="Portfolio totals">
+  <article class="stat"><span>Visitors</span><strong>—</strong><small>Analytics reporting not connected</small></article>
+  <article class="stat"><span>Projects</span><strong>{{ total_projects }}</strong><small>{{ published_projects }} published · {{ draft_projects }} drafts</small></article>
+  <article class="stat"><span>Published articles</span><strong>{{ published_articles }}</strong><small>{{ draft_articles }} drafts · {{ total_skills }} skills</small></article>
+  <article class="stat"><span>Inbox unread</span><strong>{{ unread_messages }}</strong><small>{{ total_achievements }} achievements · {{ training_count }} certificates</small></article>
+</section>
+<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><p class="eyebrow">INBOX</p><h2>Latest messages</h2></div><a href="{% url 'admin:portfolio_contactmessage_changelist' %}">Open inbox ↗</a></div>
+{% if recent_messages %}<div class="table-wrap"><table><thead><tr><th>From</th><th>Opportunity</th><th>Received</th><th>State</th></tr></thead><tbody>{% for item in recent_messages %}<tr><td><a href="{% url 'admin:portfolio_contactmessage_change' item.pk %}">{{ item.name }}</a></td><td>{{ item.get_opportunity_display }}</td><td>{{ item.created_at|date:"M j, Y" }}</td><td>{{ item.get_state_display }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">No messages to review yet.</p>{% endif %}
+</section><aside class="panel"><div class="panel-head"><div><p class="eyebrow">ANALYTICS</p><h2>Traffic reporting</h2></div></div><p class="muted">{% if analytics_connected %}A GA4 measurement ID is set for collection. Visitor totals are not available here without a Google Analytics Reporting API service account.{% else %}No analytics reporting connection is configured. Visitor counts and charts are intentionally not estimated.{% endif %}</p><a class="module-link" href="{% url 'admin:portfolio_sitesettings_changelist' %}">Configure analytics settings <b>↗</b></a></aside></div>
+<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><p class="eyebrow">CONTENT</p><h2>Manage your portfolio</h2></div><a href="{% url 'admin:index' %}">All models ↗</a></div>
+  <div class="module-grid">{% for label, href in modules %}<a class="module-link" href="{{ href }}"><span>{{ label }}</span><b aria-hidden="true">↗</b></a>{% endfor %}</div>
+</section>
+<aside class="panel health-panel"><div class="panel-head"><div><p class="eyebrow">SYSTEM</p><h2>Readiness</h2></div></div>
+  <ul class="health-list"><li><span>Database reachable</span><b class="{% if database_ok %}state-ok{% else %}state-bad{% endif %}">{% if database_ok %}Ready{% else %}Error{% endif %}</b></li>
+  <li><span>Persistent image storage</span><b class="{% if storage_ok %}state-ok{% else %}state-warn{% endif %}">{% if storage_ok %}R2 connected{% else %}Needs setup{% endif %}</b></li>
+  <li><span>OTP email delivery</span><b class="{% if email_ok %}state-ok{% else %}state-warn{% endif %}">{% if email_ok %}Configured{% else %}Needs setup{% endif %}</b></li>
+  <li><span>SEO fields to review</span><b class="{% if seo_gaps %}state-warn{% else %}state-ok{% endif %}">{{ seo_gaps }}</b></li></ul>
+  <p class="health-note">This status checks configuration and connectivity. It does not claim Google has indexed a page or image.</p>
+  {% if last_content_update %}<p class="last-updated">Last settings update <time datetime="{{ last_content_update|date:'c' }}">{{ last_content_update|date:"M j, Y H:i" }}</time></p>{% endif %}
+</aside></div>
+<section class="panel activity-panel"><div class="panel-head"><div><p class="eyebrow">SECURITY</p><h2>Recent sign-in activity</h2></div><a href="{% url 'admin:portfolio_adminloginevent_changelist' %}">View all ↗</a></div>
+{% if recent_logins %}<div class="table-wrap"><table><thead><tr><th>Time</th><th>Result</th><th>Address</th></tr></thead><tbody>{% for event in recent_logins %}<tr><td><time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"M j, Y H:i" }}</time></td><td>{{ event.get_outcome_display|default:event.outcome }}</td><td>{{ event.ip_address|default:"Not recorded" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">No sign-in activity recorded yet.</p>{% endif %}
+</section>
+<section class="panel activity-panel"><div class="panel-head"><div><p class="eyebrow">CONTENT HISTORY</p><h2>Recent changes</h2></div><a href="{% url 'admin:portfolio_contentrevision_changelist' %}">View history ↗</a></div>
+{% if recent_changes %}<div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Content type</th><th>Summary</th></tr></thead><tbody>{% for event in recent_changes %}<tr><td>{{ event.created_at|date:"M j, Y H:i" }}</td><td>{{ event.action }}</td><td>{{ event.model_name|default:"Site" }}</td><td>{{ event.summary|default:"Saved in the CMS" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">Changes made through the editor will appear here.</p>{% endif %}</section>
+<section class="panel activity-panel"><div class="panel-head"><div><p class="eyebrow">PROJECTS</p><h2>Recently edited projects</h2></div><a href="{% url 'admin:portfolio_project_changelist' %}">Manage projects ↗</a></div>
+{% if recent_project_updates %}<div class="table-wrap"><table><thead><tr><th>Project</th><th>Last edit</th><th>Action</th></tr></thead><tbody>{% for revision, project in recent_project_updates %}<tr><td><a href="{% url 'admin:portfolio_project_change' project.pk %}">{{ project.title }}</a></td><td>{{ revision.created_at|date:"M j, Y H:i" }}</td><td>{{ revision.get_action_display }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty-state">Project edits will appear here.</p>{% endif %}</section>
+{% endblock %}

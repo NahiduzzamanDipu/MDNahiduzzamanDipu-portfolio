@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Writing — {{ IDENTITY.name }}{% endblock %}
+{% block description %}Notes on Python, Django, machine learning and projects by {{ IDENTITY.name }}.{% endblock %}
+{% block og_title %}Writing — {{ IDENTITY.name }}{% endblock %}
+{% block og_description %}Notes on Python, Django, machine learning and projects.{% endblock %}
+{% block content %}
+<section class="writing-page"><div class="shell"><a class="writing-back" href="{% url 'portfolio:home' %}">← Back to portfolio</a><p class="eyebrow">FIELD NOTES</p><h1>Writing<span>.</span></h1><p class="writing-intro">Practical notes from projects, learning and building software.</p>
+{% if posts %}<div class="writing-list">{% for post in posts %}<article class="writing-card"><div class="writing-meta">{% if post.category %}<span>{{ post.category.name }}</span>{% endif %}{% if post.published_at %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>{% endif %}<span>{{ post.reading_minutes }} min read</span></div><h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>{% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}<a class="writing-read" href="{{ post.get_absolute_url }}">Read article →</a></article>{% endfor %}</div>{% else %}<div class="writing-empty"><span>01 / NOTES</span><h2>No articles published yet.</h2><p>Published writing will appear here. Draft articles stay private in the admin.</p></div>{% endif %}</div></section>
+{% endblock %}
