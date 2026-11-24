@@ -452,13 +452,6 @@
   </div>
 </section>
 
-<section id="writing" class="section section--tint" data-page-section="writing" style="order:{{ SECTION_ORDER_MAP.writing }}" aria-labelledby="writing-title" {% if "writing" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
-  <div class="shell"><div class="section-head"><p class="eyebrow">Field notes <span aria-hidden="true">/ 09</span></p><h2 id="writing-title">Writing on what I’m <em>building.</em></h2><p>Short notes from projects, learning and working with software.</p></div>
-    {% if blog_posts %}<div class="writing-list">{% for post in blog_posts %}<article class="writing-card"><div class="writing-meta">{% if post.category %}<span>{{ post.category.name }}</span>{% endif %}{% if post.published_at %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>{% endif %}<span>{{ post.reading_minutes }} min read</span></div><h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>{% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}<a class="writing-read" href="{{ post.get_absolute_url }}">Read article →</a></article>{% endfor %}</div>{% else %}<p class="writing-empty">No articles published yet. New writing will appear here.</p>{% endif %}
-    <p class="writing-all"><a class="btn" href="{% url 'portfolio:blog' %}">All writing {% icon "arrow-right" 14 %}</a></p>
-  </div>
-</section>
-
 {% if ASSISTANT_ENABLED %}
 {# ============================== ASSISTANT (server hosting only) ============================== #}
 <section id="askband" class="section askband" data-page-section="askband" style="order:{{ SECTION_ORDER_MAP.askband }}" aria-labelledby="askband-title" {% if "askband" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
@@ -508,3 +501,4 @@
 </section>
 
 {% endblock %}
+
