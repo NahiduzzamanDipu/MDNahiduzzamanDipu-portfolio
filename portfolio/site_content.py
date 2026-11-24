@@ -121,6 +121,10 @@ def current_content():
             cv_url = reverse("portfolio:resume_download")
             cv_available = True
 
+    # The public writing feature has been retired; keep stale CMS navigation rows
+    # from reintroducing a link to the unavailable static /blog/ route.
+    sections = [section for section in sections if section.get("id") != "writing"]
+
     return {"settings_row": settings_row, "identity": identity, "contact": contact,
             "site": site, "socials": socials, "sections": sections, "section_flags": flags,
             "careers": careers, "pillars": pillars, "languages": languages,
@@ -154,3 +158,4 @@ def _safe_nav_url(value):
 def _safe_color(value):
     import re
     return value if re.fullmatch(r"#[0-9a-fA-F]{6}", value or "") else ""
+
