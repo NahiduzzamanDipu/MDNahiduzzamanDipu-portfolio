@@ -189,6 +189,12 @@ class Command(BaseCommand):
         for old, new in seed.RENAMED.items():
             lines.append(f"/work/{old}/ /work/{new}/ 301")
             lines.append(f"/work/{old} /work/{new}/ 301")
+        lines.extend([
+            "# The public writing section has been removed",
+            "/blog / 301",
+            "/blog/ / 301",
+            "/blog/* / 301",
+        ])
         return "\n".join(lines) + "\n"
 
     def check_output(self, root: Path, site_url: str) -> None:
@@ -211,3 +217,4 @@ class Command(BaseCommand):
                         problems.append(f"{page.relative_to(root)} srcset links to missing {ref}")
         if problems:
             raise CommandError("Build check failed:\n  " + "\n  ".join(sorted(set(problems))))
+
