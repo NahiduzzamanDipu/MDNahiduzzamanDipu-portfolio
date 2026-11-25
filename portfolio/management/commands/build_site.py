@@ -217,4 +217,3 @@ class Command(BaseCommand):
                         problems.append(f"{page.relative_to(root)} srcset links to missing {ref}")
         if problems:
             raise CommandError("Build check failed:\n  " + "\n  ".join(sorted(set(problems))))
-

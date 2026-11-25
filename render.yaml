@@ -1,7 +1,6 @@
-# Django origin behind the existing Cloudflare Pages site. Pages remains the public
-# host and falls back to static HTML until CMS_ORIGIN is configured there. This free
-# Render service sleeps when idle; see CMS_AUDIT_REPORT.md and the setup guide.
-# Supply PostgreSQL and R2 credentials in Render's environment dashboard.
+# The Django app serves the full portfolio and owner CMS directly from Render.
+# Render's RENDER_EXTERNAL_URL supplies the canonical URL unless SITE_URL is overridden.
+# Supply PostgreSQL, private media storage and email credentials in Render's dashboard.
 services:
   - type: web
     name: mdnahiduzzaman-dipu
@@ -18,8 +17,6 @@ services:
         value: "0"
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      - key: SITE_URL
-        value: https://mdnahiduzzaman-dipu.pages.dev
       - key: TRUST_X_FORWARDED_FOR
         value: "1"
       - key: USE_X_FORWARDED_HOST
@@ -31,9 +28,9 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: DJANGO_ALLOWED_HOSTS
-        value: .onrender.com,mdnahiduzzaman-dipu.pages.dev
+        value: .onrender.com
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        value: https://*.onrender.com,https://mdnahiduzzaman-dipu.pages.dev
+        value: https://*.onrender.com
       - key: CMS_OWNER_EMAIL
         value: mdnahiduzzamandipu@gmail.com
       - key: CMS_BOOTSTRAP_ENABLED

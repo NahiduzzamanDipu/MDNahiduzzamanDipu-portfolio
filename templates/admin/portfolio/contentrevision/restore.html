@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+{% block content %}
+<div id="content-main">
+  <h1>{{ title }}</h1>
+  <p>You are about to restore <strong>{{ model_label }}</strong> from revision v{{ revision.version }}
+    ({{ revision.created_at|date:"M j, Y H:i" }}). This will replace the current saved fields and add a new audit entry.</p>
+  <p>Related inline items and uploaded files are not recreated by this restore. Review the saved snapshot below before continuing.</p>
+  <details>
+    <summary>Review snapshot data</summary>
+    <pre style="max-height:32rem;overflow:auto;padding:1rem;background:var(--body-bg,#f8f8f8);white-space:pre-wrap">{{ snapshot_json }}</pre>
+  </details>
+  <form method="post" style="margin-top:1.5rem">
+    {% csrf_token %}
+    <button type="submit" name="confirm" value="restore" class="button default">Restore this version</button>
+    <a href="{{ cancel_url }}" class="button cancel-link">Cancel</a>
+  </form>
+</div>
+{% endblock %}

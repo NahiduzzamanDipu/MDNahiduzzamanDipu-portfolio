@@ -1,0 +1,25 @@
+body.cms-app[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111713;
+  --panel: #18211c;
+  --ink: #e7eee9;
+  --muted: #a3b0a8;
+  --line: #34443a;
+  --accent: #85d1ad;
+  --accent-soft: #1e382c;
+  --danger: #f09b92;
+  --warning: #e8c270;
+  --shadow: 0 12px 36px rgba(0,0,0,.16);
+  background: var(--bg);
+  color: var(--ink);
+}
+body.cms-app[data-theme="dark"] .topbar { background: #18211ce8; }
+body.cms-app[data-theme="dark"] .button,
+body.cms-app[data-theme="dark"] .module-link,
+body.cms-app[data-theme="dark"] .login-card input,
+body.cms-app[data-theme="dark"] .form-panel input { background: #202c25; color: var(--ink); }
+body.cms-app[data-theme="dark"] .module-link:hover { background: #24352b; }
+.topbar__actions { display: flex; align-items: center; gap: 18px; }
+.theme-toggle { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); font: inherit; font-size: 11px; cursor: pointer; }
+.theme-toggle:focus-visible { outline: 3px solid #8ebda6; outline-offset: 2px; }
+@media(max-width:700px) { .topbar__actions { gap: 10px; } }

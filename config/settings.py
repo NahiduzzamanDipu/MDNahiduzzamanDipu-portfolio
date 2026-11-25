@@ -51,7 +51,8 @@ TRUST_X_FORWARDED_FOR = env_bool("TRUST_X_FORWARDED_FOR", False)
 # structured data, robots.txt and the sitemaps are all built from it. Set it in
 # .env (or pass --site-url to `manage.py build_site`). Moving to a custom domain
 # later = change this value and rebuild.
-SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+SITE_URL = (os.environ.get("SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL")
+            or "http://127.0.0.1:8000").rstrip("/")
 
 # True while `manage.py build_site` renders the static version for Cloudflare Pages.
 STATIC_BUILD = env_bool("STATIC_BUILD", False)
@@ -239,7 +240,7 @@ SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
-LOGIN_URL = "/admin-panel/login/"
+LOGIN_URL = "/admin/login"
 CMS_OWNER_EMAIL = os.environ.get("CMS_OWNER_EMAIL", "mdnahiduzzamandipu@gmail.com").strip().lower()
 CMS_BOOTSTRAP_ENABLED = env_bool("CMS_BOOTSTRAP_ENABLED", False)
 
