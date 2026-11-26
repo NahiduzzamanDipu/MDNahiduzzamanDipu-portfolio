@@ -472,7 +472,7 @@ The Render Blueprint is configured to serve the complete Django website directly
 
 ### Services and free-tier limits
 
-1. **PostgreSQL:** Create a Supabase project at <https://supabase.com/dashboard> and use its direct PostgreSQL connection URI as Render's `DATABASE_URL`. The free plan currently includes 500 MB and may pause after a week of inactivity; it does not provide automatic backups. Check current limits before relying on it for important records: [Supabase pricing](https://supabase.com/pricing), [pausing behavior](https://supabase.com/docs/guides/platform/free-project-pausing), [backup options](https://supabase.com/docs/guides/platform/backups).
+1. **PostgreSQL:** Create a free Neon project at <https://console.neon.tech> (region close to the Render service, e.g. Singapore) and use its connection string as Render's `DATABASE_URL`. Neon's free plan does not expire or pause the project; its compute sleeps when idle and wakes in about a second on the next query. Render's own free PostgreSQL is not suitable because it expires after 30 days. Check current limits: [Neon pricing](https://neon.com/pricing). Supabase also works, but its free projects pause after a week without activity.
 2. **Django host:** The source uses the existing repository <https://github.com/NahiduzzamanDipu/MDNahiduzzamanDipu-portfolio>. Connect it to Render with **New → Blueprint**, branch `main`, and `render.yaml`. Render's free web service sleeps after inactivity and uses an ephemeral filesystem, so expect a slow first request and do not store uploads on local disk. See [Render free-service limitations](https://render.com/docs/free).
 3. **Private media:** In Cloudflare, create an R2 bucket and an API token scoped to that bucket with object read/write. Enter the account ID, bucket name, access key ID and secret access key in the Render environment. Keep the bucket private. R2's free monthly tier has usage limits; overages may be billed. Check [R2 pricing](https://developers.cloudflare.com/r2/pricing/).
 4. **Email:** Create a Resend account and API key at <https://resend.com/api-keys>. On Render use the HTTPS API integration (`RESEND_API_KEY`) rather than SMTP; free Render services block outbound SMTP. Verify the account and test delivery before enabling owner OTP. The default sender is suitable only for delivery to the Resend account owner unless a domain is verified.
@@ -483,7 +483,7 @@ In the Render service's **Environment** settings, supply:
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | Supabase direct PostgreSQL URI; never place it in source files |
+| `DATABASE_URL` | Neon PostgreSQL connection string; never place it in source files |
 | `DJANGO_SECRET_KEY` | Long random secret; the Render blueprint can generate it |
 | `DJANGO_DEBUG` | `0` |
 | `DJANGO_ALLOWED_HOSTS` | `.onrender.com` |
@@ -496,6 +496,10 @@ In the Render service's **Environment** settings, supply:
 | `REQUIRE_POSTGRES`, `REQUIRE_R2` | Keep both `1` in production |
 
 The start command runs `bootstrap_owner --if-needed` only while `CMS_BOOTSTRAP_ENABLED=1`. It emails a one-use password. Confirm email delivery, sign in at `https://<render-service>.onrender.com/admin/login`, complete email OTP, set a permanent password, then change the flag to `0`. Never share the one-time password.
+
+### Keep the free service awake
+
+`.github/workflows/keep-awake.yml` requests `/healthz/` every 10 minutes so visitors do not wait for a sleeping service. Enable it by adding the repository Actions variable `KEEPALIVE_URL` set to the `https://<service>.onrender.com` address; delete the variable to stop it. GitHub runs scheduled jobs on a best-effort basis, so an occasional slow first load is still possible.
 
 ### Verify the full Render site
 
