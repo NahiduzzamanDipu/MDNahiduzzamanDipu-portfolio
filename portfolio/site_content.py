@@ -158,4 +158,3 @@ def _safe_nav_url(value):
 def _safe_color(value):
     import re
     return value if re.fullmatch(r"#[0-9a-fA-F]{6}", value or "") else ""
-

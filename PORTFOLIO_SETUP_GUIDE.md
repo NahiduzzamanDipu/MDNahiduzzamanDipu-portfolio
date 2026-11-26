@@ -15,7 +15,7 @@ Commands assume Windows PowerShell or Git Bash, opened in this project folder.
 8. [Add your CV](#8-add-your-cv)
 9. [Set up contact-form email delivery](#9-set-up-contact-form-email-delivery)
 10. [Where messages arrive](#10-where-messages-arrive)
-11. [Deploy to Cloudflare Pages (free)](#11-deploy-to-cloudflare-pages-free)
+11. [Deployment architecture and Render setup](#11-deployment-architecture-and-render-setup)
 12. [Google Search Console](#12-google-search-console)
 13. [Submit the sitemaps](#13-submit-the-sitemaps)
 14. [Improve your personal SEO](#14-improve-your-personal-seo)
@@ -32,20 +32,15 @@ Commands assume Windows PowerShell or Git Bash, opened in this project folder.
 ## 1. Project architecture
 
 ```
-PostgreSQL + Django CMS models  →  Django-rendered pages at the backend origin
-                                        │
-                                   Pages middleware (only when CMS_ORIGIN is set)
-                                        │
-Cloudflare Pages (same pages.dev URL, static files and safe static fallback)
-                                        │
-functions/api/contact.js (static fallback) → Resend → your Gmail
-Private Cloudflare R2 → Django media views → only referenced/published files
+Current public site: Cloudflare Pages static export (existing pages.dev URL)
+Future full site:    Render Django app → PostgreSQL + private R2 + Resend
+Local content:       Django templates/models → static export in dist/ when needed
 ```
 
-The project stays in Django. Cloudflare Pages continues to provide the public URL and static asset delivery; the
-optional middleware forwards dynamic page, admin, media and contact requests to a Django host. While `CMS_ORIGIN` is
-blank, Pages serves the existing static export, so the current public site remains available during setup. Content
-changes made in the admin appear on the live dynamic site after the origin is enabled. Static assets remain on Pages.
+The current public URL still serves the static export. The Render Blueprint is prepared to run the **entire** Django
+portfolio and admin CMS directly from one web service; it does not proxy through Cloudflare. This repository update
+does not deploy or change either host. Production CMS login requires PostgreSQL, private object storage and working
+email OTP before the owner account can be initialized. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 | Folder / file | Purpose |
 |---|---|
@@ -59,7 +54,7 @@ changes made in the admin appear on the live dynamic site after the origin is en
 | `static/img/projects/<slug>/` | Project screenshots (WebP) |
 | `static/images/profile/` | Your profile portrait and small header rendition (see §7) |
 | `static/files/` | Your CV PDF (see §8) |
-| `functions/_middleware.js` | Optional request proxy to Django; disabled if `CMS_ORIGIN` is unset |
+| `functions/_middleware.js` | Optional legacy proxy for the static Pages setup; not used by direct Render hosting |
 | `functions/api/contact.js` | Contact backend for the safe static Pages fallback |
 | `portfolio/admin_auth.py`, `portfolio/cms_views.py` | Owner login with OTP and custom CMS dashboard |
 | `portfolio/media_views.py` | Private-file access, published image pages and resume downloads |
@@ -121,7 +116,7 @@ For the production-style owner login locally, configure an email provider (Resen
 ```powershell
 python manage.py migrate
 python manage.py bootstrap_owner
-# Open http://127.0.0.1:8000/admin-panel/, enter the one-time email password,
+# Open http://127.0.0.1:8000/admin/login, enter the one-time email password,
 # confirm the OTP sent to your owner email, then choose a permanent password.
 ```
 
@@ -293,51 +288,17 @@ form never pretends a message was sent.
 
 ---
 
-## 11. Deploy to Cloudflare Pages (free)
+## 11. Deployment architecture and Render setup
 
-You need a free Cloudflare account. These steps need **your** login, so they can't be done for you.
+The live Pages site is the current static version. To run the complete portfolio and its admin panel on Render, use
+the existing repository and the `render.yaml` Blueprint. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for current provider
+requirements and environment variables. Persistent PostgreSQL, private R2 storage, and tested Resend email delivery
+must be in place before enabling owner bootstrap. Render supplies the canonical free subdomain through
+`RENDER_EXTERNAL_URL`; only set `SITE_URL` when you intentionally use a different canonical domain.
 
-**First time**
-
-1. Create an account: <https://dash.cloudflare.com/sign-up> (free plan; no card needed for Pages).
-2. In this folder, log the command-line tool in (opens your browser to approve):
-   ```powershell
-   npx wrangler login
-   ```
-3. Create the project. The name becomes your free address **`https://mdnahiduzzaman-dipu.pages.dev`**
-   (it appeared to be unclaimed on 19 Nov 2026):
-   ```powershell
-   npx wrangler pages project create mdnahiduzzaman-dipu --production-branch main
-   ```
-   If Cloudflare reports the name is taken or gives a different `*.pages.dev` address, use that address in the next
-   step (and in `wrangler.toml` → `name`).
-4. Make sure `.env` has the real address — this single value feeds canonical URLs, Open Graph, structured data,
-   robots.txt and the sitemaps:
-   ```
-   SITE_URL=https://mdnahiduzzaman-dipu.pages.dev
-   ```
-5. Build and deploy (run from this folder, so the `functions/` directory is included):
-   ```powershell
-   .venv\Scripts\python manage.py build_site
-   npx wrangler pages deploy dist --project-name mdnahiduzzaman-dipu --branch main
-   ```
-6. Set up email delivery (§9), then redeploy once.
-7. Check the live site: home page, a case study, `/robots.txt`, `/sitemap.xml`, the contact form, and paste the URL
-   into <https://www.opengraph.xyz> to see the share card. HTTPS is automatic.
-
-**Every update afterwards**
-
-```powershell
-.venv\Scripts\python manage.py seed_content     # only if you edited seed.py
-.venv\Scripts\python manage.py build_site
-npx wrangler pages deploy dist --project-name mdnahiduzzaman-dipu --branch main
-```
-
-**Alternative — deploy on every git push (not tested here):** push this project to GitHub, then Cloudflare dashboard
-→ Workers & Pages → Create → Pages → Connect to Git. Build command
-`pip install -r requirements.txt && python manage.py build_site`, output directory `dist`, environment variables
-`SITE_URL=https://mdnahiduzzaman-dipu.pages.dev` and `PYTHON_VERSION=3.12`. Verify the first build log carefully.
-The dashboard's drag-and-drop upload does **not** run Functions, so the contact form would not work that way.
+After a future deployment, check `/`, `/work/citizencare/`, `/blog/`, `/github/`, `/resume.pdf`, `/robots.txt`,
+`/sitemap.xml`, `/healthz/`, `/admin/login`, `/admin/`, and `/studio/`. No host deployment is included in this source
+commit, so the existing public site remains unchanged.
 
 ---
 
@@ -507,12 +468,12 @@ git push -u origin main
 
 ## 19. Owner CMS, production services and encrypted backups
 
-The site currently runs as a static Cloudflare Pages export. The CMS code and Render blueprint are prepared, but the dynamic backend is not live yet. Keep `CMS_ORIGIN` unset in Cloudflare until all steps below pass; the Pages site then continues to serve the static version.
+The Render Blueprint is configured to serve the complete Django website directly: the public home page, portfolio routes, APIs and admin CMS. No host deployment is performed by this source update. The existing static Pages deployment remains untouched until a separately authorized deployment.
 
 ### Services and free-tier limits
 
 1. **PostgreSQL:** Create a Supabase project at <https://supabase.com/dashboard> and use its direct PostgreSQL connection URI as Render's `DATABASE_URL`. The free plan currently includes 500 MB and may pause after a week of inactivity; it does not provide automatic backups. Check current limits before relying on it for important records: [Supabase pricing](https://supabase.com/pricing), [pausing behavior](https://supabase.com/docs/guides/platform/free-project-pausing), [backup options](https://supabase.com/docs/guides/platform/backups).
-2. **Django host:** Create a private GitHub repository for this source, push only after reviewing `.gitignore` and removing local secrets/data, then connect it to Render with **New → Blueprint** and select `render.yaml`. Render's free web service sleeps after inactivity and uses an ephemeral filesystem, so expect a slow first request and do not store uploads on local disk. See [Render free-service limitations](https://render.com/docs/free).
+2. **Django host:** The source uses the existing repository <https://github.com/NahiduzzamanDipu/MDNahiduzzamanDipu-portfolio>. Connect it to Render with **New → Blueprint**, branch `main`, and `render.yaml`. Render's free web service sleeps after inactivity and uses an ephemeral filesystem, so expect a slow first request and do not store uploads on local disk. See [Render free-service limitations](https://render.com/docs/free).
 3. **Private media:** In Cloudflare, create an R2 bucket and an API token scoped to that bucket with object read/write. Enter the account ID, bucket name, access key ID and secret access key in the Render environment. Keep the bucket private. R2's free monthly tier has usage limits; overages may be billed. Check [R2 pricing](https://developers.cloudflare.com/r2/pricing/).
 4. **Email:** Create a Resend account and API key at <https://resend.com/api-keys>. On Render use the HTTPS API integration (`RESEND_API_KEY`) rather than SMTP; free Render services block outbound SMTP. Verify the account and test delivery before enabling owner OTP. The default sender is suitable only for delivery to the Resend account owner unless a domain is verified.
 
@@ -525,22 +486,22 @@ In the Render service's **Environment** settings, supply:
 | `DATABASE_URL` | Supabase direct PostgreSQL URI; never place it in source files |
 | `DJANGO_SECRET_KEY` | Long random secret; the Render blueprint can generate it |
 | `DJANGO_DEBUG` | `0` |
-| `DJANGO_ALLOWED_HOSTS` | `.onrender.com,mdnahiduzzaman-dipu.pages.dev` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://*.onrender.com,https://mdnahiduzzaman-dipu.pages.dev` |
-| `SITE_URL` | `https://mdnahiduzzaman-dipu.pages.dev` |
+| `DJANGO_ALLOWED_HOSTS` | `.onrender.com` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://*.onrender.com` |
+| `SITE_URL` | Leave unset to use Render's `RENDER_EXTERNAL_URL`; set explicitly only when attaching a custom domain |
 | `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Values from the private R2 bucket/token |
 | `RESEND_API_KEY` | Resend secret API key |
 | `CMS_OWNER_EMAIL` | `mdnahiduzzamandipu@gmail.com` |
 | `CMS_BOOTSTRAP_ENABLED` | `1` only for first owner bootstrap; switch back to `0` after login and permanent password change |
 | `REQUIRE_POSTGRES`, `REQUIRE_R2` | Keep both `1` in production |
 
-The start command runs `bootstrap_owner --if-needed` only while `CMS_BOOTSTRAP_ENABLED=1`. It emails a one-use password. Confirm email delivery, sign in at `https://<render-service>.onrender.com/admin-panel/`, complete email OTP, set a permanent password, then change the flag to `0`. Never share the one-time password.
+The start command runs `bootstrap_owner --if-needed` only while `CMS_BOOTSTRAP_ENABLED=1`. It emails a one-use password. Confirm email delivery, sign in at `https://<render-service>.onrender.com/admin/login`, complete email OTP, set a permanent password, then change the flag to `0`. Never share the one-time password.
 
-### Enable the Pages proxy only after verification
+### Verify the full Render site
 
-After the backend responds successfully at `/healthz/`, owner OTP works, database content is present, media upload remains private, and email delivery has been tested, open Cloudflare **Workers & Pages → mdnahiduzzaman-dipu → Settings → Variables and Secrets**. Add production variable `CMS_ORIGIN` with the exact `https://<render-service>.onrender.com` origin (no path or trailing slash), then redeploy Pages. Verify the homepage, projects, `/admin-panel/`, `/studio/`, `/resume.pdf`, `/sitemap.xml` and contact submission. If the backend fails, remove `CMS_ORIGIN` and redeploy; Pages returns to its static fallback.
+After deploying, verify `/`, `/work/citizencare/`, `/blog/`, `/github/`, `/resume.pdf`, `/robots.txt`, `/sitemap.xml`, `/healthz/`, `/admin/login`, `/admin/`, and `/studio/`. The canonical URL and generated sitemap use Render's `RENDER_EXTERNAL_URL` by default. Do not set a Pages `CMS_ORIGIN` for this direct Render setup.
 
-The backend is not currently activated: this folder has no Git repository or connected Render service, and no database, R2 or Resend credentials are configured. A source repository must be created and reviewed before connecting Render. The Pages site can be deployed directly from this folder; publishing source to GitHub is separate and has not been done.
+The Django CMS is implemented and its source is versioned in the existing GitHub repository. It is not active on a production host in this source-only task. Production PostgreSQL, private object-storage and Resend credentials are not configured, and no owner account has been bootstrapped.
 
 ### Encrypted backups
 
@@ -561,7 +522,7 @@ After adding or removing stars, wait at most 15 minutes or use **Refresh stars**
 ### Routes and sign-in
 
 - Dashboard: `/admin/` (alias `/admin-panel/`).
-- Login: `/admin/login/` (alias `/admin-panel/login/`).
+- Login: `/admin/login` (alias `/admin-panel/login/`).
 - Profile, homepage, projects, blog, skills, experience, education, certificates, achievements, messages, image/PDF media, SEO, appearance, settings and logs: `/admin/<module>/` shortcuts to the protected Django editor at `/studio/`.
 - Sign-in is restricted to the configured owner. Email/password authentication is followed by email OTP; the bootstrap password must be replaced. No public registration is available.
 
@@ -573,13 +534,13 @@ Blog articles support Markdown, categories/tags, featured image, SEO metadata, d
 
 Contact messages stay in the database and the protected admin only. Set their state to unread, read or archived. The image library keeps private assets private unless referenced by published content or explicitly SEO-published. The PDF library only accepts PDFs up to 12 MB and serves them through an owner-only, no-store route. CV, education, experience and certificate uploads also validate PDF type and size.
 
-Edits on the dynamic Django origin appear on the next page request. The live Pages URL is currently a static export until an origin is actually configured; for that static mode, rerun `python manage.py build_site --site-url https://mdnahiduzzaman-dipu.pages.dev` and deploy `dist/` after content changes. Follow §19 before setting `CMS_ORIGIN` in Cloudflare. Never enable the proxy before OTP, database persistence, file privacy and email have been verified.
+Edits on a deployed Django origin appear on the next page request. The live Pages URL currently remains a static export. For a static rebuild, run `python manage.py build_site --site-url https://mdnahiduzzaman-dipu.pages.dev` and publish `dist/` using the host's normal process. For the complete dynamic site, follow §19 and [DEPLOYMENT.md](DEPLOYMENT.md); do not configure the legacy `CMS_ORIGIN` proxy for direct Render hosting.
 
 ### Revisions, analytics and limits
 
-The CMS records create/update/delete audit entries and before/after snapshots for edits performed through the Django editor. Revisions are read-only; a one-click restore UI is not implemented. The existing encrypted weekly PostgreSQL/R2 workflow is a configuration template and does not run until the private repository and required Actions secrets are configured; test a restore before relying on it.
+The CMS records create/update/delete audit entries and before/after snapshots for edits performed through the Django editor. An owner can review a revision snapshot and restore its saved model fields after a confirmation step; the restoration itself is recorded as a new revision and audit event. Uploaded file fields and inline child records are not recreated automatically and may need to be reattached. The encrypted weekly database/object-storage backup workflow is a configuration template and does not run until repository Actions secrets are configured; test a restore before relying on it.
 
-The dashboard deliberately reports visitor totals as unavailable. A GA4 measurement ID can collect analytics, but real visitor/unique-visitor totals and a traffic chart require a separate Google Analytics Reporting API service-account integration, which has not been configured. There are no fabricated analytics values. Homepage ordering is controlled by integer order fields rather than drag-and-drop. Unsaved-change warnings and a rich WYSIWYG editor are not provided; blog writing uses Markdown.
+The dashboard deliberately reports visitor totals as unavailable. A GA4 measurement ID can collect analytics, but real visitor/unique-visitor totals and a traffic chart require a separate Google Analytics Reporting API service-account integration, which has not been configured. There are no fabricated analytics values. Homepage sections support pointer drag and keyboard ArrowUp/ArrowDown reordering; order values are saved through Django's normal form. The CMS top bar has a light/dark preference toggle. Unsaved-change warnings and a rich WYSIWYG editor are not provided; blog writing uses Markdown.
 
 ### Database updates
 
@@ -592,4 +553,4 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-The production deployment remains pending: no Django origin, production database/R2/email credentials or Cloudflare `CMS_ORIGIN` are currently configured. No admin username/password has been provisioned; after the backend prerequisites in §19 are in place, run the one-time owner bootstrap and receive the generated sign-in details through the configured email. Do not put a password in this guide or source code.
+The production deployment remains pending: no Render service, production database/object-storage/email credentials, or owner account have been configured. After those prerequisites are in place, enable the one-time owner bootstrap and receive the generated sign-in details through the configured email. Do not put a password in this guide or source code.

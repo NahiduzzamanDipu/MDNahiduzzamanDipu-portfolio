@@ -53,5 +53,13 @@ The CMS implementation now includes protected `/admin/` and `/admin/login/` alia
 
 Verification completed in the workspace: `manage.py check` passed; migration consistency passed; all 86 Django tests passed; and `manage.py build_site --site-url https://mdnahiduzzaman-dipu.pages.dev` built 10 pages and 35 static files. Nine focused CMS tests cover publishing/preview, Markdown safety, admin protection, project duplication, revision snapshots and maintenance mode. Production `manage.py check --deploy` still reports local-development warnings (DEBUG on and local security defaults); production settings enable secure cookies, HTTPS redirect, HSTS and nosniff when `DJANGO_DEBUG=0`.
 
-The CMS still is **not active on the public Pages domain**. The live site continues serving its static export until a Django origin, PostgreSQL, R2, Resend OTP email and Cloudflare Pages `CMS_ORIGIN` are configured and verified. The CMS records revisions but does not provide a restore button; analytics totals/reporting API and drag-and-drop section ordering are not implemented. See §21 of `PORTFOLIO_SETUP_GUIDE.md` for exact coverage and operating limits.
+The CMS still is **not active on a production host**. The live site continues serving its static export. Earlier deployment notes in this report have been superseded by the direct Render Blueprint, with no Cloudflare proxy required for that hosting model. See the dated updates below and §21 of `PORTFOLIO_SETUP_GUIDE.md` for current implementation and operating limits.
 
+
+## Superseding source update — 25 November 2026
+
+The admin panel now includes owner-confirmed restore for saved content revisions. A restore creates a new revision and audit entry; file fields and inline child records require separate reattachment. Read-only security, login-event and audit sections are visible to the owner. Homepage section rows support accessible pointer and keyboard reordering, and the custom CMS shell includes a remembered light/dark theme preference.
+
+The deployment configuration and documentation now describe Render as the direct full-site host. This GitHub source update does not deploy or change any host. The current Pages site remains as-is; production CMS operation still depends on configuring a durable database, private media storage, email OTP, then bootstrapping the owner account. Analytics reporting inside the dashboard remains unimplemented because it needs a Google Analytics Reporting API service account.
+
+Final local verification for this update: Django system checks, migration consistency, the complete Django test suite, static export generation, and JavaScript syntax checks. These checks validate the source/build only; they do not verify production email delivery, host configuration, or deployment availability.

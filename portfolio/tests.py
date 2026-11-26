@@ -647,10 +647,10 @@ class CMSSecurityTests(Base):
 
     def test_dashboard_requires_owner_login_and_otp_verified_session(self):
         response = self.client.get(reverse("portfolio:cms_dashboard"))
-        self.assertRedirects(response, "/admin-panel/login/?next=/admin-panel/")
+        self.assertRedirects(response, "/admin/login?next=/admin-panel/")
         self.client.force_login(self.owner)
         response = self.client.get(reverse("portfolio:cms_dashboard"))
-        self.assertRedirects(response, "/admin-panel/login/?next=/admin-panel/")
+        self.assertRedirects(response, "/admin/login?next=/admin-panel/")
 
     def test_owner_login_requires_email_otp_then_forces_password_change(self):
         response = self.client.post(reverse("portfolio:cms_login"), {
@@ -776,7 +776,7 @@ class EditorialCmsTests(Base):
     def test_short_admin_dashboard_path_stays_owner_protected(self):
         response = self.client.get("/admin/")
         self.assertEqual(response.status_code, 302)
-        self.assertIn("/admin-panel/login/", response["Location"])
+        self.assertIn("/admin/login", response["Location"])
 
     def test_verified_owner_can_open_admin_dashboard(self):
         owner = User.objects.create_superuser(username="dashboard-owner", email="mdnahiduzzamandipu@gmail.com",
@@ -817,6 +817,62 @@ class EditorialCmsTests(Base):
         revision = ContentRevision.objects.get(model_name="portfolio.Project", object_id=str(project.pk))
         self.assertEqual(revision.before["tagline"], previous)
         self.assertEqual(revision.after["tagline"], "Edited in CMS test")
+
+    def test_owner_can_restore_a_content_revision_and_it_is_audited(self):
+        from .admin import AuditAdminMixin
+        from .models import CMSAuditLog, ContentRevision
+
+        owner = User.objects.create_superuser(username="restore-owner", email="mdnahiduzzamandipu@gmail.com",
+                                              password="Strong-Test-Password-24!")
+        self.client.force_login(owner)
+        session = self.client.session
+        session["cms_otp_verified"] = True
+        session.save()
+
+        project = Project.objects.get(slug="citizencare")
+        before = AuditAdminMixin._snapshot(project)
+        project.tagline = "A later version"
+        project.save()
+        revision = ContentRevision.objects.create(
+            user=owner, model_name=project._meta.label, object_id=str(project.pk), version=1,
+            action="updated", before=before, after=AuditAdminMixin._snapshot(project),
+        )
+        project.tagline = "Current content to replace"
+        project.save()
+        url = reverse("admin:portfolio_contentrevision_restore", args=[revision.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
+        response = self.client.post(url, {"confirm": "restore"})
+        self.assertRedirects(response, reverse("admin:portfolio_contentrevision_changelist"))
+        project.refresh_from_db()
+        self.assertEqual(project.tagline, "A later version")
+        self.assertTrue(CMSAuditLog.objects.filter(action="restored", object_id=str(project.pk)).exists())
+        changelist = self.client.get(reverse("admin:portfolio_contentrevision_changelist"))
+        self.assertEqual(changelist.status_code, 200)
+
+    def test_homepage_section_admin_loads_accessible_sorting_script(self):
+        owner = User.objects.create_superuser(username="section-owner", email="mdnahiduzzamandipu@gmail.com",
+                                              password="Strong-Test-Password-25!")
+        self.client.force_login(owner)
+        session = self.client.session
+        session["cms_otp_verified"] = True
+        session.save()
+        response = self.client.get(reverse("admin:portfolio_portfoliosection_changelist"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "js/admin-sortable.js")
+
+    def test_revision_restore_rejects_unverified_visitor(self):
+        from .models import ContentRevision
+
+        project = Project.objects.get(slug="citizencare")
+        revision = ContentRevision.objects.create(
+            model_name=project._meta.label, object_id=str(project.pk), version=999,
+            action="updated", before={}, after={"id": project.pk, "tagline": project.tagline},
+        )
+        response = self.client.post(
+            reverse("admin:portfolio_contentrevision_restore", args=[revision.pk]), {"confirm": "restore"}
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/admin/login", response["Location"])
 
     def test_maintenance_mode_returns_503_but_leaves_admin_accessible(self):
         site_settings = SiteSettings.get_solo()

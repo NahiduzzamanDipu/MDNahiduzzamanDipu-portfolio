@@ -1,10 +1,14 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
+from django.apps import apps
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import path, reverse
 from django.utils.html import format_html
-from django.urls import reverse
 from ipaddress import ip_address
-from django.db import transaction
 import json
 from django.core.serializers.json import DjangoJSONEncoder
 
@@ -37,6 +41,7 @@ from .models import (
     ProfileInterest,
     ProfileLanguage,
 )
+from .admin_auth import owner_only
 
 
 class ProjectLinkInline(admin.TabularInline):
@@ -336,6 +341,11 @@ class PortfolioSectionAdmin(AuditAdminMixin, admin.ModelAdmin):
     list_display = ("label", "section_id", "heading", "visible", "order")
     list_editable = ("visible", "order")
     search_fields = ("label", "section_id", "eyebrow", "heading", "description")
+    list_per_page = 100
+
+    class Media:
+        css = {"all": ("css/admin-sortable.css",)}
+        js = ("js/admin-sortable.js",)
 
 
 @admin.register(PageSEO)
@@ -405,6 +415,9 @@ class AdminLoginEventAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def has_view_permission(self, request, obj=None):
+        return owner_only(request.user)
+
     def has_change_permission(self, request, obj=None):
         return False
 
@@ -419,6 +432,9 @@ class AdminSecurityAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+    def has_view_permission(self, request, obj=None):
+        return owner_only(request.user)
 
     def has_change_permission(self, request, obj=None):
         return False
@@ -435,6 +451,9 @@ class CMSAuditLogAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def has_view_permission(self, request, obj=None):
+        return owner_only(request.user)
+
     def has_change_permission(self, request, obj=None):
         return False
 
@@ -444,14 +463,119 @@ class CMSAuditLogAdmin(admin.ModelAdmin):
 
 @admin.register(ContentRevision)
 class ContentRevisionAdmin(admin.ModelAdmin):
-    list_display = ("created_at", "model_name", "object_id", "version", "action", "user")
+    list_display = ("created_at", "model_name", "object_id", "version", "action", "user", "restore_link")
     list_filter = ("model_name", "action", "created_at")
     search_fields = ("model_name", "object_id", "user__email")
     date_hierarchy = "created_at"
     readonly_fields = tuple(field.name for field in ContentRevision._meta.fields)
 
+    def get_urls(self):
+        custom = [
+            path("<int:revision_id>/restore/", self.admin_site.admin_view(self.restore_view),
+                 name="portfolio_contentrevision_restore"),
+        ]
+        return custom + super().get_urls()
+
+    @admin.display(description="Restore")
+    def restore_link(self, obj):
+        return format_html('<a href="{}">Review restore</a>', reverse(
+            "admin:portfolio_contentrevision_restore", args=[obj.pk]))
+
+    def restore_view(self, request, revision_id):
+        if not owner_only(request.user):
+            return HttpResponseForbidden("Not authorized.")
+        revision = get_object_or_404(ContentRevision, pk=revision_id)
+        try:
+            model = apps.get_model(revision.model_name)
+        except (LookupError, ValueError):
+            model = None
+        model_admin = admin.site._registry.get(model) if model else None
+        if not model or not isinstance(model_admin, AuditAdminMixin):
+            messages.error(request, "This revision belongs to content that cannot be restored here.")
+            return redirect("admin:portfolio_contentrevision_changelist")
+
+        snapshot = revision.after or revision.before
+        if not snapshot:
+            messages.error(request, "This revision has no restorable snapshot.")
+            return redirect("admin:portfolio_contentrevision_changelist")
+
+        if request.method == "POST":
+            if request.POST.get("confirm") != "restore":
+                return redirect("admin:portfolio_contentrevision_changelist")
+            try:
+                with transaction.atomic():
+                    obj = model._default_manager.filter(pk=revision.object_id).first()
+                    was_deleted = obj is None
+                    before = AuditAdminMixin._snapshot(obj) if obj else {}
+                    if obj is None:
+                        obj = model()
+
+                    skipped = []
+                    for field in model._meta.concrete_fields:
+                        key = field.name
+                        if field.primary_key or key not in snapshot:
+                            continue
+                        value = snapshot[key]
+                        if field.get_internal_type() == "FileField":
+                            # Avoid restoring a path to an upload that may have been deleted.
+                            skipped.append(key)
+                            continue
+                        if field.is_relation and value is not None:
+                            related = field.remote_field.model
+                            if not related._default_manager.filter(pk=value).exists():
+                                skipped.append(key)
+                                continue
+                        setattr(obj, field.attname, value)
+                    obj.full_clean()
+                    obj.save()
+
+                    version = (ContentRevision.objects.filter(
+                        model_name=model._meta.label, object_id=str(obj.pk)
+                    ).order_by("-version").values_list("version", flat=True).first() or 0) + 1
+                    ContentRevision.objects.create(
+                        user=request.user, model_name=model._meta.label, object_id=str(obj.pk),
+                        version=version, action="updated", before=before,
+                        after=AuditAdminMixin._snapshot(obj),
+                    )
+                    CMSAuditLog.objects.create(
+                        user=request.user, action="restored", model_name=model._meta.label,
+                        object_id=str(obj.pk),
+                        summary=f"Restored from revision v{revision.version}" + (" (recreated)" if was_deleted else ""),
+                        ip_address=self._request_ip(request),
+                    )
+                if skipped:
+                    messages.warning(request, "Content restored. File fields and missing related records were left unchanged.")
+                else:
+                    messages.success(request, "Content restored and recorded as a new revision.")
+                return redirect("admin:portfolio_contentrevision_changelist")
+            except (ValidationError, IntegrityError):
+                messages.error(request, "This snapshot conflicts with current content and could not be restored.")
+                return redirect("admin:portfolio_contentrevision_changelist")
+
+        context = {
+            **self.admin_site.each_context(request),
+            "opts": self.model._meta,
+            "title": "Review content restore",
+            "revision": revision,
+            "model_label": model._meta.verbose_name,
+            "snapshot_json": json.dumps(snapshot, cls=DjangoJSONEncoder, indent=2, ensure_ascii=False),
+            "cancel_url": reverse("admin:portfolio_contentrevision_changelist"),
+        }
+        return render(request, "admin/portfolio/contentrevision/restore.html", context)
+
+    @staticmethod
+    def _request_ip(request):
+        value = request.META.get("REMOTE_ADDR", "")
+        try:
+            return str(ip_address(value)) if value else None
+        except ValueError:
+            return None
+
     def has_add_permission(self, request):
         return False
+
+    def has_view_permission(self, request, obj=None):
+        return owner_only(request.user)
 
     def has_change_permission(self, request, obj=None):
         return False
