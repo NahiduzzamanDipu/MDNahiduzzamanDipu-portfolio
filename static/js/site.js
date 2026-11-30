@@ -38,7 +38,7 @@
     doc.dataset.theme = next;
     store(localStorage, "theme", next);
     var meta = $('meta[name="theme-color"]');
-    if (meta) meta.content = next === "light" ? "#f4f2ec" : "#0b0c0f";
+    if (meta) meta.content = next === "light" ? "#fefae0" : "#202a13";
   }
   $$("[data-theme-toggle]").forEach(function (b) { b.addEventListener("click", toggleTheme); });
 

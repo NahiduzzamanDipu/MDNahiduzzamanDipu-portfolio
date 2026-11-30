@@ -416,9 +416,9 @@ Defined as tokens at the top of `static/css/site.css`; every component uses them
 
 | | Values |
 |---|---|
-| Idea | An engineer's notebook: dark-first, hairline borders, one signal colour (the orange of a detection box from your thesis) |
-| Colours (dark) | background `#0b0c0f` / tinted band `#0f1115`; surfaces `#14161b`, `#1a1d24`; text `#edebe5`, `#a8a9ae`, labels `#8b8d95`; accent `#ff6a33`; status green `#4cc477` |
-| Colours (light) | background `#f4f2ec`; text `#15161a`; accent `#d9461a` (theme toggle in the header, choice remembered) |
+| Idea | A developer's field notebook with cream paper, deep olive ink and warm amber highlights |
+| Colours (light, default) | background `#fefae0`; olive `#606c38`; deep olive text `#283618`; amber accent `#bc6c25`; ochre highlight `#dda15e` |
+| Colours (dark) | deep forest `#202a13` / `#283618`; warm cream text `#fefae0`; olive borders `#606c38`; amber accent `#dda15e` (theme choice remembered) |
 | Type | Instrument Serif (headings, numbers) · Geist (body, UI) · Geist Mono (labels, data) |
 | Scale | display 42–84px · section titles 34–62px · card titles 22–46px · body 16–17px · labels 11–12px mono caps |
 | Spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 · 72px; sections 80–136px |

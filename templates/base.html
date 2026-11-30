@@ -1,5 +1,5 @@
 {% load static portfolio_tags %}<!doctype html>
-<html lang="en" class="no-js{% if REDUCED_MOTION %} motion-reduced{% endif %}" data-theme="{% if SITE_SETTINGS %}{{ SITE_SETTINGS.default_theme }}{% else %}dark{% endif %}" style="--brand:{{ BRAND_COLOR|default:'#b9f27c' }};--accent:{{ ACCENT_COLOR|default:'#ff6a33' }}">
+<html lang="en" class="no-js{% if REDUCED_MOTION %} motion-reduced{% endif %}" data-theme="{% if SITE_SETTINGS %}{{ SITE_SETTINGS.default_theme }}{% else %}light{% endif %}" style="--brand:{{ BRAND_COLOR|default:'#606c38' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,7 @@
   {% endblock %}
   {% if ANALYTICS.google_verification %}<meta name="google-site-verification" content="{{ ANALYTICS.google_verification }}">{% endif %}
   {% if ANALYTICS.bing_verification %}<meta name="msvalidate.01" content="{{ ANALYTICS.bing_verification }}">{% endif %}
-  <meta name="theme-color" content="#0b0c0f">
+  <meta name="theme-color" content="#fefae0">
   <meta name="color-scheme" content="dark light">
   {% if not STATIC_BUILD %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
   <link rel="icon" href="{{ FAVICON_URL }}" sizes="any">
@@ -72,7 +72,6 @@
           <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}" data-nav="{{ s.id }}">{{ s.label }}</a>
         {% endif %}{% endfor %}
         <a href="{% url 'portfolio:github' %}" data-nav="github">GitHub stars</a>
-        <a class="nav__admin" href="{% url 'portfolio:cms_login_no_slash' %}" aria-label="Admin login">{% icon "lock" 14 %}<span>Admin Login</span></a>
       </nav>
 
       <div class="masthead__tools">
@@ -97,7 +96,6 @@
         <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}"><span>{{ s.num }}</span>{{ s.label }}</a>
       {% endif %}{% endfor %}
       <a href="{% url 'portfolio:github' %}"><span>GH</span>GitHub stars</a>
-      <a class="drawer__admin" href="{% url 'portfolio:cms_login_no_slash' %}" aria-label="Admin login"><span>{% icon "lock" 15 %}</span>Admin Login</a>
       {% if CV.available %}
         <a href="{{ CV.url }}" download><span>↓</span>Download CV (PDF)</a>
       {% endif %}

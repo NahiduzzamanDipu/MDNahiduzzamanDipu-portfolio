@@ -9,6 +9,7 @@ Personal portfolio for **MD Nahiduzzaman Dipu**, a Computer Science graduate in 
 - `python manage.py build_site` creates a static fallback export. This source update does not deploy to a host.
 - **PostgreSQL** is required for production CMS data. **Private Cloudflare R2** stores uploaded media. **Resend over HTTPS** is the recommended email provider for the contact form and owner OTP.
 - No frontend framework or npm build is used.
+- The public design uses a warm cream, olive and amber palette with a matching forest-green dark theme.
 
 The hosted Pages site remains the static version. The Django CMS is implemented here but is not active on a production host. Render derives its canonical site URL from `RENDER_EXTERNAL_URL`; production still needs PostgreSQL, private media storage, and email configured before the CMS login can be initialized.
 

@@ -722,10 +722,12 @@ class CMSSecurityTests(Base):
 
 
 class EditorialCmsTests(Base):
-    def test_public_nav_has_subtle_admin_login_links_desktop_and_mobile(self):
+    def test_public_nav_hides_admin_login_but_admin_route_works(self):
         home = self.client.get(reverse("portfolio:home"))
-        self.assertContains(home, 'class="nav__admin" href="/admin/login"')
-        self.assertContains(home, 'class="drawer__admin" href="/admin/login"')
+        self.assertNotContains(home, 'class="nav__admin"')
+        self.assertNotContains(home, 'class="drawer__admin"')
+        self.assertNotContains(home, "Admin Login")
+        self.assertContains(home, 'data-theme="light"')
         login = self.client.get("/admin/login")
         self.assertEqual(login.status_code, 200)
         self.assertContains(login, "Sign in")

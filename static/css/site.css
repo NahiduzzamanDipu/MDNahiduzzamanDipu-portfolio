@@ -1,9 +1,8 @@
 /* ==========================================================================
    MD Nahiduzzaman Dipu — design system
    --------------------------------------------------------------------------
-   Idea: an engineer's notebook. Dark-first, near-black ink-blue surfaces,
-   warm off-white type and ONE signal colour — the orange of a detection box
-   from my thesis. Serif display for voice, grotesque body for reading, mono
+   Idea: an engineer's field notebook. Cream paper, olive ink and warm amber
+   accents from the requested botanical palette. Serif display for voice, grotesque body for reading, mono
    for data and labels. Hairline borders instead of shadows; corners kept
    small (8–14px). No gradients on content, no glass on cards.
 
@@ -24,25 +23,25 @@
    ========================================================================== */
 
 :root {
-  /* colour — dark (default) */
-  --bg: #0b0c0f;
-  --bg-2: #0f1115;
-  --surface: #14161b;
-  --surface-2: #1a1d24;
-  --ink: #edebe5;
-  --ink-2: #a8a9ae;
-  --ink-3: #8b8d95;
-  --line: #20232b;
-  --line-2: #30343f;
-  --accent: #ff6a33;
-  --accent-ink: #ff8c61;
-  --accent-wash: rgba(255, 106, 51, 0.1);
-  --accent-glow: rgba(255, 106, 51, 0.22);
-  --cool: #6f9dff;
-  --live: #4cc477;
-  --on-accent: #140a05;
-  --glass: rgba(15, 17, 21, 0.72);
-  --shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.9);
+  /* colour — warm light mode is the default */
+  --bg: #fefae0;
+  --bg-2: #f4efd2;
+  --surface: #fffdf1;
+  --surface-2: #f4edcf;
+  --ink: #283618;
+  --ink-2: #46512b;
+  --ink-3: #606c38;
+  --line: #ded9b9;
+  --line-2: #c8c69b;
+  --accent: #bc6c25;
+  --accent-ink: #8d4c17;
+  --accent-wash: rgba(221, 161, 94, 0.18);
+  --accent-glow: rgba(188, 108, 37, 0.18);
+  --cool: #606c38;
+  --live: #606c38;
+  --on-accent: #fefae0;
+  --glass: rgba(254, 250, 224, 0.9);
+  --shadow: 0 24px 60px -42px rgba(40, 54, 24, 0.38);
 
   /* spacing */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
@@ -59,29 +58,51 @@
   --radius-sm: 8px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --dur: 0.7s;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 :root[data-theme="light"] {
-  --bg: #f4f2ec;
-  --bg-2: #ece9e0;
-  --surface: #fbfaf6;
-  --surface-2: #f1eee6;
-  --ink: #15161a;
-  --ink-2: #4a4b52;
-  --ink-3: #66686f;
-  --line: #dedad0;
-  --line-2: #c6c1b3;
-  --accent: #d9461a;
-  --accent-ink: #b0370f;
-  --accent-wash: rgba(217, 70, 26, 0.09);
-  --accent-glow: rgba(217, 70, 26, 0.16);
-  --cool: #3565d8;
-  --live: #2c8a4b;
-  --on-accent: #fff;
-  --glass: rgba(244, 242, 236, 0.78);
-  --shadow: 0 30px 60px -40px rgba(40, 30, 15, 0.35);
+  --bg: #fefae0;
+  --bg-2: #f4efd2;
+  --surface: #fffdf1;
+  --surface-2: #f4edcf;
+  --ink: #283618;
+  --ink-2: #46512b;
+  --ink-3: #606c38;
+  --line: #ded9b9;
+  --line-2: #c8c69b;
+  --accent: #bc6c25;
+  --accent-ink: #8d4c17;
+  --accent-wash: rgba(221, 161, 94, 0.18);
+  --accent-glow: rgba(188, 108, 37, 0.18);
+  --cool: #606c38;
+  --live: #606c38;
+  --on-accent: #fefae0;
+  --glass: rgba(254, 250, 224, 0.9);
+  --shadow: 0 24px 60px -42px rgba(40, 54, 24, 0.38);
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #202a13;
+  --bg-2: #283618;
+  --surface: #303c20;
+  --surface-2: #394729;
+  --ink: #fefae0;
+  --ink-2: #e2dfbd;
+  --ink-3: #c2c49b;
+  --line: #414d2c;
+  --line-2: #606c38;
+  --accent: #dda15e;
+  --accent-ink: #edbd83;
+  --accent-wash: rgba(221, 161, 94, 0.15);
+  --accent-glow: rgba(221, 161, 94, 0.2);
+  --cool: #aeb77c;
+  --live: #b7ca7b;
+  --on-accent: #283618;
+  --glass: rgba(40, 54, 24, 0.88);
+  --shadow: 0 28px 65px -42px rgba(0, 0, 0, 0.72);
+  color-scheme: dark;
 }
 
 /* ------------------------------------------------------------------ base */
@@ -268,9 +289,6 @@ kbd {
   transition: color .2s;
 }
 .nav a:hover, .nav a.is-active { color: var(--ink); }
-.nav a.nav__admin { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 7px 9px; color: var(--ink-3); font-size: 12px; white-space: nowrap; }
-.nav a.nav__admin:hover, .nav a.nav__admin:focus-visible { color: var(--ink); }
-.nav__admin .icon { flex: 0 0 auto; }
 /* one pill that slides to whichever link is hovered or current */
 .nav__ind {
   position: absolute; top: 50%; left: 0; height: 32px; width: 0; margin-top: -16px;
@@ -299,9 +317,6 @@ kbd {
 .drawer nav { display: grid; padding-top: 8px; padding-bottom: 16px; }
 .drawer a { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 18px; }
 .drawer a span { font: 400 12px var(--mono); color: var(--accent-ink); padding-top: 5px; width: 22px; }
-.drawer a.drawer__admin { align-items: center; color: var(--ink-2); font-size: 15px; }
-.drawer__admin span { display: inline-flex; align-items: center; justify-content: center; }
-.drawer__admin .icon { width: 15px; height: 15px; }
 
 @media (max-width: 1100px) {
   .nav, .tool--kbd { display: none; }
