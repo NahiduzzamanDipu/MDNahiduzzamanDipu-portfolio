@@ -36,7 +36,7 @@
       box.className = "vision-box vision-box--" + mark.type;
       box.style.left = mark.x + "%"; box.style.top = mark.y + "%";
       box.style.width = mark.w + "%"; box.style.height = mark.h + "%";
-      box.dataset.label = mark.label;
+      box.dataset.label = mark.overlayLabel || mark.label;
       boxes.appendChild(box);
     });
   }

@@ -29,6 +29,7 @@
 .vision-box--head::before { background: #00bf63; color: #07150e; }
 .vision-box--eye { border-color: #1800ad; }
 .vision-box--eye::before { background: #1800ad; color: #fff; }
+.vision-box--eye::before { left: auto; right: -1px; }
 .vision-box--ear { border-color: #080808; }
 .vision-box--ear::before { background: #080808; color: #fff; }
 .vision-corner { position: absolute; z-index: 4; width: 14px; height: 14px; border-color: #fefae0; opacity: .8; }

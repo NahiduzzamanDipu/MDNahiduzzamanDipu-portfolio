@@ -2,6 +2,7 @@
 window.VISION_LAB_DATA = [
   {
     src: "/static/img/vision/plaza-day.webp", width: 1600, height: 2133,
+    objectPosition: "center 75%",
     alt: "MD Nahiduzzaman Dipu in an orange shirt at an outdoor plaza beside a large globe sculpture",
     title: "Plaza, daytime",
     description: "An outdoor plaza with a large globe sculpture and several visitors in the background.",
@@ -24,8 +25,8 @@ window.VISION_LAB_DATA = [
     marks: [
       {type:"person", label:"Person", x:57.9, y:32.8, w:39.8, h:67.2},
       {type:"head", label:"Head", x:68.8, y:33.9, w:16.2, h:18},
-      {type:"eye", label:"Left eye", x:72.3, y:41.3, w:3.7, h:3.2},
-      {type:"eye", label:"Right eye", x:76.5, y:40.7, w:3.7, h:3.2}
+      {type:"eye", label:"Left eye", overlayLabel:"L", x:72.3, y:41.3, w:3.7, h:3.2},
+      {type:"eye", label:"Right eye", overlayLabel:"R", x:76.5, y:40.7, w:3.7, h:3.2}
     ]
   },
   {
