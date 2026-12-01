@@ -62,7 +62,8 @@ STATIC_CONTACT_ENDPOINT = os.environ.get("STATIC_CONTACT_ENDPOINT", "/api/contac
 
 # Optional integrations — each one is only added to the page when its value is set.
 GA4_MEASUREMENT_ID = os.environ.get("GA4_MEASUREMENT_ID", "").strip()          # e.g. G-XXXXXXXXXX
-GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+GOOGLE_SITE_VERIFICATION = (os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+                            or "n_wHd8GZ4xTCQvQzSz_ogLVdHbLLGMGxrav2ZsBwi5M")
 BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "").strip()
 TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "").strip()          # Cloudflare Turnstile (public key)
 TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "").strip()
