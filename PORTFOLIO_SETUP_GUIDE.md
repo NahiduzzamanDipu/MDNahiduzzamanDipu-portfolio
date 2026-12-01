@@ -307,6 +307,10 @@ commit, so the existing public site remains unchanged.
 A `*.pages.dev` address can't use a **Domain** property (that needs DNS records you don't control). Use a
 **URL-prefix** property with the HTML-tag method — already supported by the site.
 
+Search Console ownership has not been verified yet. Do not paste Google's entire meta tag or guess the token: copy
+only the exact `content` value shown by Search Console. The site uses the CMS verification value when present and
+falls back to the environment variable below when that CMS field is blank.
+
 1. Open <https://search.google.com/search-console> → **Add property** → **URL prefix** →
    `https://mdnahiduzzaman-dipu.pages.dev/`
 2. Choose **HTML tag**. Google shows `<meta name="google-site-verification" content="abc123…">`. Copy only the
@@ -316,7 +320,7 @@ A `*.pages.dev` address can't use a **Domain** property (that needs DNS records 
    ```
 3. Rebuild and deploy (§11), then click **Verify**.
 4. **Request indexing:** URL Inspection (top search bar) → paste your home page URL → **Request indexing**. Repeat for
-   the three project pages.
+   each important project page.
 5. **Search queries, impressions, clicks:** Performance → Search results. Filter *Query contains* "nahiduzzaman" to
    see name searches. Data starts appearing a few days after indexing.
 6. **Indexing problems:** Indexing → Pages. "Discovered – currently not indexed" is normal for a new site; give it
@@ -341,8 +345,11 @@ sitemap.xml
 image-sitemap.xml
 ```
 
-`sitemap.xml` lists the home page and every project page. `image-sitemap.xml` lists the project screenshots on their
-case-study pages. Both use your `SITE_URL` and update on every build. `robots.txt` points crawlers to them.
+`sitemap.xml` lists the home page and every indexable project page. `image-sitemap.xml` lists the visible profile
+portrait, the homepage vision-showcase photos, and screenshots on indexable project case studies. Both use your
+`SITE_URL` and update on every build. `robots.txt` points crawlers to them. You can verify the generated lists at
+`https://mdnahiduzzaman-dipu.pages.dev/sitemap.xml` and
+`https://mdnahiduzzaman-dipu.pages.dev/image-sitemap.xml` after deployment.
 
 ---
 

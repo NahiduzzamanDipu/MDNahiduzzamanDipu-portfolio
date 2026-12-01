@@ -26,8 +26,8 @@ IDENTITY = {
     "headline": "Building practical software with Python, Django & AI.",
     "tagline": "Python · Django · Machine Learning",  # short line under the name in the header
     "statement": (
-        "I'm MD Nahiduzzaman Dipu, a Computer Science graduate from Bangladesh focused on backend development, "
-        "machine learning, and building practical software solutions."
+        "I'm MD Nahiduzzaman Dipu, an early-career software developer and Computer Science graduate in Bangladesh. "
+        "I build web and backend projects with Python and Django, alongside applied machine-learning and computer-vision work."
     ),
     "bio": [
         "I studied Computer Science and Engineering at Green University of Bangladesh. What kept me interested "
@@ -68,7 +68,8 @@ IDENTITY = {
         "label": "Open to junior developer opportunities",
         "detail": (
             "I'm looking for junior Python, Django or machine learning roles, and entry-level AI work. "
-            "Based in Bangladesh — open to on-site, hybrid and remote positions."
+            "I'm also open to suitable freelance projects and collaborations. Based in Bangladesh, I can work "
+            "on-site, hybrid or remotely."
         ),
     },
     "interests_career": (
@@ -109,10 +110,11 @@ SOCIALS = [
 
 SITE = {
     # The live address comes from SITE_URL (.env / build command), never from here.
-    "title": "MD Nahiduzzaman Dipu — Python, Django & Machine Learning Developer",
+    "title": "MD Nahiduzzaman Dipu | Python & Django Web Developer",
     "description": (
-        "MD Nahiduzzaman Dipu is a Computer Science graduate from Bangladesh building practical software with "
-        "Python, Django and machine learning. Projects, internship experience, skills and contact details."
+        "MD Nahiduzzaman Dipu is a Bangladesh-based CSE graduate and early-career Python/Django developer. "
+        "Explore web software, machine-learning and computer-vision projects, internship and education. "
+        "Open to junior roles and freelance work."
     ),
     # The CV button downloads this file when it exists in static/, and turns into
     # "Request CV" (opens an email) while it doesn't. See PORTFOLIO_SETUP_GUIDE.md.

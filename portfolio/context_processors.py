@@ -27,6 +27,15 @@ def site(request):
     cv_url = content["cv_url"] if cv else ""
     if cv_url and not cv_url.startswith("/") and not cv_url.startswith("http"):
         cv_url = static(cv_url)
+    cms_settings = content["settings_row"]
+    analytics = {
+        "ga4": (cms_settings.ga4_measurement_id if cms_settings else "") or settings.GA4_MEASUREMENT_ID,
+        "google_verification": (cms_settings.google_site_verification if cms_settings else "")
+        or settings.GOOGLE_SITE_VERIFICATION,
+        "bing_verification": (cms_settings.bing_site_verification if cms_settings else "")
+        or settings.BING_SITE_VERIFICATION,
+        "turnstile": settings.TURNSTILE_SITE_KEY,
+    }
     return {
         "IDENTITY": content["identity"],
         "CONTACT": content["contact"],
@@ -66,12 +75,7 @@ def site(request):
         "PROFILE_INTERESTS": content["interests"],
         "LEARNING_TOPICS": content["learning"],
         "PHOTO_GALLERY_PUBLIC": profile.PHOTO_GALLERY_PUBLIC,
-        "ANALYTICS": {
-            "ga4": (content["settings_row"].ga4_measurement_id if content["settings_row"] else settings.GA4_MEASUREMENT_ID),
-            "google_verification": (content["settings_row"].google_site_verification if content["settings_row"] else settings.GOOGLE_SITE_VERIFICATION),
-            "bing_verification": (content["settings_row"].bing_site_verification if content["settings_row"] else settings.BING_SITE_VERIFICATION),
-            "turnstile": settings.TURNSTILE_SITE_KEY,
-        },
+        "ANALYTICS": analytics,
         "ASSISTANT_ENABLED": assistant_on,
         "ASSISTANT": assistant.status() if assistant_on else {},
         "ASSISTANT_SUGGESTIONS": assistant.SUGGESTIONS if assistant_on else [],

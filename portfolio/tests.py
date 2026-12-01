@@ -157,6 +157,13 @@ class PhotoSeoTests(Base):
         self.assertRegex(html, r'(?s)<h1[^>]*>.*?MD Nahiduzzaman Dipu.*?</h1>')
         self.assertIn('name="description" content="MD Nahiduzzaman Dipu', html)
 
+    def test_homepage_metadata_matches_early_career_positioning(self):
+        html = self.client.get(reverse("portfolio:home")).content.decode()
+        self.assertIn("Python &amp; Django Web Developer", html)
+        self.assertIn("computer-vision projects", html)
+        self.assertIn("freelance work", html)
+        self.assertIn("early-career software developer", html)
+
     def test_profile_page_structured_data(self):
         graph = json.loads(self.client.get(reverse("portfolio:home")).context["json_ld"])["@graph"]
         types = {node["@type"] for node in graph}
@@ -547,6 +554,12 @@ class RedesignTests(Base):
         self.assertIn("<loc>https://example.pages.dev/work/citizencare/</loc>", self.client.get("/sitemap.xml").content.decode())
         self.assertNotIn("nahiduzzaman.info", html)
 
+    @override_settings(GOOGLE_SITE_VERIFICATION="google-token", BING_SITE_VERIFICATION="bing-token")
+    def test_search_console_verification_uses_environment_fallback(self):
+        html = self.home()
+        self.assertIn('name="google-site-verification" content="google-token"', html)
+        self.assertIn('name="msvalidate.01" content="bing-token"', html)
+
     def test_person_data_is_accurate(self):
         person = json.loads(self.client.get(reverse("portfolio:home")).context["json_ld"])["@graph"][0]
         self.assertEqual(person["url"], "https://example.pages.dev/")
@@ -586,6 +599,13 @@ class RedesignTests(Base):
         self.assertIn("<loc>https://example.pages.dev/work/pos-odelltech/</loc>", xml)
         self.assertIn("pos-odelltech/new-sale-1080", xml)
 
+    def test_image_sitemap_includes_vision_showcase_and_excludes_noindex_projects(self):
+        Project.objects.filter(slug="citizencare").update(noindex=True)
+        xml = self.client.get("/image-sitemap.xml").content.decode()
+        self.assertIn("/static/img/vision/universal-plaza.webp", xml)
+        self.assertNotIn("/work/citizencare/", xml)
+        self.assertNotIn("citizencare/landing-1600", xml)
+
     def test_pos_project_does_not_claim_sole_authorship_or_a_public_demo(self):
         html = self.client.get(reverse("portfolio:project", args=["pos-odelltech"])).content.decode()
         self.assertIn("Python/Django Developer Intern at O&#x27;dell Tech Ltd.", html)
@@ -616,6 +636,11 @@ class BuildSiteTests(Base):
             self.assertNotIn("csrfmiddlewaretoken", index)
             self.assertNotIn("data-ask-open", index)
             self.assertIn('<link rel="canonical" href="https://example.pages.dev/">', index)
+            social_cards = list((out / "static" / "images" / "profile").glob("md-nahiduzzaman-dipu-social.*"))
+            self.assertEqual(len(social_cards), 1)
+            self.assertIn(social_cards[0].name, index)
+            self.assertIn('property="og:image:width" content="1200"', index)
+            self.assertIn('property="og:image:height" content="630"', index)
             for rel in ("work/pothpradarshak/index.html", "work/pos-odelltech/index.html", "404.html",
                         "robots.txt", "sitemap.xml", "image-sitemap.xml", "_headers", "_redirects"):
                 self.assertTrue((out / rel).is_file(), rel)

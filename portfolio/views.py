@@ -327,13 +327,31 @@ def image_sitemap(request):
 
     pages = []
     content = current_content()
-    portrait = site_assets.profile_photo("main") if settings.STATIC_BUILD else None
-    if not settings.STATIC_BUILD and content["settings_row"] and content["settings_row"].profile_image_id:
-        portrait = content["profile_photo"]
+    portrait = site_assets.profile_photo("main") if settings.STATIC_BUILD else content["profile_photo"]
+    home_images = []
     if portrait:
         image_url = _site(portrait) if portrait.startswith("/") else site_assets.absolute(portrait)
-        pages.append((_site(reverse("portfolio:home")), [image_url]))
-    for project in Project.objects.filter(published=True, placeholder=False):
+        home_images.append(image_url)
+    # These are the real photographs in the homepage's interactive vision
+    # showcase. Read their URLs from its data file so the sitemap stays aligned
+    # when images are added or removed from the UI.
+    from pathlib import Path
+    import re
+
+    vision_data = Path(settings.BASE_DIR) / "static" / "js" / "vision-lab-data.js"
+    try:
+        vision_source = vision_data.read_text(encoding="utf-8")
+    except OSError:
+        vision_source = ""
+    vision_images = [
+        site_assets.absolute(path.removeprefix("/static/"))
+        for path in re.findall(r'^\s*src:\s*[\"\'](/static/img/vision/[^\"\']+)', vision_source, re.MULTILINE)
+    ]
+    home_images.extend(vision_images)
+    if home_images:
+        pages.append((_site(reverse("portfolio:home")), home_images))
+
+    for project in Project.objects.filter(published=True, placeholder=False, noindex=False):
         seo = PageSEO.objects.filter(page_key=project.slug).first()
         if seo and seo.noindex:
             continue
