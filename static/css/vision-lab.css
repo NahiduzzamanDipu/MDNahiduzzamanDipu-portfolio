@@ -22,13 +22,15 @@
 @keyframes vision-sweep { from { transform: translateY(0); } to { transform: translateY(calc(100cqh - 2px)); } }
 .vision-viewport { container-type: size; }
 .vision-boxes { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
-.vision-box { position: absolute; display: block; border: 1.5px solid var(--vision-accent); opacity: 0; transform: scale(.98); transition: opacity .38s ease, transform .45s ease; }
+.vision-box { position: absolute; display: block; border: 2px solid #ff3131; opacity: 0; transform: scale(.98); transition: opacity .38s ease, transform .45s ease; }
 .vision-frame.is-scanned .vision-box { opacity: 1; transform: scale(1); }
-.vision-box::before { content: attr(data-label); position: absolute; top: -19px; left: -1px; padding: 2px 5px; background: var(--vision-accent); color: #202a13; font: 500 9px/1.25 var(--mono); white-space: nowrap; }
-.vision-box--head { border-color: var(--vision-cool); border-style: dashed; }
-.vision-box--head::before { background: var(--vision-cool); }
-.vision-box--hands { border-color: #fefae0; border-style: dotted; }
-.vision-box--hands::before { background: #fefae0; }
+.vision-box::before { content: attr(data-label); position: absolute; top: -19px; left: -1px; padding: 2px 5px; background: #ff3131; color: #160d0b; font: 600 9px/1.25 var(--mono); white-space: nowrap; }
+.vision-box--head { border-color: #00bf63; }
+.vision-box--head::before { background: #00bf63; color: #07150e; }
+.vision-box--eye { border-color: #1800ad; }
+.vision-box--eye::before { background: #1800ad; color: #fff; }
+.vision-box--ear { border-color: #080808; }
+.vision-box--ear::before { background: #080808; color: #fff; }
 .vision-corner { position: absolute; z-index: 4; width: 14px; height: 14px; border-color: #fefae0; opacity: .8; }
 .vision-corner--tl { top: 9px; left: 9px; border-top: 1px solid; border-left: 1px solid; }
 .vision-corner--tr { top: 9px; right: 9px; border-top: 1px solid; border-right: 1px solid; }
@@ -65,8 +67,10 @@
 .vision-detections { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
 .vision-detections li { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; color: var(--ink-2); font-size: 12px; }
 .vision-detections small { color: var(--ink-3); font: 400 9px var(--mono); }
-.vision-swatch { width: 9px; height: 9px; border: 1px solid #bc6c25; }
-.vision-swatch--head { border-color: #4e8779; border-style: dashed; }
+.vision-swatch { width: 9px; height: 9px; border: 1px solid #ff3131; }
+.vision-swatch--head { border-color: #00bf63; }
+.vision-swatch--eye { border-color: #1800ad; }
+.vision-swatch--ear { border-color: #080808; background: #080808; }
 .vision-swatch--hands { border-color: var(--ink-2); border-style: dotted; }
 .vision-facts { margin: 0; display: grid; gap: 10px; }
 .vision-facts > div { display: grid; grid-template-columns: 88px 1fr; gap: 10px; align-items: baseline; }

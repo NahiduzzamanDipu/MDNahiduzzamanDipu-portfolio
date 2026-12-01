@@ -44,7 +44,7 @@
     nodes.detections.replaceChildren();
     slide.marks.forEach(function (mark) {
       var item = document.createElement("li"), swatch = document.createElement("span");
-      swatch.className = "vision-swatch" + (mark.type === "head" ? " vision-swatch--head" : mark.type === "hands" ? " vision-swatch--hands" : "");
+      swatch.className = "vision-swatch" + (mark.type === "head" ? " vision-swatch--head" : mark.type === "eye" ? " vision-swatch--eye" : mark.type === "ear" ? " vision-swatch--ear" : mark.type === "hands" ? " vision-swatch--hands" : "");
       swatch.setAttribute("aria-hidden", "true");
       var label = document.createElement("span"); label.textContent = mark.label;
       var kind = document.createElement("small"); kind.textContent = "sample mark";
