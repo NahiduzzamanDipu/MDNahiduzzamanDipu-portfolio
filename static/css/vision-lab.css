@@ -101,8 +101,27 @@
   .vision-viewport { width: min(100%, 470px); max-height: none; }
   .vision-caption strong { font-size: 20px; }
   .vision-control { min-height: 44px; padding: 0 9px; font-size: 11px; }
-  .vision-dots { gap: 4px; }
+  .vision-dots { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 2px; }
+  .vision-dot { width: 44px; height: 44px; justify-self: center; }
+  .vision-readout { padding: 14px; }
+  .vision-readout__section { padding: 13px 0; }
+  .vision-detections { gap: 8px; }
+  .vision-detections li { grid-template-columns: 10px minmax(0, 1fr) auto; gap: 7px; font-size: 11.5px; }
+  .vision-facts { gap: 8px; }
+  .vision-facts > div { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; }
+  .vision-facts dd { font-size: 11px; overflow-wrap: anywhere; }
+  .vision-disclaimer, .vision-keyboard { font-size: 10px; }
   .vision-keyboard { text-align: left; }
+}
+@media (max-width: 360px) {
+  .vision-viewer__topline { gap: 6px; font-size: 7px; letter-spacing: 0; }
+  .vision-viewer__topline > span:first-child { gap: 5px; }
+  .vision-frame { padding: 8px; gap: 12px; }
+  .vision-controls { gap: 4px; }
+  .vision-control { gap: 5px; padding-inline: 7px; }
+  .vision-readout__head { align-items: flex-start; gap: 8px; }
+  .vision-readout__state { max-width: 45%; }
+  .vision-detections small { font-size: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vision-scan { display: none; }
