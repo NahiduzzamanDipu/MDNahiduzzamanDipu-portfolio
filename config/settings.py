@@ -61,7 +61,8 @@ STATIC_BUILD = env_bool("STATIC_BUILD", False)
 STATIC_CONTACT_ENDPOINT = os.environ.get("STATIC_CONTACT_ENDPOINT", "/api/contact")
 
 # Optional integrations — each one is only added to the page when its value is set.
-GA4_MEASUREMENT_ID = os.environ.get("GA4_MEASUREMENT_ID", "").strip()          # e.g. G-XXXXXXXXXX
+GA4_MEASUREMENT_ID = (os.environ.get("GA4_MEASUREMENT_ID", "").strip()
+                      or "G-9J0E4ZY9ZZ")
 GOOGLE_SITE_VERIFICATION = (os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
                             or "n_wHd8GZ4xTCQvQzSz_ogLVdHbLLGMGxrav2ZsBwi5M")
 BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "").strip()

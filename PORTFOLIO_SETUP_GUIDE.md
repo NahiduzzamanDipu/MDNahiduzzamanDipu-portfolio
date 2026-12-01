@@ -401,11 +401,14 @@ Nothing has been purchased, and no DNS has been changed.
 
 ## 16. Optional: Google Analytics 4, Bing, Turnstile
 
-All off by default; each is added only when its value is set in `.env`, and the build updates the
-Content-Security-Policy automatically.
+Search Console verification and the portfolio's GA4 stream are configured by default. Environment
+variables can override or disable them, and the build updates the Content-Security-Policy automatically.
 
-- **Google Analytics 4:** <https://analytics.google.com> → Admin → Create property → Web data stream for your URL →
-  copy the **Measurement ID** (`G-…`) → `.env` `GA4_MEASUREMENT_ID=G-…` → rebuild, deploy. IP anonymisation is on.
+- **Google Analytics 4:** The portfolio stream is `MD Nahiduzzaman Dipu Portfolio` (`G-9J0E4ZY9ZZ`)
+  in the account signed in as `mdnahiduzzamandipu@gmail.com`; reports are available at
+  <https://analytics.google.com/>. Data collection can take up to 48 hours to appear. Override the
+  measurement ID with `.env` `GA4_MEASUREMENT_ID=G-…`, or set it empty in the build environment to disable it.
+  IP anonymisation is on.
   Note: analytics cookies may need a consent notice for visitors from the EU/UK; without GA4 the site sets no
   tracking cookies at all.
 - **Bing Webmaster Tools:** <https://www.bing.com/webmasters> → the quickest route is **Import from Google Search
