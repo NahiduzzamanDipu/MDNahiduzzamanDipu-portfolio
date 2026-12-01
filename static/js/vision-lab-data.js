@@ -25,8 +25,8 @@ window.VISION_LAB_DATA = [
     marks: [
       {type:"person", label:"Person", x:57.9, y:32.8, w:39.8, h:67.2},
       {type:"head", label:"Head", x:68.8, y:33.9, w:16.2, h:18},
-      {type:"eye", label:"Left eye", overlayLabel:"L", x:69.3, y:40, w:3.2, h:2.2},
-      {type:"eye", label:"Right eye", overlayLabel:"R", x:73, y:40, w:3.2, h:2.2}
+      {type:"eye", label:"Left eye", overlayLabel:"L", x:72.2, y:39.7, w:3.7, h:2.8},
+      {type:"eye", label:"Right eye", overlayLabel:"R", x:76.4, y:39.7, w:3.7, h:2.8}
     ]
   },
   {
