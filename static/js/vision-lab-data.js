@@ -9,10 +9,10 @@ window.VISION_LAB_DATA = [
     environment: "Outdoor plaza · daylight", position: "Foreground center-left · others across frame", location: "Singapore · visual context", time: "Not available",
     marks: [
       {type:"person", label:"Person 1", x:22.2, y:30.5, w:29.9, h:69.5},
-      {type:"head", label:"Head", x:28.3, y:31, w:12.3, h:12.1},
+      {type:"head", label:"Head", x:28.2, y:30.5, w:13.6, h:13.5},
       {type:"person", label:"Person 2", x:86.9, y:34.1, w:6.2, h:17.9},
-      {type:"person", label:"Person 3", x:68.5, y:35.9, w:5.2, h:12.1},
-      {type:"person", label:"Person 4", x:53.8, y:42, w:4.9, h:11.3}
+      {type:"person", label:"Person 3", x:68.5, y:34, w:5.2, h:14},
+      {type:"person", label:"Person 4", x:53.8, y:40.5, w:4.9, h:14}
     ]
   },
   {
@@ -25,8 +25,8 @@ window.VISION_LAB_DATA = [
     marks: [
       {type:"person", label:"Person", x:57.9, y:32.8, w:39.8, h:67.2},
       {type:"head", label:"Head", x:68.8, y:33.9, w:16.2, h:18},
-      {type:"eye", label:"Left eye", overlayLabel:"L", x:72.3, y:41.3, w:3.7, h:3.2},
-      {type:"eye", label:"Right eye", overlayLabel:"R", x:76.5, y:40.7, w:3.7, h:3.2}
+      {type:"eye", label:"Left eye", overlayLabel:"L", x:69.3, y:40, w:3.2, h:2.2},
+      {type:"eye", label:"Right eye", overlayLabel:"R", x:73, y:40, w:3.2, h:2.2}
     ]
   },
   {
