@@ -76,6 +76,7 @@
     index = (next + slides.length) % slides.length;
     var slide = slides[index];
     image.src = slide.src; image.alt = slide.alt; image.width = slide.width; image.height = slide.height;
+    image.style.setProperty("--vision-object-position", slide.objectPosition || "center");
     viewport.style.setProperty("--photo-ratio", (slide.width / slide.height).toFixed(4));
     nodes.count.textContent = two(index + 1) + " / " + two(slides.length);
     nodes.captionCount.textContent = two(index + 1);

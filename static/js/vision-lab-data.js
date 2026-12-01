@@ -7,24 +7,25 @@ window.VISION_LAB_DATA = [
     description: "An outdoor plaza with a large globe sculpture and several visitors in the background.",
     environment: "Outdoor plaza · daylight", position: "Foreground center-left · others across frame", location: "Singapore · visual context", time: "Not available",
     marks: [
-      {type:"person", label:"Person 1", x:22, y:40, w:30, h:60},
-      {type:"head", label:"Head", x:28.3, y:40, w:12.3, h:13},
-      {type:"person", label:"Person 2", x:86.9, y:46, w:6.2, h:18},
-      {type:"person", label:"Person 3", x:68.5, y:48, w:5.2, h:12},
-      {type:"person", label:"Person 4", x:53.8, y:54.5, w:4.9, h:11.3}
+      {type:"person", label:"Person 1", x:22.2, y:30.5, w:29.9, h:69.5},
+      {type:"head", label:"Head", x:28.3, y:31, w:12.3, h:12.1},
+      {type:"person", label:"Person 2", x:86.9, y:34.1, w:6.2, h:17.9},
+      {type:"person", label:"Person 3", x:68.5, y:35.9, w:5.2, h:12.1},
+      {type:"person", label:"Person 4", x:53.8, y:42, w:4.9, h:11.3}
     ]
   },
   {
     src: "/static/img/vision/universal-plaza.webp", width: 1600, height: 2133,
+    objectPosition: "center 75%",
     alt: "MD Nahiduzzaman Dipu at night in front of the illuminated ArtScience Museum lotus building",
     title: "Waterfront landmark, night",
     description: "A nighttime waterfront portrait beneath the illuminated lotus-shaped ArtScience Museum.",
     environment: "Outdoor waterfront · night", position: "Right · approximate", location: "Singapore · visual context", time: "Not available",
     marks: [
-      {type:"person", label:"Person", x:58, y:40, w:40, h:60},
-      {type:"head", label:"Head", x:68.8, y:43, w:16.2, h:20},
-      {type:"eye", label:"Left eye", x:72.3, y:52, w:3.7, h:3.2},
-      {type:"eye", label:"Right eye", x:76.5, y:51.5, w:3.7, h:3.2}
+      {type:"person", label:"Person", x:57.9, y:32.8, w:39.8, h:67.2},
+      {type:"head", label:"Head", x:68.8, y:33.9, w:16.2, h:18},
+      {type:"eye", label:"Left eye", x:72.3, y:41.3, w:3.7, h:3.2},
+      {type:"eye", label:"Right eye", x:76.5, y:40.7, w:3.7, h:3.2}
     ]
   },
   {
@@ -34,10 +35,10 @@ window.VISION_LAB_DATA = [
     description: "A nighttime waterfront portrait with illuminated buildings and construction cranes across the water.",
     environment: "Outdoor waterfront · night", position: "Center-left · approximate", location: "Singapore · visual context", time: "Not available",
     marks: [
-      {type:"person", label:"Person", x:25, y:36, w:40.2, h:64},
-      {type:"head", label:"Head", x:32.1, y:43, w:20.3, h:21},
-      {type:"eye", label:"Left eye", x:36, y:47, w:4.1, h:3.2},
-      {type:"eye", label:"Right eye", x:40.7, y:46.2, w:4.1, h:3.2}
+      {type:"person", label:"Person", x:25, y:33.9, w:40.2, h:66.1},
+      {type:"head", label:"Head", x:32.1, y:37.2, w:20.3, h:22.2},
+      {type:"eye", label:"Left eye", x:36, y:46.8, w:4.1, h:3.2},
+      {type:"eye", label:"Right eye", x:40.7, y:46, w:4.1, h:3.2}
     ]
   },
   {
@@ -74,21 +75,22 @@ window.VISION_LAB_DATA = [
     description: "A seated portrait against a dark studio background, with sample boxes around the person, head, and eyes.",
     environment: "Indoor studio · low light", position: "Center · approximate", location: "Not available", time: "Not available",
     marks: [
-      {type:"person", label:"Person", x:25.1, y:28.5, w:50.6, h:71.5},
-      {type:"head", label:"Head", x:41.2, y:30.7, w:20.8, h:19},
-      {type:"eye", label:"Left eye", x:46.5, y:36.2, w:3.9, h:3.4},
-      {type:"eye", label:"Right eye", x:51.6, y:35.5, w:3.8, h:3.4}
+      {type:"person", label:"Person", x:25.1, y:17.6, w:50.6, h:82.4},
+      {type:"head", label:"Head", x:41.2, y:21, w:20.8, h:22.3},
+      {type:"eye", label:"Left eye", x:46.5, y:30.3, w:3.9, h:4.1},
+      {type:"eye", label:"Right eye", x:51.6, y:29.3, w:3.8, h:4.1}
     ]
   },
   {
     src: "/static/img/vision/blue-shirt-portrait.webp", width: 1600, height: 2000,
+    objectPosition: "center top",
     alt: "Close portrait of MD Nahiduzzaman Dipu wearing a blue patterned polo outdoors",
     title: "Outdoor portrait",
     description: "A close outdoor portrait with a leafy green background and a blue patterned polo shirt.",
     environment: "Outdoor · natural light", position: "Center · approximate", location: "Not available", time: "Not available",
     marks: [
       {type:"person", label:"Person", x:10, y:3.1, w:74.6, h:96.9},
-      {type:"head", label:"Head", x:20, y:5, w:40, h:34},
+      {type:"head", label:"Head", x:18.1, y:4.6, w:42.6, h:45.4},
       {type:"eye", label:"Left eye", x:29.5, y:25.1, w:7.2, h:7.4},
       {type:"eye", label:"Right eye", x:39.9, y:23.6, w:7.3, h:7.4}
     ]
