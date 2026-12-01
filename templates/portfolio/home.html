@@ -41,7 +41,12 @@
         {% endfor %}
       </ul>
     </div>
-
+    <dl class="ledger hero__ledger" data-in>
+      <div><dt>Based in</dt><dd>{{ CONTACT.location }} <span class="muted">UTC+6</span></dd></div>
+      <div><dt>Education</dt><dd>B.Sc. in Computer Science and Engineering</dd></div>
+      <div><dt>Experience</dt><dd>Python/Django Intern, {{ internship.company }}</dd></div>
+      <div><dt>Looking for</dt><dd>Junior Python · Django · ML roles</dd></div>
+    </dl>
   </div>
 
   <div class="shell vision-lab-shell">
@@ -97,14 +102,6 @@
     </section>
   </div>
 
-  <div class="shell">
-    <dl class="ledger" data-in>
-      <div><dt>Based in</dt><dd>{{ CONTACT.location }} <span class="muted">UTC+6</span></dd></div>
-      <div><dt>Education</dt><dd>B.Sc. in Computer Science and Engineering</dd></div>
-      <div><dt>Experience</dt><dd>Python/Django Intern, {{ internship.company }}</dd></div>
-      <div><dt>Looking for</dt><dd>Junior Python · Django · ML roles</dd></div>
-    </dl>
-  </div>
 </section>
 
 {# ============================== PROOF ============================== #}
