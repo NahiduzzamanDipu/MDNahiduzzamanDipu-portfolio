@@ -117,46 +117,6 @@
     reveals.forEach(function (n) { n.classList.add("is-in"); });
   }
 
-  /* ---------------------------------------------------------- hero viewfinder (an illustration, labelled as one) */
-  var dets = $$("[data-det]");
-  var en = $("[data-vf-en]"), bn = $("[data-vf-bn]"), frame = $("[data-vf-frame]");
-  var lines = [
-    ["“Person ahead, slightly left.”", "সামনে একটু বাঁ দিকে একজন মানুষ।"],
-    ["“Parked vehicle on your right — close.”", "ডান দিকে কাছেই একটি গাড়ি দাঁড়িয়ে আছে।"],
-    ["“Pole on your left.”", "বাঁ দিকে একটি খুঁটি।"],
-    ["“Tree on the right, further ahead.”", "ডান দিকে একটু দূরে একটি গাছ।"],
-    ["“Curb ahead — step carefully.”", "সামনে ফুটপাতের কিনারা — সাবধানে পা ফেলুন।"]
-  ];
-  if (dets.length && en && bn) {
-    var step = 0, frameN = 1, vfTimer = null, frameTimer = null;
-    var show = function () {
-      var i = step % dets.length;
-      if (i === 0) dets.forEach(function (d) { d.classList.remove("is-seen", "is-on"); });
-      dets.forEach(function (d) { if (d.classList.contains("is-on")) { d.classList.remove("is-on"); d.classList.add("is-seen"); } });
-      dets[i].classList.add("is-on");
-      en.classList.add("is-fading"); bn.classList.add("is-fading");
-      setTimeout(function () {
-        en.textContent = lines[i][0]; bn.textContent = lines[i][1];
-        en.classList.remove("is-fading"); bn.classList.remove("is-fading");
-      }, 250);
-      step++;
-    };
-    var start = function () {
-      if (vfTimer) return;
-      vfTimer = setInterval(show, 2800);
-      frameTimer = setInterval(function () { frameN = (frameN + 1) % 10000; frame.textContent = "FRAME " + String(frameN).padStart(4, "0"); }, 1000 / 12);
-    };
-    var stop = function () { clearInterval(vfTimer); clearInterval(frameTimer); vfTimer = frameTimer = null; };
-    show();
-    if (reduced) {
-      dets.forEach(function (d) { d.classList.add("is-on"); });
-    } else if ("IntersectionObserver" in window) {
-      /* Only animate while it is on screen and the tab is visible. */
-      new IntersectionObserver(function (es) { es[0].isIntersecting && !document.hidden ? start() : stop(); }).observe(dets[0].ownerSVGElement);
-      document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
-    } else start();
-  }
-
   /* ---------------------------------------------------------- expertise: skill evidence + project lens */
   var caps = $("[data-caps]");
   if (caps) {

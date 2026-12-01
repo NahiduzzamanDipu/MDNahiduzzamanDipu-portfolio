@@ -4,6 +4,10 @@
 
 {% block head %}
 <script type="application/ld+json">{{ json_ld|safe }}</script>
+<link rel="stylesheet" href="{% static 'css/vision-lab.css' %}">
+<script id="vision-lab-image-urls" type="application/json">["{% static 'img/vision/plaza-day.webp' %}","{% static 'img/vision/universal-plaza.webp' %}","{% static 'img/vision/waterfront-night.webp' %}","{% static 'img/vision/waterfront-day.webp' %}","{% static 'img/vision/lakeside-portrait.webp' %}","{% static 'img/vision/studio-portrait.webp' %}","{% static 'img/vision/blue-shirt-portrait.webp' %}"]</script>
+<script src="{% static 'js/vision-lab-data.js' %}" defer></script>
+<script src="{% static 'js/vision-lab.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -38,49 +42,59 @@
       </ul>
     </div>
 
-    <figure class="viewfinder" data-in aria-label="Illustration of my thesis project PothPradarshak: a camera view of a footpath where objects are detected and described aloud in Bengali and English">
-      <div class="viewfinder__bar">
-        <span><i class="rec" aria-hidden="true"></i> POTHPRADARSHAK · ILLUSTRATION</span>
-        <span data-vf-frame>FRAME 0001</span>
+  </div>
+
+  <div class="shell vision-lab-shell">
+    <section class="vision-lab reveal" aria-labelledby="vision-lab-title" data-vision-lab tabindex="0">
+      <header class="vision-lab__intro">
+        <p class="eyebrow">Computer vision / interactive sample</p>
+        <h2 id="vision-lab-title">AI Vision Lab</h2>
+        <p>Seeing the world through machine learning. Explore a small set of real photographs with a curated, illustrative subject overlay.</p>
+      </header>
+
+      <div class="vision-lab__grid">
+        <div class="vision-viewer">
+          <div class="vision-viewer__topline">
+            <span><i class="vision-indicator" aria-hidden="true"></i> SAMPLE ANALYSIS · NOT LIVE INFERENCE</span>
+            <span data-vision-counter>01 / 07</span>
+          </div>
+          <figure class="vision-frame" data-vision-frame>
+            <div class="vision-viewport" data-vision-viewport style="--photo-ratio:0.75">
+              <img class="vision-image" data-vision-image src="{% static 'img/vision/plaza-day.webp' %}" width="1600" height="2133" alt="MD Nahiduzzaman Dipu in an orange shirt at an outdoor plaza beside a large globe sculpture">
+              <div class="vision-grid-overlay" aria-hidden="true"></div>
+              <div class="vision-boxes" data-vision-boxes aria-hidden="true"></div>
+              <div class="vision-scan" aria-hidden="true"></div>
+              <span class="vision-corner vision-corner--tl" aria-hidden="true"></span><span class="vision-corner vision-corner--tr" aria-hidden="true"></span>
+              <span class="vision-corner vision-corner--bl" aria-hidden="true"></span><span class="vision-corner vision-corner--br" aria-hidden="true"></span>
+              <span class="vision-frame__index" data-vision-frame-id aria-hidden="true">FRAME 01</span>
+            </div>
+            <figcaption class="vision-caption">
+              <span class="vision-caption__count" data-vision-caption-count>01</span>
+              <span><strong data-vision-title>Plaza, daytime</strong><span data-vision-description>An outdoor plaza with a large globe sculpture and visitors in the background.</span></span>
+            </figcaption>
+          </figure>
+          <div class="vision-controls" aria-label="Slideshow controls">
+            <button class="vision-control" type="button" data-vision-prev aria-label="Previous photograph">{% icon "arrow-left" 16 %}<span>Previous</span></button>
+            <button class="vision-control vision-control--play" type="button" data-vision-play aria-pressed="false" aria-label="Start automatic slideshow">{% icon "play" 15 %}<span data-vision-play-label>Play</span></button>
+            <button class="vision-control" type="button" data-vision-next aria-label="Next photograph"><span>Next</span>{% icon "arrow-right" 16 %}</button>
+          </div>
+          <div class="vision-dots" data-vision-dots role="group" aria-label="Choose a photograph"></div>
+          <p class="vision-disclaimer">The outlines are manually placed sample annotations for this showcase. No object detector is running, and no confidence scores are presented.</p>
+        </div>
+
+        <aside class="vision-readout" aria-label="Photograph analysis details">
+          <div class="vision-readout__head"><span class="eyebrow">Vision readout</span><span class="vision-readout__state" data-vision-state aria-live="polite">Sample ready</span></div>
+          <div class="vision-progress">
+            <div class="vision-progress__label"><span>Visualization sequence</span><span data-vision-progress-label>Ready</span></div>
+            <div class="vision-progress__track" role="progressbar" aria-label="Visualization sequence progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" data-vision-progress><span data-vision-progress-bar></span></div>
+          </div>
+          <div class="vision-readout__section"><h3>Subject focus</h3><ul class="vision-detections" data-vision-detections><li><span class="vision-swatch"></span><span>Primary person</span><small>sample mark</small></li><li><span class="vision-swatch vision-swatch--head"></span><span>Head region</span><small>sample mark</small></li></ul></div>
+          <div class="vision-readout__section"><h3>Scene context</h3><dl class="vision-facts"><div><dt>Environment</dt><dd data-vision-environment>Outdoor plaza · daylight</dd></div><div><dt>Position</dt><dd data-vision-position>Center-left · approximate</dd></div><div><dt>Location</dt><dd data-vision-location>Singapore · visual context</dd></div><div><dt>Capture time</dt><dd data-vision-time>Not available</dd></div></dl></div>
+          <p class="vision-readout__foot">Scene notes are visual descriptions. Position labels are approximate image regions; distance and identity are not inferred.</p>
+        </aside>
       </div>
-      <div class="viewfinder__stage">
-        <svg viewBox="0 0 520 380" class="scene" aria-hidden="true">
-          <g class="scene__lines">
-            <path d="M0 150H520" class="faint"/>
-            <path d="M150 380L236 150M470 380L300 150"/>
-            <path d="M40 380L212 150" class="faint"/>
-            <path d="M190 300h225M206 256h175M218 222h140M227 196h112" class="faint"/>
-            <path d="M150 380L236 150" stroke-width="2.4"/>
-            <path d="M0 150V62h64v88M64 150V88h58v62M392 150V70h70v80M462 150V96h58" class="faint"/>
-            <path d="M96 352V86M82 100h30"/>
-            <circle cx="246" cy="196" r="9"/><path d="M246 205v40M246 214l-12 18M246 214l12 16M246 245l-9 30M246 245l10 30"/>
-            <path d="M338 300l10-44h92l22 44v38H338z"/><path d="M352 262h80l14 34H346z" class="faint"/>
-            <circle cx="366" cy="340" r="13"/><circle cx="436" cy="340" r="13"/>
-            <path d="M356 176v-34"/><circle cx="356" cy="126" r="20"/>
-          </g>
-          <g class="dets">
-            <g class="det" data-det="0"><rect x="222" y="180" width="48" height="100"/><g class="tag"><rect x="222" y="164" width="52" height="16"/><text x="227" y="175">person</text></g></g>
-            <g class="det" data-det="1"><rect x="330" y="248" width="140" height="110"/><g class="tag"><rect x="330" y="232" width="100" height="16"/><text x="335" y="243">parked_vehicle</text></g></g>
-            <g class="det" data-det="2"><rect x="76" y="80" width="40" height="278"/><g class="tag"><rect x="76" y="64" width="38" height="16"/><text x="81" y="75">pole</text></g></g>
-            <g class="det" data-det="3"><rect x="330" y="100" width="52" height="80"/><g class="tag"><rect x="330" y="84" width="38" height="16"/><text x="335" y="95">tree</text></g></g>
-            <g class="det" data-det="4"><rect x="150" y="300" width="64" height="74"/><g class="tag"><rect x="150" y="284" width="38" height="16"/><text x="155" y="295">curb</text></g></g>
-          </g>
-          <g class="zones"><path d="M172 0V380M343 0V380"/><text x="86" y="372">LEFT</text><text x="258" y="372">CENTER</text><text x="430" y="372">RIGHT</text></g>
-        </svg>
-        <span class="corner corner--tl"></span><span class="corner corner--tr"></span>
-        <span class="corner corner--bl"></span><span class="corner corner--br"></span>
-      </div>
-      <figcaption class="viewfinder__caption">
-        <span class="speaker" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-        </span>
-        <span>
-          <span class="say say--bn" lang="bn" data-vf-bn>সামনে একটু বাঁ দিকে একজন মানুষ।</span>
-          <span class="say say--en" data-vf-en>“Person ahead, slightly left.”</span>
-        </span>
-      </figcaption>
-      <p class="viewfinder__note">A drawing of what my thesis system does — not a live model. <a href="{% if research %}{{ research.get_absolute_url }}{% else %}#work{% endif %}">See the real results →</a></p>
-    </figure>
+      <p class="vision-keyboard">Tip: focus this showcase and use ← / → to change photographs.</p>
+    </section>
   </div>
 
   <div class="shell">
