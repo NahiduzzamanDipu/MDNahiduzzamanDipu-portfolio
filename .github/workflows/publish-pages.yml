@@ -7,7 +7,10 @@ name: Deploy to Cloudflare Pages
 # to https://mdnahiduzzaman-dipu.pages.dev. Start it by hand from
 # Actions → Deploy to Cloudflare Pages → Run workflow.
 #
-# Repository secrets (Settings → Secrets and variables → Actions → Secrets):
+# Without repository secrets this workflow tests and builds only; the site is
+# deployed from the owner's computer with `npx wrangler pages deploy dist
+# --project-name mdnahiduzzaman-dipu` after `wrangler login`. To deploy from
+# GitHub instead, add these secrets (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN    Cloudflare API token with "Account → Cloudflare Pages → Edit"
 #   CLOUDFLARE_ACCOUNT_ID   ID of the Cloudflare account that owns the Pages project
 #
@@ -39,17 +42,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check the Cloudflare secrets are set
+      - name: Check for Cloudflare secrets
+        id: cf
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          missing=""
-          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
-          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing repository secrets:$missing"
-            exit 1
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Cloudflare secrets: testing and building only. Deploy with 'npx wrangler pages deploy dist --project-name mdnahiduzzaman-dipu'."
           fi
 
       - uses: actions/setup-python@v5
@@ -72,6 +75,7 @@ jobs:
         run: python manage.py build_site --site-url "$SITE_URL"
 
       - name: Deploy to Cloudflare Pages
+        if: steps.cf.outputs.deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -79,6 +83,7 @@ jobs:
         run: npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true
 
       - name: Check the live site
+        if: steps.cf.outputs.deploy == 'true'
         run: |
           sleep 10
           code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$SITE_URL/")
