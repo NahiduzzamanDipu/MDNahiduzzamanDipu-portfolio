@@ -1,0 +1,146 @@
+/* ==========================================================================
+   01-tokens.css — MD Nahiduzzaman Dipu design system
+   --------------------------------------------------------------------------
+   An engineer's field notebook: cream paper, olive ink, one warm amber
+   accent. Serif display for voice, grotesque body for reading, mono for
+   data and labels. Hairline borders before shadows. Every other stylesheet
+   uses these tokens; add a token only when a value repeats.
+
+   Files load in order (templates/base.html):
+     01-tokens  02-base  03-components  04-sections  05-pages
+     06-responsive  07-features  08-density  + vision-lab, github
+
+   Colour   --bg / --bg-2 page and tinted band · --surface / --surface-2 cards
+            --ink (primary text) · --ink-2 (secondary) · --ink-3 (labels)
+            --line / --line-2 hairlines · --accent (the one signal colour)
+            --accent-ink (accent text, passes AA on --bg) · --live (status)
+            Light theme is the default; [data-theme="dark"] swaps the values.
+
+   Type     --fs-2xs 12   labels, metadata, mono caps — the minimum size
+            --fs-xs  13   tags, secondary UI, captions
+            --fs-sm  14   small body, lists, form help
+            --fs-base 15  body
+            --fs-md  16   lead text, inputs (16px stops iOS zooming)
+            --fs-lg  18   minor headings
+            --fs-xl  20   card headings
+            --fs-2xl 24   sub-section headings
+            Display sizes (hero, section, case-study titles) use clamp()
+            in place, sized to the viewport.
+            --track-label  letter-spacing for mono uppercase labels
+
+   Space    --s-1 4 · --s-2 8 · --s-3 12 · --s-4 16 · --s-5 20 · --s-6 24
+            --s-7 32 · --s-8 48 · sections --section-space
+   Shape    --radius-xs 4 · --radius-sm 8 · --radius 10 · --radius-lg 14
+            --radius-pill 999 · 50% only for dots and avatars
+   Depth    --shadow-sm (raised controls) · --shadow (cards that float)
+   Motion   --ease (expo-out) · --dur 0.7s reveals · ~0.25s hovers;
+            all switched off under prefers-reduced-motion
+   Breakpoints (max-width) — custom properties can't be used in @media,
+            so these four widths are the only ones in the stylesheets:
+            1100 nav collapses to the menu button · 900 tablet / single
+            column · 600 phone · 359 small phone
+   ========================================================================== */
+
+:root {
+  --fs-2xs: 12px;
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-base: 15px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --track-label: .06em;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(40, 54, 24, .08), 0 4px 12px -6px rgba(40, 54, 24, .18);
+}
+
+:root {
+  /* colour — warm light mode is the default */
+  --bg: #fefae0;
+  --bg-2: #f4efd2;
+  --surface: #fffdf1;
+  --surface-2: #f4edcf;
+  --ink: #283618;
+  --ink-2: #46512b;
+  --ink-3: #606c38;
+  --line: #ded9b9;
+  --line-2: #c8c69b;
+  --accent: #bc6c25;
+  --accent-ink: #8d4c17;
+  --accent-wash: rgba(221, 161, 94, 0.18);
+  --accent-glow: rgba(188, 108, 37, 0.18);
+  --cool: #606c38;
+  --live: #606c38;
+  --on-accent: #fefae0;
+  --glass: rgba(254, 250, 224, 0.9);
+  --shadow: 0 24px 60px -42px rgba(40, 54, 24, 0.38);
+
+  /* spacing */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 48px;
+
+  /* type */
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
+
+  /* layout & motion */
+  --shell: 1240px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --section-space: clamp(48px, 6vw, 72px);
+  --card-pad: 16px;
+  --layout-gap: 12px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 0.7s;
+  color-scheme: light;
+}
+
+:root[data-theme="light"] {
+  --bg: #fefae0;
+  --bg-2: #f4efd2;
+  --surface: #fffdf1;
+  --surface-2: #f4edcf;
+  --ink: #283618;
+  --ink-2: #46512b;
+  --ink-3: #606c38;
+  --line: #ded9b9;
+  --line-2: #c8c69b;
+  --accent: #bc6c25;
+  --accent-ink: #8d4c17;
+  --accent-wash: rgba(221, 161, 94, 0.18);
+  --accent-glow: rgba(188, 108, 37, 0.18);
+  --cool: #606c38;
+  --live: #606c38;
+  --on-accent: #fefae0;
+  --glass: rgba(254, 250, 224, 0.9);
+  --shadow: 0 24px 60px -42px rgba(40, 54, 24, 0.38);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #202a13;
+  --bg-2: #283618;
+  --surface: #303c20;
+  --surface-2: #394729;
+  --ink: #fefae0;
+  --ink-2: #e2dfbd;
+  --ink-3: #c2c49b;
+  --line: #414d2c;
+  --line-2: #606c38;
+  --accent: #dda15e;
+  --accent-ink: #edbd83;
+  --accent-wash: rgba(221, 161, 94, 0.15);
+  --accent-glow: rgba(221, 161, 94, 0.2);
+  --cool: #aeb77c;
+  --live: #b7ca7b;
+  --on-accent: #283618;
+  --glass: rgba(40, 54, 24, 0.88);
+  --shadow: 0 28px 65px -42px rgba(0, 0, 0, 0.72);
+  color-scheme: dark;
+}

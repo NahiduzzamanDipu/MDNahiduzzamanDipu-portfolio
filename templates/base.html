@@ -41,7 +41,15 @@
   {# Fonts load without blocking the first paint: site.js switches media to "all"; system fonts show until then. #}
   <link id="webfonts" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {# Design system, in cascade order: tokens first, the density layer last. See css/01-tokens.css. #}
+  <link rel="stylesheet" href="{% static 'css/01-tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/02-base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/03-components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/04-sections.css' %}">
+  <link rel="stylesheet" href="{% static 'css/05-pages.css' %}">
+  <link rel="stylesheet" href="{% static 'css/06-responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/07-features.css' %}">
+  <link rel="stylesheet" href="{% static 'css/08-density.css' %}">
   <link rel="stylesheet" href="{% static 'css/github.css' %}">
   <script>(function(){var d=document.documentElement;d.classList.remove("no-js");d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
   {% if ANALYTICS.ga4 %}

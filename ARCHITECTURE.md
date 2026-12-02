@@ -40,7 +40,7 @@ One Django project, one app. Pages are rendered on the server; JavaScript only e
 | `templates/portfolio/home.html` | The single-page home |
 | `templates/portfolio/project_detail.html` | Case-study page |
 | `templates/partials/` | Section header, results chart, assistant panel, command palette |
-| `static/css/site.css` | Design tokens + every component |
+| `static/css/01-tokens.css` … `08-density.css` | Design tokens (01) and the components, in cascade order |
 | `static/js/site.js` | Navigation, reveals, skill lens, chat UI, palette |
 
 ## Routes
@@ -149,7 +149,7 @@ server-rendered HTML. A bundler and type-checker would add a toolchain, a deploy
 user-visible gain at this size, so the existing approach was kept. Likewise no animation library: CSS transitions,
 `IntersectionObserver` and the View Transitions API cover everything here.
 
-**Design system.** Dark-first, with a light theme behind the toggle. Tokens at the top of `site.css`: surfaces,
+**Design system.** Dark-first, with a light theme behind the toggle. Tokens in `static/css/01-tokens.css`: surfaces,
 three ink levels, hairlines, one accent (the orange of a detection box), a serif display face, a grotesque body
 face and a mono face for data. Every component uses only those tokens.
 

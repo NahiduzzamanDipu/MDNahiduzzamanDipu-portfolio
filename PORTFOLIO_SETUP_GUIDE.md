@@ -49,7 +49,7 @@ email OTP before the owner account can be initialized. See [DEPLOYMENT.md](DEPLO
 | `templates/portfolio/home.html` | The home page sections |
 | `templates/portfolio/project_detail.html` | One case-study page per project |
 | `templates/partials/` | Contact form, icons (SVG sprite), section header, results chart |
-| `static/css/site.css` | Design tokens + every component (see §17) |
+| `static/css/01-tokens.css` … `08-density.css` | Design tokens (01) and every component, in cascade order (see §17) |
 | `static/js/site.js` | Navigation, reveals, skill filter, contact form, copy-email |
 | `static/img/projects/<slug>/` | Project screenshots (WebP) |
 | `static/images/profile/` | Your profile portrait and small header rendition (see §7) |
@@ -422,7 +422,7 @@ variables can override or disable them, and the build updates the Content-Securi
 
 ## 17. Design system
 
-Defined as tokens at the top of `static/css/site.css`; every component uses them.
+Defined as tokens in `static/css/01-tokens.css` (type scale, spacing, radii, shadows, the four breakpoints); every stylesheet uses them.
 
 | | Values |
 |---|---|

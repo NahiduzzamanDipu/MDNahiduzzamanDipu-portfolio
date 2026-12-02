@@ -1,0 +1,48 @@
+/* 06-responsive.css — Breakpoints for the rules above.
+   Uses tokens from 01-tokens.css only; see that file for the scale. */
+
+/* ------------------------------------------------------------------ responsive */
+@media (max-width: 1100px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+  .cards .card:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .hero__grid, .about, .paper__grid, .creds, .contact__grid, .case__body, .askband__grid { grid-template-columns: 1fr; }
+  .portrait { position: static; max-width: 300px; }
+  .case__aside { display: none; }
+  .ledger { grid-template-columns: repeat(2, 1fr); }
+  .ledger > div:nth-child(2) { border-right: 0; }
+  .ledger > div:nth-child(3) { padding-left: 0; }
+  .ledger > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .pillars__grid, .learn, .profiles { grid-template-columns: 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  .index__link { grid-template-columns: 32px 1fr 24px; gap: 14px; }
+  .index__meta { grid-column: 2; grid-row: 2; justify-items: start; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .index__arrow { grid-column: 3; grid-row: 1; }
+  .timeline::before { left: 5px; }
+  .timeline__item { grid-template-columns: 11px 1fr; column-gap: 18px; }
+  .timeline__period { grid-column: 2; text-align: left; padding: 0 0 4px; }
+  .timeline__node { grid-column: 1; grid-row: 1 / span 2; }
+  .timeline__body { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .about__cols { grid-template-columns: 1fr; gap: 28px; }
+  .cred-list li, .channels li { grid-template-columns: 1fr; gap: 6px; }
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .footer__grid > div:last-child { grid-column: 1 / -1; }
+  .mark__text span { display: none; }
+  .mark__text strong { font-size: var(--fs-xs); }
+  .tool--ask { display: none; }
+  .hero__cta .btn { flex: 1 1 auto; justify-content: center; }
+  .card { padding: 20px; }
+  .card__metrics dd { font-size: var(--fs-2xl); }
+  .chart { padding: 14px; }
+  .chart__row { grid-template-columns: 96px 1fr 42px; }
+  .chart__n { display: none; }
+  .arch li { grid-template-columns: 28px 1fr; }
+  .arch em { grid-column: 2; }
+  .pipeline { grid-template-columns: 1fr 1fr; }
+  .ask-fab { right: 14px; bottom: 14px; }
+  .ask { right: 0; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+  .lens__label { flex-basis: 100%; }
+}
