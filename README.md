@@ -59,14 +59,14 @@ See [PORTFOLIO_SETUP_GUIDE.md](PORTFOLIO_SETUP_GUIDE.md) for the CMS deployment 
 - Photo favicon: `static/img/favicon.ico`, `static/img/favicon.png` and `static/img/apple-touch-icon.png`.
 - Project screenshots: `static/img/projects/<slug>/` or real images uploaded through the Media library.
 
-## Deployment status
+## Deployment
 
-The existing live site remains on Cloudflare Pages. `render.yaml` prepares Render to serve the complete Django site, including the public portfolio and CMS, but this source update does not create or deploy a Render service. See [DEPLOYMENT.md](DEPLOYMENT.md) for the Render prerequisites and deployment steps. Do not deploy until persistent PostgreSQL, private media storage and email delivery are configured.
+GitHub → Cloudflare Pages, with no server and no database. Every push to `main` runs `.github/workflows/publish-pages.yml`: it tests the code, builds the static site from the content in this repository and deploys it to <https://mdnahiduzzaman-dipu.pages.dev>. Edit content in `portfolio/seed.py`, `portfolio/profile.py`, `templates/` and `static/`, then push. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Project documentation
 
 - [PORTFOLIO_SETUP_GUIDE.md](PORTFOLIO_SETUP_GUIDE.md) — operations, deployment and CMS setup
 - [CMS_AUDIT_REPORT.md](CMS_AUDIT_REPORT.md) — original architecture audit and rollout constraints
 - [ARCHITECTURE.md](ARCHITECTURE.md) — existing Django and static-export design
-- [DEPLOYMENT.md](DEPLOYMENT.md) — full Django deployment on Render
+- [DEPLOYMENT.md](DEPLOYMENT.md) — GitHub → Cloudflare Pages deployment
 - [.env.example](.env.example) — variable names only; never put secrets in the repository
