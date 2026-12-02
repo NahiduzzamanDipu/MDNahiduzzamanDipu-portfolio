@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ post.seo_title|default:post.title }} — {{ IDENTITY.name }}{% endblock %}
+{% block title %}{% with t=post.seo_title|default:post.title %}{{ t }}{% if IDENTITY.name not in t %} — {{ IDENTITY.name }}{% endif %}{% endwith %}{% endblock %}
 {% block description %}{{ post.seo_description|default:post.excerpt }}{% endblock %}
 {% block robots %}{% if preview_mode %}noindex, nofollow{% else %}index, follow, max-image-preview:large{% endif %}{% endblock %}
 {% block canonical %}<link rel="canonical" href="{% if post.canonical_url %}{{ post.canonical_url }}{% else %}{{ SITE_URL }}{{ post.get_absolute_url }}{% endif %}">{% endblock %}

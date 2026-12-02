@@ -1070,3 +1070,11 @@ class StaticBuildMediaTests(Base):
             self.assertGreater(exported[0].stat().st_size, 0)
             self.assertIn(f"/media/file/{asset_id}/ /media/{exported[0].name} 200", redirects)
         self.assertIn("/media/*", (out / "_headers").read_text(encoding="utf-8"))
+
+
+class PageTitleTests(Base):
+    def test_project_titles_name_the_owner_once(self):
+        for project in Project.objects.filter(published=True, placeholder=False):
+            html = self.client.get(project.get_absolute_url()).content.decode()
+            title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+            self.assertEqual(title.count("MD Nahiduzzaman Dipu"), 1, title)

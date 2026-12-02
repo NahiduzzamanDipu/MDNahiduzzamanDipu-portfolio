@@ -229,12 +229,11 @@
             <p class="feature__meta"><span class="pill pill--kind">{{ p.get_kind_display }}</span><span>{{ p.year }}</span></p>
             <h3 id="feat-{{ p.slug }}" class="feature__title"><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
             <p class="feature__tag">{{ p.tagline }}</p>
-            {% if p.problem %}<p class="feature__problem"><strong>Problem.</strong> {{ p.problem|truncatewords:38 }}</p>{% endif %}
+            {# The card is a summary: problem, role and the full list live in the case study. #}
             {% if p.highlights %}
-              <ul class="ticks">{% for h in p.highlights %}<li>{% icon "check" 15 %}<span>{{ h }}</span></li>{% endfor %}</ul>
+              <ul class="ticks">{% for h in p.highlights|slice:":3" %}<li>{% icon "check" 15 %}<span>{{ h }}</span></li>{% endfor %}</ul>
             {% endif %}
-            {% if p.role %}<p class="feature__role"><span>My role</span>{{ p.role }}</p>{% endif %}
-            <ul class="tags" aria-label="Technologies">{% for s in p.stack_list|slice:":8" %}<li>{{ s }}</li>{% endfor %}</ul>
+            <ul class="tags" aria-label="Technologies">{% for s in p.stack_list|slice:":6" %}<li>{{ s }}</li>{% endfor %}{% if p.stack_list|length > 6 %}<li class="tags__more">+{{ p.stack_list|length|add:"-6" }}</li>{% endif %}</ul>
             <div class="feature__actions">
               <a class="btn btn--sm btn--solid" href="{{ p.get_absolute_url }}">Read the case study {% icon "arrow-right" 15 %}</a>
               {% for l in p.links.all %}
@@ -375,7 +374,7 @@
     </article>{% endfor %}
 
     <h3 class="eyebrow more-head reveal">The path so far</h3>
-    <ol class="timeline">
+    <ol class="timeline timeline--grid">
       {% for j in journey %}
         <li class="timeline__item reveal {% if forloop.last %}is-now{% endif %}">
           <span class="timeline__period">{{ j.period }}</span>

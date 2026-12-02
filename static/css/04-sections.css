@@ -2,7 +2,7 @@
    Uses tokens from 01-tokens.css only; see that file for the scale. */
 
 /* ------------------------------------------------------------------ hero */
-.hero { padding: clamp(40px, 7vw, 92px) 0 0; position: relative; isolation: isolate; }
+.hero { padding: clamp(32px, 5vw, 64px) 0 0; position: relative; isolation: isolate; }
 .hero__bg { position: absolute; inset: -80px 0 0; z-index: -1; overflow: hidden; pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 /* faint measurement grid + two slow drifting lights */
@@ -13,24 +13,25 @@
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 60% 30%, #000, transparent); mask-image: radial-gradient(ellipse 70% 60% at 60% 30%, #000, transparent);
 }
 
-.hero__grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+/* Desktop: the pitch on the left, the facts recruiters scan for on the right. */
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); gap: clamp(28px, 4vw, 64px); align-items: end; }
 .status {
-  display: inline-flex; align-items: center; gap: 10px; font: 500 var(--fs-2xs) var(--mono);
-  padding: 7px 13px 7px 11px; border: 1px solid var(--line-2); border-radius: var(--radius-pill); color: var(--ink-2);
+  display: inline-flex; align-items: center; gap: var(--s-2); font: 500 var(--fs-2xs) var(--mono);
+  padding: 6px 12px 6px 10px; border: 1px solid var(--line-2); border-radius: var(--radius-pill); color: var(--ink-2);
   background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 .status__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); position: relative; }
 .status__dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--live); animation: ping 2.2s var(--ease) infinite; }
 @keyframes ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 .hero__title {
-  font: 400 clamp(42px, 6.2vw, 84px)/1 var(--serif);
-  letter-spacing: -0.02em; margin: 28px 0 26px;
+  max-width: 21ch; margin: var(--s-5) 0;
+  font: 400 clamp(40px, 4.4vw, 60px)/1.02 var(--serif); letter-spacing: -0.02em;
 }
 .hero__title em { color: var(--accent); }
 /* his name is part of the page's h1, set small above the headline */
-.hero__name { display: block; font: 500 var(--fs-xs)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-2); margin-bottom: 16px; }
-.hero__lede { font-size: clamp(16px, 1.4vw, 18.5px); color: var(--ink-2); max-width: 540px; }
-.hero__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.hero__name { display: block; font: 500 var(--fs-2xs)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-2); margin-bottom: var(--s-3); }
+.hero__lede { max-width: 54ch; font-size: var(--fs-md); line-height: 1.6; color: var(--ink-2); }
+.hero__cta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-6); }
 .hero__roles { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 36px; font: 400 var(--fs-2xs) var(--mono); color: var(--ink-3); }
 .hero__roles span::before { content: "/ "; color: var(--accent); }
 
@@ -60,10 +61,13 @@
 .ledger dt { font: 500 var(--fs-2xs) var(--mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--ink-3); }
 .ledger dd { margin: 6px 0 0; font-size: var(--fs-base); }
 .ledger dd a { color: var(--accent-ink); text-underline-offset: 3px; }
-.hero__ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; width: 100%; max-width: 520px; margin: 0; gap: 0 20px; border: 0; }
-.hero__ledger > div, .hero__ledger > div + div { min-width: 0; padding: 14px 0; border: 0; border-top: 1px solid var(--line); }
-.hero__ledger dt { font-size: var(--fs-2xs); }
-.hero__ledger dd { max-width: 24ch; margin-top: 6px; font-size: var(--fs-xs); line-height: 1.45; overflow-wrap: anywhere; }
+/* Hero facts: one card, four rows, read top to bottom. */
+.hero__ledger { grid-template-columns: 1fr; align-self: end; width: 100%; margin: 0; padding: var(--s-1) var(--s-5);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.hero .hero__ledger > div, .hero .hero__ledger > div + div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--s-3);
+  align-items: baseline; min-width: 0; padding: var(--s-3) 0; border: 0; }
+.hero .hero__ledger > div + div { border-top: 1px solid var(--line); }
+.hero__ledger dd { margin: 0; font-size: var(--fs-sm); line-height: 1.45; overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------------ proof strip */
 .pillars { padding: clamp(40px, 6vw, 72px) 0 0; }
@@ -256,6 +260,16 @@
 .is-now .timeline__node { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-wash); }
 .timeline__tag { font: 500 var(--fs-2xs) var(--mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--accent-ink); }
 .timeline h3, .timeline h4 { font: 400 var(--fs-2xl)/1.15 var(--serif); margin: 6px 0 8px; }
+/* Wide screens: the path reads as a grid of steps instead of one long column. */
+@media (min-width: 901px) {
+  .timeline--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s-7); max-width: none; }
+  .timeline--grid::before { display: none; }
+  .timeline--grid .timeline__item { grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--s-4); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+  .timeline--grid .timeline__node { display: none; }
+  .timeline--grid .timeline__period { text-align: left; }
+  .timeline--grid h4 { font-size: var(--fs-xl); }
+  .timeline--grid p { font-size: var(--fs-sm); }
+}
 .timeline p { font-size: var(--fs-base); color: var(--ink-2); max-width: 600px; }
 
 /* ------------------------------------------------------------------ credentials & profiles */

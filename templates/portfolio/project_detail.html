@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load portfolio_tags %}
 
-{% block title %}{{ page_seo.title|default:project.seo_title|default:project.name }} — {{ IDENTITY.name }}{% endblock %}
+{% block title %}{% with t=page_seo.title|default:project.seo_title|default:project.name %}{{ t }}{% if IDENTITY.name not in t %} — {{ IDENTITY.name }}{% endif %}{% endwith %}{% endblock %}
 {% block description %}{{ page_seo.description|default:project.seo_description|default:project.tagline }}{% endblock %}
 {% block robots %}{% if project.noindex %}noindex,follow{% else %}index,follow,max-image-preview:large{% endif %}{% endblock %}
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
