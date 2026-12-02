@@ -31,6 +31,16 @@ def cv_available() -> bool:
     return exists(profile.SITE["resume"])
 
 
+def uploads_public() -> bool:
+    """
+    Whether pages should show files uploaded in the admin (photos, screenshots, CV).
+
+    Always on the Django host. In the static build only with `build_site --with-media`,
+    which copies those files into the build so the links work on Cloudflare Pages.
+    """
+    return not settings.STATIC_BUILD or settings.STATIC_EXPORT_MEDIA
+
+
 def profile_photo(kind: str) -> str:
     """Static path of a profile photo ('main', 'professional', 'social'), or '' if not added yet."""
     cfg = profile.PROFILE_PHOTOS

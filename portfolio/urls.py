@@ -17,6 +17,7 @@ urlpatterns = [
     path("admin-panel/security/password/", admin_auth.password_change_view, name="cms_password_change"),
     path("admin-panel/security/logout-all/", admin_auth.logout_all_view, name="cms_logout_all"),
     path("admin-panel/", cms_views.dashboard, name="cms_dashboard"),
+    path("admin-panel/publish/", cms_views.publish_site, name="cms_publish"),
     path("github/", views.github_stars, name="github"),
     path("blog/", views.blog_index, name="blog"),
     path("blog/<slug:slug>/", views.blog_post, name="blog_post"),

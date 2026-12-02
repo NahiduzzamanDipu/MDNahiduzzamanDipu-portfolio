@@ -93,7 +93,7 @@ def person_ld() -> dict:
         "sameAs": [s["href"] for s in content["socials"] if s.get("primary")],
     }
     images = site_assets.person_images()
-    if content["settings_row"] and content["settings_row"].profile_image_id and not settings.STATIC_BUILD:
+    if content["settings_row"] and content["settings_row"].profile_image_id and site_assets.uploads_public():
         images = [_site(content["profile_photo"])]
     if images:
         person["image"] = images if len(images) > 1 else images[0]
@@ -283,7 +283,7 @@ def project_detail(request, slug):
             share = {"url": _shot_url(c), "width": c["widths"][-1],
                      "height": round(c["h"] * c["widths"][-1] / c["w"]), "alt": c["alt"]}
     gallery_items = list(project.gallery or [])
-    for image in (() if settings.STATIC_BUILD else project.uploaded_images.all()):
+    for image in (project.uploaded_images.all() if site_assets.uploads_public() else ()):
         if image.asset.file:
             gallery_items.append({"url": reverse("portfolio:media_file", args=[image.asset_id]),
                                   "w": image.asset.width or 1200, "h": image.asset.height or 750,
@@ -327,7 +327,7 @@ def image_sitemap(request):
 
     pages = []
     content = current_content()
-    portrait = site_assets.profile_photo("main") if settings.STATIC_BUILD else content["profile_photo"]
+    portrait = content["profile_photo"] if site_assets.uploads_public() else site_assets.profile_photo("main")
     home_images = []
     if portrait:
         image_url = _site(portrait) if portrait.startswith("/") else site_assets.absolute(portrait)
@@ -356,7 +356,7 @@ def image_sitemap(request):
         if seo and seo.noindex:
             continue
         images = [_shot_url(g) for g in project.gallery]
-        if not settings.STATIC_BUILD:
+        if site_assets.uploads_public():
             images.extend(_site(reverse("portfolio:media_file", args=[asset_id])) for asset_id in
                           ProjectImage.objects.filter(project=project).values_list("asset_id", flat=True))
         if images:

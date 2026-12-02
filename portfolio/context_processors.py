@@ -17,7 +17,7 @@ def site(request):
     page_key = "home" if view_name == "home" else (getattr(match, "kwargs", {}) or {}).get("slug", "")
     page_seo = PageSEO.objects.filter(page_key=page_key).select_related("social_image").first() if page_key else None
     share = content["share"] or site_assets.share_image()
-    if page_seo and page_seo.social_image_id and not settings.STATIC_BUILD:
+    if page_seo and page_seo.social_image_id and site_assets.uploads_public():
         asset = page_seo.social_image
         share = {"path": reverse("portfolio:media_file", args=[asset.pk]),
                  "width": asset.width or 1200, "height": asset.height or 630, "alt": asset.alt_text}
