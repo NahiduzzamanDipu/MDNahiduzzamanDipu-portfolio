@@ -30,9 +30,12 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.test import Client, override_settings
 
-from portfolio import seed, site_assets
+from portfolio import profile, seed, site_assets
 from portfolio.sitemaps import public_pages
 
+MEDIA_EXTENSIONS = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif",
+                    "image/avif": ".avif", "image/svg+xml": ".svg", "image/x-icon": ".ico",
+                    "image/vnd.microsoft.icon": ".ico", "application/pdf": ".pdf"}
 INLINE_SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)(?![^>]*application/(?:ld\+)?json)[^>]*>(.*?)</script>", re.S)
 LOCAL_URL = "http://localhost:8732"
 
@@ -44,6 +47,10 @@ class Command(BaseCommand):
         parser.add_argument("--out", default="dist", help="output folder (default: dist)")
         parser.add_argument("--site-url", default="", help="public address, e.g. https://name.pages.dev (default: SITE_URL)")
         parser.add_argument("--local", action="store_true", help=f"build for local preview at {LOCAL_URL}")
+        parser.add_argument("--with-media", action="store_true",
+                            help="include images and the CV uploaded in the admin (read from the configured storage)")
+        parser.add_argument("--skip-migrate", action="store_true",
+                            help="don't run migrations first (use when building from the production database)")
 
     # ------------------------------------------------------------------ #
 
@@ -63,7 +70,9 @@ class Command(BaseCommand):
             raise CommandError("--out must be a folder inside the project.")
 
         self.stdout.write(f"Building for {site_url} -> {out}")
-        call_command("migrate", interactive=False, verbosity=0)  # a fresh checkout gets its content here
+        if not opts["skip_migrate"]:
+            call_command("migrate", interactive=False, verbosity=0)  # a fresh checkout gets its content here
+        media: dict[str, tuple[str, bytes]] = {}
 
         with tempfile.TemporaryDirectory(prefix="portfolio-static-") as tmp:
             storage = {
@@ -73,10 +82,13 @@ class Command(BaseCommand):
             with override_settings(STATIC_ROOT=tmp, STORAGES=storage):
                 call_command("collectstatic", interactive=False, verbosity=0, ignore_patterns=["admin", "*.txt", "*.md"])
                 manifest = json.loads((Path(tmp) / "staticfiles.json").read_text(encoding="utf-8"))["paths"]
-                with override_settings(DEBUG=False, STATIC_BUILD=True, SITE_URL=site_url, ALLOWED_HOSTS=["testserver"],
-                                       ASSISTANT_ENABLED=False, SECURE_SSL_REDIRECT=False):
+                with override_settings(DEBUG=False, STATIC_BUILD=True, STATIC_EXPORT_MEDIA=opts["with_media"],
+                                       SITE_URL=site_url, ALLOWED_HOSTS=["testserver"], ASSISTANT_ENABLED=False,
+                                       SECURE_SSL_REDIRECT=False, PUBLIC_SITE_REDIRECT=False):
                     site_assets.clear_cache()
                     pages = self.render_pages()
+                    if opts["with_media"]:
+                        media = self.export_media(pages, site_url)
                 site_assets.clear_cache()
 
             # Write into a fresh folder, then swap, so a failed build never leaves a half-written dist/.
@@ -93,13 +105,18 @@ class Command(BaseCommand):
                 dst = staging / "static" / hashed
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dst)
+            for rel, (_url, body) in media.items():
+                target = staging / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(body)
 
         icon = Path(settings.BASE_DIR) / "static" / "img" / "favicon.ico"
         if icon.is_file():  # browsers and crawlers ask for /favicon.ico regardless of <link rel="icon">
             shutil.copy2(icon, staging / "favicon.ico")
         (staging / "_headers").write_text(self.headers(pages), encoding="utf-8")
-        (staging / "_redirects").write_text(self.redirects(), encoding="utf-8")
-        self.check_output(staging, site_url)
+        cv_static = "" if "resume.pdf" in media else manifest.get(profile.SITE["resume"], "")
+        (staging / "_redirects").write_text(self.redirects(media, cv_static), encoding="utf-8")
+        self.check_output(staging, site_url, media)
 
         if out.exists():
             shutil.rmtree(out)
@@ -108,7 +125,8 @@ class Command(BaseCommand):
         size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
         html = [p for p in pages if p.endswith(".html")]
         self.stdout.write(self.style.SUCCESS(
-            f"Built {len(html)} pages, {len(manifest)} static files, {size / 1024:.0f} KB total -> {out}"))
+            f"Built {len(html)} pages, {len(manifest)} static files, {len(media)} uploaded files, "
+            f"{size / 1024:.0f} KB total -> {out}"))
 
     # ------------------------------------------------------------------ #
 
@@ -129,6 +147,38 @@ class Command(BaseCommand):
             pages[name] = fetch("/" + name)
         pages["404.html"] = fetch("/this-page-does-not-exist/", expect=404)
         return pages
+
+    def export_media(self, pages: dict[str, str], site_url: str) -> dict[str, tuple[str, bytes]]:
+        """
+        Copy every admin-uploaded file the pages link to into the build.
+
+        Files are fetched as an anonymous visitor, so only files the Django site
+        already serves publicly can end up in the build. Returns
+        {build path: (public URL the pages use, file bytes)}.
+        """
+        client = Client()
+        found = set()
+        prefix = re.escape(site_url)
+        for content in pages.values():
+            found.update(re.findall(r'(?:' + prefix + r')?(/media/file/\d+/)', content))
+            if re.search(r'(?:' + prefix + r')?/resume\.pdf\b', content):
+                found.add("/resume.pdf")
+        exported = {}
+        for url in sorted(found):
+            response = client.get(url)
+            if response.status_code != 200:
+                raise CommandError(f"{url} returned {response.status_code}; it is linked from a page but not public")
+            body = b"".join(response.streaming_content) if response.streaming else response.content
+            if url == "/resume.pdf":
+                exported["resume.pdf"] = (url, body)
+                continue
+            content_type = response.get("Content-Type", "").split(";")[0].strip()
+            extension = MEDIA_EXTENSIONS.get(content_type)
+            if not extension:
+                raise CommandError(f"{url} has unsupported type {content_type!r}")
+            asset_id = url.strip("/").rsplit("/", 1)[-1]
+            exported[f"media/{asset_id}{extension}"] = (url, body)
+        return exported
 
     def headers(self, pages: dict[str, str]) -> str:
         """Security headers + caching for Cloudflare Pages. Inline scripts are allowed by hash, not 'unsafe-inline'."""
@@ -182,10 +232,24 @@ class Command(BaseCommand):
             "/*.xml",
             "  Cache-Control: public, max-age=3600",
             "",
+            "/media/*",
+            "  Cache-Control: public, max-age=3600",
+            "",
         ])
 
-    def redirects(self) -> str:
-        lines = ["# Old URLs → current ones (Cloudflare Pages _redirects format)"]
+    def redirects(self, media: dict[str, tuple[str, bytes]] | None = None, cv_static: str = "") -> str:
+        lines = []
+        if cv_static:
+            # /resume.pdf is the CV's stable address; without an uploaded CV it points at the bundled file.
+            lines.append(f"/resume.pdf /static/{cv_static} 302")
+        if media:
+            # Pages keep the Django URLs (/media/file/12/); serve them from the exported files.
+            lines.append("# Admin-uploaded files: Django URL → exported file (rewrite, not redirect)")
+            for rel, (url, _body) in sorted(media.items()):
+                if url.startswith("/media/file/"):
+                    lines.append(f"{url} /{rel} 200")
+                    lines.append(f"{url.rstrip('/')} /{rel} 200")
+        lines.append("# Old URLs → current ones (Cloudflare Pages _redirects format)")
         for old, new in seed.RENAMED.items():
             lines.append(f"/work/{old}/ /work/{new}/ 301")
             lines.append(f"/work/{old} /work/{new}/ 301")
@@ -197,9 +261,10 @@ class Command(BaseCommand):
         ])
         return "\n".join(lines) + "\n"
 
-    def check_output(self, root: Path, site_url: str) -> None:
+    def check_output(self, root: Path, site_url: str, media: dict | None = None) -> None:
         """Fail the build if anything would leak a dev address or point at a missing file."""
         problems = []
+        exported = {url for url, _body in (media or {}).values()}
         static_files = {p.relative_to(root).as_posix() for p in (root / "static").rglob("*") if p.is_file()}
         for page in root.rglob("*"):
             if page.suffix not in (".html", ".xml", ".txt") or not page.is_file():
@@ -215,5 +280,9 @@ class Command(BaseCommand):
                 for ref in re.findall(r"/(static/\S+)", srcset):
                     if ref not in static_files:
                         problems.append(f"{page.relative_to(root)} srcset links to missing {ref}")
+            # Uploaded files only exist in a --with-media build; anything else would be a 404 on Pages.
+            for ref in set(re.findall(r'(/media/file/\d+/|/resume\.pdf)\b', text)):
+                if ref not in exported:
+                    problems.append(f"{page.relative_to(root)} links to {ref}, which is not in the build")
         if problems:
             raise CommandError("Build check failed:\n  " + "\n  ".join(sorted(set(problems))))

@@ -1,9 +1,13 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
+from django.core.cache import cache
 from django.db import connection
 from django.db.utils import DatabaseError
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
+from . import publishing
 from .admin_auth import owner_only
 from .models import (Achievement, AdminLoginEvent, BlogPost, CMSAuditLog, CareerOpportunity, ContactMessage,
                     ContentRevision, Education, Experience, MediaAsset, MediaDocument, NavigationItem, PageSEO,
@@ -51,6 +55,25 @@ SHORTCUTS = {
     "activity-logs": "portfolio_cmsauditlog_changelist",
     "revisions": "portfolio_contentrevision_changelist",
 }
+
+
+@user_passes_test(owner_only, login_url=settings.LOGIN_URL)
+@require_POST
+def publish_site(request):
+    """Start the GitHub Actions run that rebuilds and deploys the public site."""
+    key = f"cms-publish:{request.user.pk}"
+    if not cache.add(key, 1, 60):
+        messages.warning(request, "A publish was started less than a minute ago. Wait for it to finish first.")
+        return redirect("portfolio:cms_dashboard")
+    try:
+        publishing.trigger()
+    except publishing.PublishError as exc:
+        cache.delete(key)
+        messages.error(request, str(exc))
+    else:
+        CMSAuditLog.objects.create(user=request.user, action="publish", summary="Started publishing the public site")
+        messages.success(request, "Publishing started. The public site updates in about 2–3 minutes.")
+    return redirect("portfolio:cms_dashboard")
 
 
 @user_passes_test(owner_only, login_url=settings.LOGIN_URL)
@@ -106,5 +129,8 @@ def dashboard(request):
         "analytics_connected": bool(SiteSettings.objects.filter(pk=1, ga4_measurement_id__gt="").exists()),
         "recent_messages": ContactMessage.objects.exclude(state="archived")[:5],
         "recent_project_updates": recent_project_updates,
+        "publish_configured": publishing.configured(),
+        "publish_run": publishing.latest_run(),
+        "public_site_url": settings.SITE_URL,
     }
     return render(request, "admin_panel/dashboard.html", context)

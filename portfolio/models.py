@@ -201,7 +201,9 @@ class Project(Ordered):
     @property
     def cover_image(self) -> dict | None:
         """The first real screenshot, used on the project card and as the page's share image."""
-        if not settings.STATIC_BUILD:
+        from .site_assets import uploads_public
+
+        if uploads_public():
             image = self.uploaded_images.select_related("asset").order_by("order", "id").first()
             if image and image.asset.file:
                 return {"url": reverse("portfolio:media_file", args=[image.asset_id]),

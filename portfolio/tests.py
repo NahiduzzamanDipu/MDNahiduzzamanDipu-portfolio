@@ -180,6 +180,7 @@ class PhotoSeoTests(Base):
         self.assertNotContains(self.client.get("/sitemap.xml"), "/photos/")
         self.assertNotContains(self.client.get(reverse("portfolio:home")), 'href="/photos/"')
 
+    @override_settings(SITE_URL="https://mdnahiduzzaman-dipu.pages.dev")  # independent of the local .env
     def test_person_structured_data_uses_the_real_profile_photo(self):
         person = json.loads(self.client.get(reverse("portfolio:home")).context["json_ld"])["@graph"][0]
         self.assertTrue(person["image"].startswith("https://mdnahiduzzaman-dipu.pages.dev/media/file/"))
@@ -922,3 +923,150 @@ class EditorialCmsTests(Base):
         oversized = MediaDocument(title="Too big", file=SimpleUploadedFile("big.pdf", b"%PDF-" + b"0" * (12 * 1024 * 1024)))
         with self.assertRaises(ValidationError):
             oversized.full_clean()
+
+
+# --------------------------------------------------------------------------- #
+# Publishing: Render redirects visitors, admin can publish, build exports uploads
+# --------------------------------------------------------------------------- #
+
+@override_settings(SITE_URL="https://mdnahiduzzaman-dipu.pages.dev", PUBLIC_SITE_REDIRECT=True,
+                   ALLOWED_HOSTS=["mdnahiduzzaman-dipu.onrender.com", "testserver"])
+class PublicSiteRedirectTests(Base):
+    HOST = {"HTTP_HOST": "mdnahiduzzaman-dipu.onrender.com"}
+
+    def make_client(self):
+        # The middleware reads its settings once, when the stack is built.
+        from django.test import Client
+        return Client()
+
+    def test_visitors_on_the_django_host_go_to_the_published_site(self):
+        r = self.make_client().get("/work/citizencare/?ref=x", **self.HOST)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r["Location"], "https://mdnahiduzzaman-dipu.pages.dev/work/citizencare/?ref=x")
+        self.assertEqual(r["X-Robots-Tag"], "noindex")
+
+    def test_admin_static_api_and_health_check_stay_on_the_django_host(self):
+        client = self.make_client()
+        for path in ("/admin/login", "/healthz/", "/api/contact/"):
+            self.assertNotEqual(client.get(path, **self.HOST).status_code, 302, path)
+        self.assertEqual(client.get("/admin/login", **self.HOST).status_code, 200)
+        self.assertEqual(client.get("/healthz/", **self.HOST).status_code, 200)
+
+    def test_post_requests_are_never_redirected(self):
+        r = self.make_client().post("/api/contact/", {}, HTTP_ACCEPT="application/json", **self.HOST)
+        self.assertEqual(r.status_code, 400)  # handled here (validation), not sent to the static site
+
+    def test_verified_owner_can_preview_public_pages(self):
+        owner = User.objects.create_superuser(username="owner-preview", email="mdnahiduzzamandipu@gmail.com",
+                                              password="Strong-Test-Password-24!")
+        client = self.make_client()
+        client.force_login(owner)
+        session = client.session
+        session["cms_otp_verified"] = True
+        session.save()
+        self.assertEqual(client.get("/", **self.HOST).status_code, 200)
+
+    @override_settings(PUBLIC_SITE_REDIRECT=False)
+    def test_off_by_default(self):
+        self.assertEqual(self.make_client().get("/", **self.HOST).status_code, 200)
+
+
+class PublishTests(Base):
+    def owner_client(self):
+        owner = User.objects.create_superuser(username="owner-publish", email="mdnahiduzzamandipu@gmail.com",
+                                              password="Strong-Test-Password-24!")
+        self.client.force_login(owner)
+        session = self.client.session
+        session["cms_otp_verified"] = True
+        session.save()
+        return owner
+
+    def test_publish_requires_the_verified_owner(self):
+        r = self.client.post(reverse("portfolio:cms_publish"))
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("/admin/login", r["Location"])
+
+    def test_publish_is_post_only(self):
+        self.owner_client()
+        self.assertEqual(self.client.get(reverse("portfolio:cms_publish")).status_code, 405)
+
+    @override_settings(GITHUB_PUBLISH_TOKEN="")
+    def test_dashboard_explains_when_publishing_is_not_set_up(self):
+        self.owner_client()
+        r = self.client.get(reverse("portfolio:cms_dashboard"))
+        self.assertContains(r, "Publishing is not set up yet")
+        r = self.client.post(reverse("portfolio:cms_publish"), follow=True)
+        self.assertContains(r, "Publishing is not set up")
+
+    @override_settings(GITHUB_PUBLISH_TOKEN="github_pat_test", GITHUB_PUBLISH_REPO="owner/repo",
+                       GITHUB_PUBLISH_WORKFLOW="publish-pages.yml", GITHUB_PUBLISH_REF="main")
+    def test_publish_starts_the_workflow_and_is_rate_limited(self):
+        from . import publishing
+        self.owner_client()
+        calls = []
+
+        def fake_request(method, path, body=None):
+            calls.append((method, path, body))
+            return (204, {}) if method == "POST" else (200, {"workflow_runs": []})
+
+        with mock.patch.object(publishing, "_request", side_effect=fake_request):
+            first = self.client.post(reverse("portfolio:cms_publish"), follow=True)
+            second = self.client.post(reverse("portfolio:cms_publish"), follow=True)
+        self.assertContains(first, "Publishing started")
+        self.assertContains(second, "less than a minute ago")
+        posts = [c for c in calls if c[0] == "POST"]
+        self.assertEqual(len(posts), 1)
+        self.assertEqual(posts[0][1], "/dispatches")
+        self.assertEqual(posts[0][2]["ref"], "main")
+
+    @override_settings(GITHUB_PUBLISH_TOKEN="github_pat_test")
+    def test_github_errors_are_reported_not_hidden(self):
+        from . import publishing
+        self.owner_client()
+        with mock.patch.object(publishing, "_request",
+                               side_effect=publishing.PublishError("GitHub rejected the publish token.")):
+            r = self.client.post(reverse("portfolio:cms_publish"), follow=True)
+        self.assertContains(r, "GitHub rejected the publish token.")
+        self.assertNotContains(r, "Publishing started")
+
+    def test_latest_run_summary(self):
+        from . import publishing
+        run = publishing._summarise({"workflow_runs": [{"status": "completed", "conclusion": "success",
+                                                        "html_url": "https://github.com/x", "created_at": "t"}]})
+        self.assertTrue(run["ok"])
+        self.assertEqual(run["label"], "Published")
+        self.assertIsNone(publishing._summarise({"workflow_runs": []}))
+
+
+class StaticBuildMediaTests(Base):
+    def build(self, *extra):
+        import tempfile
+        from pathlib import Path
+        from django.conf import settings as dj
+        from django.core.management import call_command
+
+        out = Path(tempfile.mkdtemp(prefix="dist-test-", dir=dj.BASE_DIR))
+        self.addCleanup(__import__("shutil").rmtree, out, True)
+        call_command("build_site", "--site-url", "https://mdnahiduzzaman-dipu.pages.dev", "--out", str(out),
+                     "--skip-migrate", *extra, stdout=__import__("io").StringIO())
+        return out
+
+    def test_default_build_links_no_uploaded_files_and_keeps_resume_url_working(self):
+        out = self.build()
+        home = (out / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("/media/file/", home)
+        redirects = (out / "_redirects").read_text(encoding="utf-8")
+        self.assertRegex(redirects, r"(?m)^/resume\.pdf /static/files/\S+\.pdf 302$")
+
+    def test_media_build_exports_every_linked_upload(self):
+        out = self.build("--with-media")
+        home = (out / "index.html").read_text(encoding="utf-8")
+        linked = set(__import__("re").findall(r"/media/file/(\d+)/", home))
+        self.assertTrue(linked, "the seeded profile photo should be linked")
+        redirects = (out / "_redirects").read_text(encoding="utf-8")
+        for asset_id in linked:
+            exported = list((out / "media").glob(f"{asset_id}.*"))
+            self.assertEqual(len(exported), 1, asset_id)
+            self.assertGreater(exported[0].stat().st_size, 0)
+            self.assertIn(f"/media/file/{asset_id}/ /media/{exported[0].name} 200", redirects)
+        self.assertIn("/media/*", (out / "_headers").read_text(encoding="utf-8"))

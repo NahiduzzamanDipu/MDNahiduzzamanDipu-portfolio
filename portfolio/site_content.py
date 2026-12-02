@@ -3,7 +3,6 @@
 from copy import deepcopy
 from urllib.parse import urlsplit
 
-from django.conf import settings as django_settings
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.text import slugify
@@ -103,7 +102,7 @@ def current_content():
     logo = ""
     cv_url = static(site["resume"])
     cv_available = site_assets.cv_available()
-    if settings_row and not django_settings.STATIC_BUILD:
+    if settings_row and site_assets.uploads_public():
         if settings_row.profile_image_id:
             profile_path = reverse("portfolio:media_file", args=[settings_row.profile_image_id])
             profile_header_path = profile_path

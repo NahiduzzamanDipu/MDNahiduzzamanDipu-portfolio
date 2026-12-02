@@ -2,6 +2,18 @@
 {% block title %}Dashboard — Portfolio CMS{% endblock %}
 {% block cms_content %}
 <header class="page-head"><div><p class="eyebrow">OVERVIEW</p><h1>Good to have you here.</h1><p class="muted">Manage the content and settings behind your portfolio.</p></div><a class="button button--primary" href="{% url 'admin:portfolio_project_add' %}">Add a project</a></header>
+<section class="panel publish-panel" aria-labelledby="publish-title">
+  <div class="panel-head"><div><p class="eyebrow">PUBLIC SITE</p><h2 id="publish-title">Publish your changes</h2></div><a href="{{ public_site_url }}" target="_blank" rel="noopener">View public site ↗</a></div>
+  <p class="muted">Edits save here straight away. Visitors see them after you publish: the public site is rebuilt and deployed in about 2–3 minutes.</p>
+  {% if publish_configured %}
+    <form method="post" action="{% url 'portfolio:cms_publish' %}" class="publish-form">{% csrf_token %}
+      <button class="button button--primary" type="submit"{% if publish_run.running %} disabled{% endif %}>{% if publish_run.running %}Publishing…{% else %}Publish site{% endif %}</button>
+      {% if publish_run %}<span class="publish-state state-{% if publish_run.ok %}ok{% elif publish_run.running %}warn{% else %}bad{% endif %}">Last publish: {{ publish_run.label }}{% if publish_run.url %} · <a href="{{ publish_run.url }}" target="_blank" rel="noopener">details ↗</a>{% endif %}</span>{% endif %}
+    </form>
+  {% else %}
+    <p class="empty-state">Publishing is not set up yet: add <code>GITHUB_PUBLISH_TOKEN</code> in the Render environment.</p>
+  {% endif %}
+</section>
 <section class="stats-grid" aria-label="Portfolio totals">
   <article class="stat"><span>Visitors</span><strong>—</strong><small>Analytics reporting not connected</small></article>
   <article class="stat"><span>Projects</span><strong>{{ total_projects }}</strong><small>{{ published_projects }} published · {{ draft_projects }} drafts</small></article>

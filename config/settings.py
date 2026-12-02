@@ -60,6 +60,23 @@ STATIC_BUILD = env_bool("STATIC_BUILD", False)
 # Where the contact form posts in the static build (a Cloudflare Pages Function).
 STATIC_CONTACT_ENDPOINT = os.environ.get("STATIC_CONTACT_ENDPOINT", "/api/contact")
 
+# True while `build_site --with-media` copies admin-uploaded images and the CV
+# into the static build, so the published Pages site shows what the CMS shows.
+STATIC_EXPORT_MEDIA = env_bool("STATIC_EXPORT_MEDIA", False)
+
+# On the Django host (Render), send public visitors to the published site at
+# SITE_URL. The admin, static files and APIs stay here; the signed-in owner can
+# still preview public pages on this host. Off by default (local development).
+PUBLIC_SITE_REDIRECT = env_bool("PUBLIC_SITE_REDIRECT", False)
+
+# "Publish site" in the admin dashboard starts the GitHub Actions workflow that
+# rebuilds the static site and deploys it to Cloudflare Pages. The token needs
+# only "Actions: read and write" on this one repository. Server-side only.
+GITHUB_PUBLISH_TOKEN = os.environ.get("GITHUB_PUBLISH_TOKEN", "").strip()
+GITHUB_PUBLISH_REPO = os.environ.get("GITHUB_PUBLISH_REPO", "NahiduzzamanDipu/MDNahiduzzamanDipu-portfolio").strip()
+GITHUB_PUBLISH_WORKFLOW = os.environ.get("GITHUB_PUBLISH_WORKFLOW", "publish-pages.yml").strip()
+GITHUB_PUBLISH_REF = os.environ.get("GITHUB_PUBLISH_REF", "main").strip()
+
 # Optional integrations — each one is only added to the page when its value is set.
 GA4_MEASUREMENT_ID = (os.environ.get("GA4_MEASUREMENT_ID", "").strip()
                       or "G-9J0E4ZY9ZZ")
@@ -90,6 +107,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "portfolio.middleware.CMSAdminAccessMiddleware",
+    "portfolio.middleware.PublicSiteRedirectMiddleware",
     "portfolio.middleware.SiteMaintenanceMiddleware",
 ]
 

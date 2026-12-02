@@ -1,0 +1,98 @@
+name: Publish site to Cloudflare Pages
+
+# Renders the portfolio from the production database (the content you edit in
+# the admin panel) and deploys it to Cloudflare Pages.
+#
+# Runs when:
+#   - you click "Publish site" in the admin dashboard (workflow_dispatch),
+#   - code is pushed to main,
+#   - you start it by hand: Actions → Publish site to Cloudflare Pages → Run workflow.
+#
+# Repository secrets (Settings → Secrets and variables → Actions → Secrets):
+#   CMS_DATABASE_URL        the same PostgreSQL URL Render uses (read here; migrations stay on Render)
+#   R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+#                           to copy images and the CV uploaded in the admin into the build
+#   CLOUDFLARE_API_TOKEN    Cloudflare token with "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID   the Cloudflare account that owns the Pages project
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why this publish was started
+        required: false
+        default: Manual run
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - ".github/workflows/cms-backup.yml"
+      - ".github/workflows/keep-awake.yml"
+
+permissions:
+  contents: read
+
+# Never run two deploys at once; a newer publish replaces one still waiting.
+concurrency:
+  group: publish-pages
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://mdnahiduzzaman-dipu.pages.dev
+  PAGES_PROJECT: mdnahiduzzaman-dipu
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Check the secrets are set
+        env:
+          CMS_DATABASE_URL: ${{ secrets.CMS_DATABASE_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          for name in CMS_DATABASE_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            exit 1
+          fi
+
+      - name: Build the static site from the production database
+        env:
+          DATABASE_URL: ${{ secrets.CMS_DATABASE_URL }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          # A build machine, not a server: no secret key or HTTPS enforcement needed.
+          DJANGO_DEBUG: "1"
+          REQUIRE_R2: "0"
+        run: python manage.py build_site --site-url "$SITE_URL" --with-media --skip-migrate
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # The functions/ folder (contact form) is picked up from the repository root.
+        run: npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true
+
+      - name: Check the live site
+        run: |
+          sleep 10
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$SITE_URL/")
+          echo "Home page returned $code"
+          [ "$code" = "200" ]
