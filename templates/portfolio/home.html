@@ -134,7 +134,7 @@
           <div><dt>{% icon "cpu" 15 %}Training</dt><dd>Machine Learning &amp; Deep Learning, Creative IT Institute</dd></div>
         </dl>
       </aside>
-      <div class="about__body">
+      <div class="about__body" data-collapse>
         {% for para in IDENTITY.bio %}
           <p class="reveal {% if forloop.first %}about__lead{% endif %}">{{ para }}</p>
         {% endfor %}
@@ -304,7 +304,7 @@
       </header>
       <h3 class="paper__title">PothPradarshak: {{ research.title }}</h3>
       <div class="paper__grid">
-        <div>
+        <div data-collapse>
           <h4 class="eyebrow">Abstract</h4>
           <p class="paper__abstract">{{ research.description }}</p>
           <dl class="paper__dl">

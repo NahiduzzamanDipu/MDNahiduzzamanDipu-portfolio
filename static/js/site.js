@@ -476,6 +476,51 @@
     pal.addEventListener("click", function (e) { if (e.target === pal) pal.close(); });
   }
 
+  /* ---------------------------------------------------------- phones: swipe rows and "Read more" */
+  var phone = window.matchMedia("(max-width: 600px)");
+  function onPhoneChange(fn) { if (phone.addEventListener) phone.addEventListener("change", fn); else phone.addListener(fn); }
+  var rowSelector = ".features, .pillars__grid, .caps, .roles, .learn, .timeline--grid, .gh-grid, .pipeline, .creds";
+  function labelRows() {
+    $$(rowSelector).forEach(function (row) {
+      if (row.dataset.swipeReady) return;
+      var count = row.children.length;
+      if (count < 2) return;  // the GitHub list fills in later; this runs again when it does
+      row.dataset.swipeReady = "1";
+      var section = row.closest("section");
+      var heading = section && section.querySelector("h2, h3");
+      row.setAttribute("role", "region");
+      row.setAttribute("tabindex", "0");
+      row.setAttribute("aria-label", (heading ? heading.textContent.trim() + ": " : "") + count + " items, scroll sideways");
+      var hint = document.createElement("p");
+      hint.className = "swipe-hint";
+      hint.setAttribute("aria-hidden", "true");
+      hint.textContent = "Swipe to see all " + count + " →";
+      hint.hidden = !phone.matches;
+      row.parentNode.insertBefore(hint, row);
+    });
+  }
+  labelRows();
+  onPhoneChange(function () { $$(".swipe-hint").forEach(function (h) { h.hidden = !phone.matches; }); });
+  var ghList = $("[data-gh-list]");
+  if (ghList && window.MutationObserver) new MutationObserver(labelRows).observe(ghList, { childList: true });
+
+  $$("[data-collapse]").forEach(function (box) {
+    if (box.children.length < 3) return;
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "read-more";
+    function set(collapsed) {
+      box.classList.toggle("is-collapsed", collapsed);
+      button.textContent = collapsed ? "Read more" : "Show less";
+      button.setAttribute("aria-expanded", String(!collapsed));
+    }
+    button.addEventListener("click", function () { set(!box.classList.contains("is-collapsed")); });
+    box.appendChild(button);
+    function sync() { button.hidden = !phone.matches; set(phone.matches); }
+    sync();
+    onPhoneChange(sync);
+  });
+
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal && pal.open ? pal.close() : openPalette(); }
     if (e.key === "Escape") { if (pal && pal.open) return; if (drawer && !drawer.hidden) setDrawer(false); else closeAsk(); }

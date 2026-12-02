@@ -110,6 +110,15 @@
     </nav>
   </div>
 
+  {# Phones only: an app-style tab bar for the sections people jump between most. #}
+  <nav class="tabbar" aria-label="Quick navigation">
+    <a href="{% url 'portfolio:home' %}#top" data-nav="top">{% icon "layout" 20 %}<span>Home</span></a>
+    <a href="{% url 'portfolio:home' %}#work" data-nav="work">{% icon "code" 20 %}<span>Projects</span></a>
+    <a href="{% url 'portfolio:home' %}#skills" data-nav="skills">{% icon "cpu" 20 %}<span>Skills</span></a>
+    <a href="{% url 'portfolio:home' %}#experience" data-nav="experience">{% icon "briefcase" 20 %}<span>Experience</span></a>
+    <a href="{% url 'portfolio:home' %}#contact" data-nav="contact">{% icon "mail" 20 %}<span>Contact</span></a>
+  </nav>
+
   <main id="main">
     {% if messages %}
       <div class="shell flash-stack">

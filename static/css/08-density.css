@@ -342,3 +342,73 @@ body { font-size: var(--fs-base); line-height: 1.58; }
   .vision-control { padding-inline: 5px; font-size: var(--fs-2xs); }
   .footer__grid { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Phones: app-like layout
+   - a bottom tab bar for the main sections
+   - card collections become swipeable rows (one card plus a peek of the next)
+   - long text shows its opening and a "Read more" button (added by site.js)
+   - 44px minimum height for buttons and tab-bar targets
+   ========================================================================== */
+.tabbar { display: none; }
+
+@media (max-width: 600px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: 72px; }
+
+  .tabbar {
+    position: fixed; z-index: 45; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: var(--glass); border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  }
+  .tabbar a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 52px; border-radius: var(--radius-sm); color: var(--ink-3); text-decoration: none;
+    font: 500 var(--fs-2xs)/1.2 var(--sans);
+  }
+  .tabbar a.is-active, .tabbar a[aria-current] { color: var(--accent-ink); background: var(--accent-wash); }
+  .tabbar a:active { transform: scale(.96); }
+  .ask-fab { bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+  /* Touch targets */
+  .btn, .btn--sm, .hero__cta .btn { min-height: 44px; height: auto; }
+  .chip { min-height: 36px; }
+  .skill { min-height: 32px; }
+  .creds > * { padding: var(--card-pad); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  /* Swipeable rows */
+  .features, .pillars__grid, .caps, .roles, .learn, .timeline--grid, .gh-grid, .pipeline, .creds {
+    display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(86%, 340px);
+    gap: var(--s-3); max-width: none;
+    margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) var(--s-3);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  }
+  :is(.features, .pillars__grid, .caps, .roles, .learn, .timeline--grid, .gh-grid, .pipeline, .creds)::-webkit-scrollbar { display: none; }
+  :is(.features, .pillars__grid, .caps, .roles, .learn, .timeline--grid, .gh-grid, .pipeline, .creds) > * { scroll-snap-align: start; min-width: 0; }
+  :is(.features, .pillars__grid, .caps, .roles, .learn, .timeline--grid, .gh-grid, .pipeline, .creds):focus-visible { outline-offset: -2px; }
+  .pipeline { grid-auto-columns: min(62%, 220px); }
+  .hero .hero__ledger { grid-template-columns: 1fr; }
+  .pipeline li::after { display: none; }
+
+  /* Timeline steps as cards inside the row */
+  .timeline--grid::before { display: none; }
+  .timeline--grid .timeline__item {
+    display: block; padding: var(--card-pad); background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .timeline--grid .timeline__node { display: none; }
+  .timeline--grid .timeline__period { display: block; text-align: left; padding: 0 0 4px; }
+
+  /* Swipe hint under each row */
+  .swipe-hint { display: flex; align-items: center; gap: var(--s-2); margin: -4px 0 var(--s-2);
+    font: 500 var(--fs-2xs) var(--mono); color: var(--ink-3); }
+
+  /* Long text: opening shown, rest behind "Read more" (only once site.js has added the button) */
+  .js [data-collapse].is-collapsed > :nth-child(n+3):not(.read-more) { display: none; }
+  .read-more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin-top: var(--s-2);
+    border: 0; background: none; color: var(--accent-ink); font: 600 var(--fs-sm) var(--sans);
+    text-decoration: underline; text-underline-offset: 3px; }
+}
