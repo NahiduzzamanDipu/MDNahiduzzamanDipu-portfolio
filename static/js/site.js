@@ -511,7 +511,7 @@
     button.className = "read-more";
     function set(collapsed) {
       box.classList.toggle("is-collapsed", collapsed);
-      button.textContent = collapsed ? "Read more" : "Show less";
+      button.textContent = collapsed ? (box.dataset.collapseLabel || "Read more") : "Show less";
       button.setAttribute("aria-expanded", String(!collapsed));
     }
     button.addEventListener("click", function () { set(!box.classList.contains("is-collapsed")); });

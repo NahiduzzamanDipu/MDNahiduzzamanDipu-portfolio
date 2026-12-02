@@ -137,7 +137,7 @@
 .vision-viewer { padding: 9px; }
 .vision-viewer__topline { gap: 8px; padding-bottom: 7px; font-size: var(--fs-2xs); }
 .vision-frame { grid-template-columns: minmax(0, 1fr) minmax(185px, .5fr); gap: 12px; padding: 12px; border-radius: var(--radius-sm); }
-.vision-viewport { width: min(100%, 540px); }
+.vision-viewport { width: min(100%, 540px); --vision-h: min(520px, 64vh); }
 .vision-caption { gap: 8px; }
 .vision-caption strong { font-size: var(--fs-lg); }
 .vision-caption span span { margin-top: 5px; font-size: var(--fs-2xs); }
@@ -160,7 +160,7 @@
   .vision-lab__intro h2 { font-size: 26px; }
   .vision-lab__grid { grid-template-columns: 1fr; gap: 10px; }
   .vision-frame { grid-template-columns: minmax(0, 1fr) minmax(190px, .48fr); }
-  .vision-viewport { width: min(100%, 460px); }
+  .vision-viewport { width: min(100%, 460px); --vision-h: 480px; }
 }
 @media (max-width: 600px) {
   .vision-lab-shell { margin-top: 20px; }
@@ -168,7 +168,7 @@
   .vision-lab__intro h2 { font-size: var(--fs-xl); }
   .vision-lab__intro > p:last-child { font-size: var(--fs-2xs); }
   .vision-frame { grid-template-columns: 1fr; gap: 8px; padding: 7px; }
-  .vision-viewport { width: min(100%, 340px); }
+  .vision-viewport { width: 100%; --vision-h: min(460px, 118vw); }
   .vision-caption strong { font-size: var(--fs-md); }
   .vision-caption span span { font-size: var(--fs-2xs); }
   .vision-readout { padding: 10px; }
@@ -177,3 +177,16 @@
 /* The counter never breaks onto two lines; the label wraps beside it instead. */
 .vision-viewer__topline > span:first-child { min-width: 0; }
 .vision-viewer__topline > [data-vision-counter] { flex-shrink: 0; white-space: nowrap; }
+
+/* Whole photographs, boxes locked to them.
+   The stage keeps one height for every slide (no layout jump between photos); the photo
+   is fitted inside it at its own aspect ratio (--photo-ratio, set per slide by vision-lab.js),
+   and the box layer gets exactly the same rectangle, so a mark given as a percentage of the
+   photo always lands on its subject. Container query units size both from the stage. */
+.vision-viewport { aspect-ratio: auto; height: var(--vision-h, 520px); }
+.vision-image, .vision-boxes {
+  inset: auto; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(100cqw, calc(100cqh * var(--photo-ratio, .75)));
+  height: min(100cqh, calc(100cqw / var(--photo-ratio, .75)));
+}
+.vision-image { object-fit: fill; }

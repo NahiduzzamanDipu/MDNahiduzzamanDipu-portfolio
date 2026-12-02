@@ -345,7 +345,7 @@ def image_sitemap(request):
         vision_source = ""
     vision_images = [
         site_assets.absolute(path.removeprefix("/static/"))
-        for path in re.findall(r'^\s*src:\s*[\"\'](/static/img/vision/[^\"\']+)', vision_source, re.MULTILINE)
+        for path in re.findall(r'^\s*"?src"?:\s*[\"\'](/static/img/vision/[^\"\']+)', vision_source, re.MULTILINE)
     ]
     home_images.extend(vision_images)
     if home_images:
