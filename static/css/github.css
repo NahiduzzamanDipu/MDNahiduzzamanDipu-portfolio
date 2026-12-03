@@ -14,12 +14,12 @@
 .gh-card__owner { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--ink-3); font: var(--fs-2xs) var(--mono); }
 .gh-card__avatar { width: 34px; height: 34px; flex: 0 0 34px; border: 1px solid var(--line-2); border-radius: 50%; object-fit: cover; background: var(--surface-2); }
 .gh-card__owner-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gh-card__star { margin-left: auto; color: var(--accent); font: var(--fs-2xs) var(--mono); white-space: nowrap; }
+.gh-card__star { margin-left: auto; color: var(--accent-ink); font: var(--fs-2xs) var(--mono); white-space: nowrap; }
 .gh-card__title { margin: 22px 0 8px; font-size: clamp(19px, 2vw, 24px); letter-spacing: -.025em; overflow-wrap: anywhere; }
 .gh-card__description { display: -webkit-box; min-height: 4.8em; margin: 0; overflow: hidden; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.65; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .gh-card__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 22px; color: var(--ink-3); font: var(--fs-2xs) var(--mono); }
 .gh-card__language::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--accent); }
-.gh-card__arrow { margin-left: auto; color: var(--accent); }
+.gh-card__arrow { margin-left: auto; color: var(--accent-ink); }
 .gh-page { min-height: 75vh; padding: clamp(42px, 8vw, 96px) 0 var(--s-8); }
 .gh-back { display: inline-flex; padding: 0; border: 0; background: none; color: var(--ink-2); font: var(--fs-2xs) var(--mono); text-decoration: none; cursor: pointer; }
 .gh-back:hover { color: var(--accent); }

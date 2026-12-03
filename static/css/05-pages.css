@@ -16,7 +16,7 @@
 .stat { padding: 18px 18px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .stat dt { font: 500 var(--fs-2xs) var(--mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--ink-3); }
 .stat dd { margin: 8px 0 4px; font: 400 40px/1 var(--serif); font-variant-numeric: tabular-nums; }
-.stat span { font-size: var(--fs-2xs); color: var(--ink-3); }
+.stat .stat__note { margin: 0; font: 400 var(--fs-2xs)/1.45 var(--sans); color: var(--ink-3); }
 
 .case__body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); margin-top: 64px; }
 .case__aside { position: sticky; top: 100px; align-self: start; }

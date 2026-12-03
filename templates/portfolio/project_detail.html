@@ -59,7 +59,7 @@
     {% if project.metrics %}
       <dl class="stats" data-stagger aria-label="Measured results">
         {% for m in project.metrics %}
-          <div class="stat reveal"><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd><span>{{ m.note }}</span></div>
+          <div class="stat reveal"><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd>{% if m.note %}<dd class="stat__note">{{ m.note }}</dd>{% endif %}</div>
         {% endfor %}
       </dl>
     {% endif %}

@@ -125,7 +125,7 @@
     <div class="about">
       <aside class="facts reveal" aria-label="Quick facts">
         <div class="facts__portrait">
-          {% if PROFILE_PHOTO %}<img src="{{ PROFILE_PHOTO }}" width="960" height="1200" alt="{{ PROFILE_PHOTO_ALT }}" decoding="async">{% endif %}
+          {% if PROFILE_PHOTO %}<img src="{{ PROFILE_PHOTO }}" width="720" height="900" loading="lazy" alt="{{ PROFILE_PHOTO_ALT }}" decoding="async">{% endif %}
         </div>
         <dl>
           <div><dt>{% icon "map-pin" 15 %}Location</dt><dd>{{ CONTACT.location }}</dd></div>

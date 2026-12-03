@@ -301,7 +301,7 @@ body { font-size: var(--fs-base); line-height: 1.58; }
   .stat { padding: 10px; }
   .stat dt { font-size: var(--fs-2xs); }
   .stat dd { font-size: var(--fs-2xl); }
-  .stat span { font-size: var(--fs-2xs); }
+  .stat .stat__note { font-size: var(--fs-2xs); }
   .case__body { margin-top: 26px; }
   .case__story > section { margin-top: 22px; padding-top: 14px; }
   .case__story h2 { margin-bottom: 8px; font-size: var(--fs-lg); }

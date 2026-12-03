@@ -39,7 +39,7 @@
 /* (the hidden state lives in the keyframes, so content is never invisible if animation doesn't run) */
 .js [data-in] { animation: rise-in .9s var(--ease) both; }
 /* the headline moves but is never transparent, so it paints immediately */
-.js .hero__title[data-in] { animation-name: rise-in-solid; }
+.js .hero__title[data-in], .js .hero__lede[data-in] { animation-name: rise-in-solid; }
 @keyframes rise-in-solid { from { transform: translateY(16px); } }
 .js [data-in]:nth-child(1) { animation-delay: .05s; }
 .js [data-in]:nth-child(2) { animation-delay: .14s; }

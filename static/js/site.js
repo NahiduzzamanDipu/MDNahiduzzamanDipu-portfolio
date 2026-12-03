@@ -502,7 +502,7 @@
       row.dataset.swipeReady = "1";
       var section = row.closest("section");
       var heading = section && section.querySelector("h2, h3");
-      row.setAttribute("role", "region");
+      if (!/^(OL|UL)$/.test(row.tagName)) row.setAttribute("role", "region");  // lists keep their list role
       row.setAttribute("tabindex", "0");
       row.setAttribute("aria-label", (heading ? heading.textContent.trim() + ": " : "") + count + " items, scroll sideways");
       var hint = document.createElement("p");

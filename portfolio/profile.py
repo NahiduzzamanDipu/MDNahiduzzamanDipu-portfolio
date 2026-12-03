@@ -126,7 +126,7 @@ SITE = {
 # structured data; the social crop supplies Open Graph/X previews.
 PROFILE_PHOTOS = {
     "folder": "images/profile",
-    "main": "md-nahiduzzaman-dipu.jpg",
+    "main": "md-nahiduzzaman-dipu.webp",
     "professional": "",
     "social": "md-nahiduzzaman-dipu-social.jpg",
     "alt": "MD Nahiduzzaman Dipu, Python and Django developer from Bangladesh",
