@@ -7,6 +7,7 @@ never links to something that isn't there — drop the file in, rebuild, done.
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 
 from django.conf import settings
@@ -68,3 +69,22 @@ def share_image() -> dict:
 
 def clear_cache() -> None:
     exists.cache_clear()
+
+
+_YOUTUBE_ID = re.compile(
+    r"(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})")
+
+
+def youtube_id(url: str) -> str:
+    """The 11-character video id from any common YouTube link, or "" if it isn't one."""
+    match = _YOUTUBE_ID.search(url or "")
+    return match.group(1) if match else ""
+
+
+def intro_video() -> dict | None:
+    """The introduction video from profile.SITE["intro_video"], or None while no valid link is set."""
+    video = youtube_id(profile.SITE.get("intro_video", ""))
+    if not video:
+        return None
+    return {"id": video, "watch": f"https://www.youtube.com/watch?v={video}",
+            "embed": f"https://www.youtube-nocookie.com/embed/{video}?autoplay=1&rel=0&modestbranding=1&playsinline=1"}

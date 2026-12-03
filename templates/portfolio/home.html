@@ -33,6 +33,11 @@
         {% else %}
           <a class="btn" href="{{ CV.request_href }}">{% icon "mail" 16 %}Request CV</a>
         {% endif %}
+        {% if INTRO_VIDEO %}
+          {# Without JavaScript the link simply opens the video on YouTube. #}
+          <a class="btn btn--video" href="{{ INTRO_VIDEO.watch }}" target="_blank" rel="noopener"
+             data-video-open data-video-src="{{ INTRO_VIDEO.embed }}" aria-haspopup="dialog">{% icon "play" 16 %}Watch intro</a>
+        {% endif %}
         <a class="btn btn--ghost" href="{{ IDENTITY.contact_cta_href|default:'#contact' }}">{{ IDENTITY.contact_cta_label|default:'Contact me' }}</a>
       </div>
       <ul class="hero__social" data-in aria-label="Profiles">
@@ -510,5 +515,15 @@
     {% include "partials/contact_form.html" %}
   </div>
 </section>
+
+{% if INTRO_VIDEO %}
+<dialog class="video-modal" data-video-modal aria-label="Introduction video from {{ IDENTITY.name }}">
+  <div class="video-modal__frame" data-video-frame></div>
+  <form method="dialog" class="video-modal__bar">
+    <a href="{{ INTRO_VIDEO.watch }}" target="_blank" rel="noopener">Open on YouTube {% icon "external" 14 %}</a>
+    <button class="btn btn--sm" value="close" data-video-close>Close</button>
+  </form>
+</dialog>
+{% endif %}
 
 {% endblock %}

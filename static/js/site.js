@@ -538,6 +538,28 @@
     onPhoneChange(sync);
   });
 
+  /* Introduction video: plays in a pop-up; the player is removed on close so the sound stops. */
+  (function () {
+    var opener = document.querySelector("[data-video-open]");
+    var modal = document.querySelector("[data-video-modal]");
+    if (!opener || !modal || !modal.showModal) return;  // no pop-up support: the link opens YouTube
+    var frame = modal.querySelector("[data-video-frame]");
+    opener.addEventListener("click", function (e) {
+      e.preventDefault();
+      var player = document.createElement("iframe");
+      player.src = opener.dataset.videoSrc;
+      player.title = modal.getAttribute("aria-label");
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.allowFullscreen = true;
+      player.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.appendChild(player);
+      modal.showModal();
+      modal.querySelector("[data-video-close]").focus();
+    });
+    modal.addEventListener("close", function () { frame.textContent = ""; opener.focus(); });
+    modal.addEventListener("click", function (e) { if (e.target === modal) modal.close(); });  // backdrop click
+  })();
+
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal && pal.open ? pal.close() : openPalette(); }
     if (e.key === "Escape") { if (pal && pal.open) return; if (drawer && !drawer.hidden) setDrawer(false); else closeAsk(); }

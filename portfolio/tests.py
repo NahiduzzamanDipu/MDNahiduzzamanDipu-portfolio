@@ -1133,3 +1133,27 @@ class CertificateLinkTests(Base):
         self.assertIn("https://drive.google.com/file/d/1ksMgNZJDvxM_kG0_k0znViW_bfR3eOrB/view?usp=sharing", html)
         self.assertIn("View certificate", html)
 
+
+
+class IntroVideoTests(Base):
+    def test_youtube_links_of_every_common_shape_give_the_video_id(self):
+        from .site_assets import youtube_id
+        for url in ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ?si=abc",
+                    "https://www.youtube.com/shorts/dQw4w9WgXcQ", "https://m.youtube.com/watch?feature=x&v=dQw4w9WgXcQ"):
+            self.assertEqual(youtube_id(url), "dQw4w9WgXcQ", url)
+        self.assertEqual(youtube_id("https://vimeo.com/123"), "")
+        self.assertEqual(youtube_id(""), "")
+
+    def test_no_button_while_no_video_is_set(self):
+        with mock.patch.dict(profile.SITE, {"intro_video": ""}):
+            html = self.client.get(reverse("portfolio:home")).content.decode()
+        self.assertNotIn("data-video-open", html)
+        self.assertNotIn("video-modal", html)
+
+    def test_button_and_pop_up_appear_once_a_video_is_set(self):
+        with mock.patch.dict(profile.SITE, {"intro_video": "https://youtu.be/dQw4w9WgXcQ"}):
+            html = self.client.get(reverse("portfolio:home")).content.decode()
+        self.assertIn("Watch intro", html)
+        self.assertIn('href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"', html)
+        self.assertIn("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1", html)
+        self.assertIn('<dialog class="video-modal"', html)

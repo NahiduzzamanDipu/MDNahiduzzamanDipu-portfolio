@@ -64,6 +64,7 @@ def site(request):
             "request_href": f"mailto:{profile.CONTACT['email']}?subject=CV%20request",
         },
         "SHARE_IMAGE": {**share, "url": share_url},
+        "INTRO_VIDEO": site_assets.intro_video(),
         "PROFILE_PHOTO": content["profile_photo"],
         "PROFILE_PHOTO_HEADER": content["profile_photo_header"],
         "PROFILE_PHOTO_ALT": content["profile_photo_alt"],

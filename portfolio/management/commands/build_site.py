@@ -200,6 +200,8 @@ class Command(BaseCommand):
                "https://user-images.githubusercontent.com", "https://private-user-images.githubusercontent.com",
                "https://github-production-user-asset-6210df.s3.amazonaws.com"]
         frame = []
+        if site_assets.intro_video():
+            frame.append("https://www.youtube-nocookie.com")
         if settings.GA4_MEASUREMENT_ID:
             script.append("https://www.googletagmanager.com")
             connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]

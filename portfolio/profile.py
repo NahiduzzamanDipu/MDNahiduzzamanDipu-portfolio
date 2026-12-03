@@ -119,6 +119,9 @@ SITE = {
     # The CV button downloads this file when it exists in static/, and turns into
     # "Request CV" (opens an email) while it doesn't. See PORTFOLIO_SETUP_GUIDE.md.
     "resume": "files/MD-Nahiduzzaman-Dipu-CV.pdf",
+    # Introduction video: paste a YouTube link (watch, youtu.be or shorts URL) and rebuild.
+    # The "Watch intro" button appears only once this is set.
+    "intro_video": "",
     "og_image": "img/og.png",
 }
 
