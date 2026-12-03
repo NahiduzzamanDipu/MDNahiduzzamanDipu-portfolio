@@ -175,3 +175,6 @@ a.shot:hover img { transform: scale(1.015); }
   .job__icon { margin: 0 6px 0 0; width: 40px; height: 40px; }
   .job__when .pill { margin-top: 0; }
 }
+
+/* contact: email-app fallback shown when delivery fails */
+.form__fallback { margin-top: var(--s-2); }

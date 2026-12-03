@@ -15,9 +15,8 @@ compatibility_date = "2025-11-01"
 #   CONTACT_FROM          optional (defaults to onboarding@resend.dev)
 #   TURNSTILE_SECRET_KEY  optional
 
-# Optional: per-IP rate limit for the contact form (5 messages / 10 minutes).
-# Create a KV namespace first:  npx wrangler kv namespace create CONTACT_RATE_LIMIT
-# then uncomment and paste the id it prints:
-# [[kv_namespaces]]
-# binding = "CONTACT_RATE_LIMIT"
-# id = "paste-the-namespace-id-here"
+# Per-IP rate limit for the contact form (5 messages / 10 minutes), stored in Workers KV.
+# Namespace created with: npx wrangler kv namespace create CONTACT_RATE_LIMIT
+[[kv_namespaces]]
+binding = "CONTACT_RATE_LIMIT"
+id = "c9f615264dbe41799f05e7a2cabd5b15"

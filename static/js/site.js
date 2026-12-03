@@ -220,6 +220,18 @@
       status.className = "form__status" + (kind ? " is-" + kind : "");
       status.textContent = text;
     };
+    /* When delivery fails, the message isn't lost: offer to open the visitor's email app with it filled in. */
+    var offerEmail = function () {
+      var v = function (n) { return ((form.elements[n] || {}).value || "").trim(); };
+      var body = v("message") + "\n\n— " + v("name") + (v("company") ? ", " + v("company") : "") + " <" + v("email") + ">";
+      var link = document.createElement("a");
+      link.className = "btn btn--sm form__fallback";
+      link.href = "mailto:" + SITE.email + "?subject=" + encodeURIComponent(v("subject") || "Portfolio enquiry") +
+        "&body=" + encodeURIComponent(body);
+      link.textContent = "Open your email app with this message";
+      status.appendChild(document.createElement("br"));
+      status.appendChild(link);
+    };
 
     if (message && counter) {
       var count = function () { counter.textContent = message.value.length + " / 4000"; };
@@ -257,9 +269,11 @@
           });
           if (focus && focus.focus) focus.focus();
           setStatus("err", data.message || ("The message couldn't be sent. Please email " + SITE.email + " directly."));
+          if (!focus) offerEmail();  // a delivery problem, not a field to fix
         })
         .catch(function () {
           setStatus("err", "Couldn't reach the server. Please email " + SITE.email + " directly.");
+          offerEmail();
         })
         .finally(function () { submit.disabled = false; form.removeAttribute("aria-busy"); submitLabel.textContent = "Send message"; });
     });
