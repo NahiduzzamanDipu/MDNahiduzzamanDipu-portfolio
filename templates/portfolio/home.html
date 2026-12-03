@@ -282,6 +282,7 @@
         <p class="section-head__lede">A live shelf of repositories I find useful or interesting. Star or unstar something on my GitHub profile and this list follows along.</p>
       </div>
     </div>
+    {% include "partials/contributions.html" %}
     <div class="gh-toolbar">
       <p class="gh-status" data-gh-status role="status" aria-live="polite">Loading my public GitHub stars…</p>
       <a class="btn btn--sm" href="https://github.com/NahiduzzamanDipu?tab=stars" target="_blank" rel="noopener noreferrer">All GitHub stars ↗</a>
@@ -422,7 +423,7 @@
                 <p class="cred-list__where">{{ c.provider }}</p>
                 {% if c.summary %}<p>{{ c.summary }}</p>{% endif %}
                 {% if c.credential_url %}
-                  <p class="cred-list__links"><a href="{{ c.credential_url }}" target="_blank" rel="noopener noreferrer">Verify {% icon "external" 13 %}</a></p>
+                  <p class="cred-list__links"><a class="btn btn--sm" href="{{ c.credential_url }}" target="_blank" rel="noopener noreferrer" aria-label="View the {{ c.title }} certificate from {{ c.provider }} (opens in a new tab)">{% icon "graduation" 15 %}View certificate {% icon "external" 13 %}</a></p>
                 {% endif %}
               </div>
             </li>

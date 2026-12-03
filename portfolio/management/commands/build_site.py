@@ -30,7 +30,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.test import Client, override_settings
 
-from portfolio import profile, seed, site_assets
+from portfolio import contributions, profile, seed, site_assets
 from portfolio.sitemaps import public_pages
 
 MEDIA_EXTENSIONS = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif",
@@ -49,6 +49,8 @@ class Command(BaseCommand):
         parser.add_argument("--local", action="store_true", help=f"build for local preview at {LOCAL_URL}")
         parser.add_argument("--with-media", action="store_true",
                             help="include images and the CV uploaded in the admin (read from the configured storage)")
+        parser.add_argument("--offline", action="store_true",
+                            help="don't refresh the GitHub contribution calendar; use the saved copy")
         parser.add_argument("--skip-migrate", action="store_true",
                             help="don't run migrations first (use when building from the production database)")
 
@@ -70,6 +72,9 @@ class Command(BaseCommand):
             raise CommandError("--out must be a folder inside the project.")
 
         self.stdout.write(f"Building for {site_url} -> {out}")
+        if not opts["offline"]:
+            updated, message = contributions.refresh()
+            self.stdout.write(f"GitHub calendar: {'updated' if updated else 'not updated'} — {message}")
         if not opts["skip_migrate"]:
             call_command("migrate", interactive=False, verbosity=0)  # a fresh checkout gets its content here
         media: dict[str, tuple[str, bytes]] = {}

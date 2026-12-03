@@ -1078,3 +1078,58 @@ class PageTitleTests(Base):
             html = self.client.get(project.get_absolute_url()).content.decode()
             title = html.split("<title>", 1)[1].split("</title>", 1)[0]
             self.assertEqual(title.count("MD Nahiduzzaman Dipu"), 1, title)
+
+
+class ContributionCalendarTests(Base):
+    SAMPLE = "".join(
+        f'<td tabindex="0" data-date="2026-01-{d:02d}" id="contribution-day-component-{d % 7}-{d // 7}" '
+        f'data-level="{min(d % 5, 4)}" class="ContributionCalendar-day"></td>'
+        f'<tool-tip for="contribution-day-component-{d % 7}-{d // 7}">'
+        f'{"No" if d % 5 == 0 else d % 5} contribution{"" if d % 5 == 1 else "s"} on January {d}th.</tool-tip>'
+        for d in range(1, 32)
+    )
+
+    def test_parse_reads_dates_levels_and_counts(self):
+        from . import contributions
+        html = self.SAMPLE * 12  # about a year of cells
+        data = contributions.parse(html.replace("2026-01-", "2026-01-"))
+        self.assertGreaterEqual(len(data["days"]), 300)
+        first = data["days"][0]
+        self.assertEqual(first["date"], "2026-01-01")
+        self.assertEqual((first["level"], first["count"]), (1, 1))
+
+    def test_parse_rejects_a_page_without_a_calendar(self):
+        from . import contributions
+        with self.assertRaises(ValueError):
+            contributions.parse("<html>rate limited</html>")
+
+    def test_refresh_keeps_the_saved_calendar_when_github_is_unreachable(self):
+        from urllib.error import URLError
+        from . import contributions
+        before = contributions.DATA_FILE.read_text(encoding="utf-8")
+        with mock.patch.object(contributions, "urlopen", side_effect=URLError("offline")):
+            updated, message = contributions.refresh()
+        self.assertFalse(updated)
+        self.assertIn("kept the saved calendar", message)
+        self.assertEqual(contributions.DATA_FILE.read_text(encoding="utf-8"), before)
+
+    def test_calendar_is_shaped_in_sunday_first_weeks(self):
+        from . import contributions
+        cal = contributions.calendar()
+        self.assertIsNotNone(cal)
+        self.assertTrue(all(len(week) == 7 for week in cal["weeks"][:-1]))
+        self.assertEqual(sum(d["count"] for w in cal["weeks"] for d in w if d), cal["total"])
+
+    def test_home_renders_the_calendar_without_third_party_requests(self):
+        html = self.client.get(reverse("portfolio:home")).content.decode()
+        self.assertIn('class="contrib reveal"', html)
+        self.assertIn("contributions in the last year", html)
+        self.assertNotIn("ghchart", html)
+
+
+class CertificateLinkTests(Base):
+    def test_creative_it_course_links_to_its_certificate(self):
+        html = self.client.get(reverse("portfolio:home")).content.decode()
+        self.assertIn("https://drive.google.com/file/d/1ksMgNZJDvxM_kG0_k0znViW_bfR3eOrB/view?usp=sharing", html)
+        self.assertIn("View certificate", html)
+

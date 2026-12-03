@@ -504,6 +504,9 @@
   var ghList = $("[data-gh-list]");
   if (ghList && window.MutationObserver) new MutationObserver(labelRows).observe(ghList, { childList: true });
 
+  /* Contribution calendar: start at the most recent weeks when it is wider than the screen. */
+  $$("[data-contrib-scroll]").forEach(function (box) { box.scrollLeft = box.scrollWidth; });
+
   $$("[data-collapse]").forEach(function (box) {
     if (box.children.length < 3) return;
     var button = document.createElement("button");

@@ -1,0 +1,25 @@
+{# GitHub contribution calendar, rendered from portfolio/data/contributions.json (refreshed at build time). #}
+{% if contributions %}
+<figure class="contrib reveal" aria-labelledby="contrib-title">
+  <figcaption class="contrib__head">
+    <h3 id="contrib-title" class="contrib__title"><strong>{{ contributions.total }}</strong> contributions in the last year</h3>
+    <dl class="contrib__stats">
+      <div><dt>Active days</dt><dd>{{ contributions.active_days }}</dd></div>
+      <div><dt>Longest streak</dt><dd>{{ contributions.longest_streak }} day{{ contributions.longest_streak|pluralize }}</dd></div>
+      {% if contributions.busiest %}<div><dt>Busiest day</dt><dd>{{ contributions.busiest.count }} on <time datetime="{{ contributions.busiest.date }}">{{ contributions.busiest.date }}</time></dd></div>{% endif %}
+    </dl>
+  </figcaption>
+  <div class="contrib__scroll" data-contrib-scroll tabindex="0" role="region" aria-label="Contribution calendar, {{ contributions.first }} to {{ contributions.last }}, scroll sideways">
+    <div class="contrib__months" style="--weeks: {{ contributions.week_count }}" aria-hidden="true">
+      {% for m in contributions.months %}<span class="contrib__month" style="grid-column: {{ m.column }}">{{ m.label }}</span>{% endfor %}
+    </div>
+    <div class="contrib__grid" style="--weeks: {{ contributions.week_count }}" aria-hidden="true">
+      {% for week in contributions.weeks %}{% for day in week %}{% if day %}<i class="contrib__day" data-level="{{ day.level }}" title="{% if day.count %}{{ day.count }} contribution{{ day.count|pluralize }}{% else %}No contributions{% endif %} on {{ day.date }}"></i>{% else %}<i class="contrib__day contrib__day--blank"></i>{% endif %}{% endfor %}{% endfor %}
+    </div>
+  </div>
+  <p class="contrib__foot">
+    <span class="contrib__legend" aria-hidden="true">Less <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
+    <span>Public activity from <a href="https://github.com/{{ contributions.username }}" target="_blank" rel="noopener noreferrer">github.com/{{ contributions.username }}</a>{% if contributions.fetched %}, updated <time datetime="{{ contributions.fetched }}">{{ contributions.fetched }}</time>{% endif %}.</span>
+  </p>
+</figure>
+{% endif %}

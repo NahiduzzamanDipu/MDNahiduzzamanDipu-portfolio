@@ -77,3 +77,30 @@
 
 /* Phones: the card list is a swipe row (see 08-density.css); no fixed columns here. */
 @media (max-width: 600px) { .gh-grid { grid-template-columns: none; } }
+
+/* ------------------------------------------------------------------ contribution calendar */
+.contrib { margin: 0 0 var(--s-6); padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.contrib__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-4); }
+.contrib__title { font: 400 var(--fs-xl)/1.2 var(--serif); }
+.contrib__title strong { font-weight: 400; color: var(--accent-ink); }
+.contrib__stats { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: 0; }
+.contrib__stats div { display: flex; gap: var(--s-2); align-items: baseline; }
+.contrib__stats dt { font: 500 var(--fs-2xs) var(--mono); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--ink-3); }
+.contrib__stats dd { margin: 0; font-size: var(--fs-sm); }
+.contrib__scroll { overflow-x: auto; padding-bottom: var(--s-2); scrollbar-width: thin; }
+.contrib__months, .contrib__grid { --cell: 11px; --gap: 3px; display: grid; grid-template-columns: repeat(var(--weeks), var(--cell)); gap: var(--gap); width: max-content; }
+.contrib__months { margin-bottom: 4px; }
+@media (min-width: 1100px) { .contrib__months, .contrib__grid { --cell: 15px; --gap: 4px; } }
+.contrib__grid { grid-template-rows: repeat(7, var(--cell)); grid-auto-flow: column; }
+.contrib__month { grid-row: 1; font: 400 var(--fs-2xs)/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+.contrib__day, .contrib__legend i { display: block; width: var(--cell, 11px); height: var(--cell, 11px); border-radius: 2px; background: var(--surface-2); outline: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); outline-offset: -1px; }
+.contrib__day--blank { visibility: hidden; }
+.contrib__day[data-level="1"], .contrib__legend [data-level="1"] { background: color-mix(in srgb, var(--live) 30%, var(--surface-2)); }
+.contrib__day[data-level="2"], .contrib__legend [data-level="2"] { background: color-mix(in srgb, var(--live) 55%, var(--surface-2)); }
+.contrib__day[data-level="3"], .contrib__legend [data-level="3"] { background: color-mix(in srgb, var(--live) 80%, var(--surface-2)); }
+.contrib__day[data-level="4"], .contrib__legend [data-level="4"] { background: var(--live); }
+.contrib__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); margin-top: var(--s-3); font-size: var(--fs-2xs); color: var(--ink-3); }
+.contrib__foot a { color: var(--accent-ink); }
+.contrib__legend { display: inline-flex; align-items: center; gap: 3px; font-family: var(--mono); }
+.contrib__legend i { --cell: 10px; }
+@media (max-width: 600px) { .contrib { padding: var(--card-pad); } .contrib__title { font-size: var(--fs-lg); } }

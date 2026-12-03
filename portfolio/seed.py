@@ -569,6 +569,7 @@ EDUCATION = [
 
 CERTIFICATIONS = [
     {"provider": "Creative IT Institute", "title": "Machine Learning and Deep Learning", "start": "2025", "end": "2026", "ongoing": False,
+     "credential_url": "https://drive.google.com/file/d/1ksMgNZJDvxM_kG0_k0znViW_bfR3eOrB/view?usp=sharing",
      "summary": "Training in machine learning and deep learning with Python: data preparation, feature engineering, model training and evaluation, and neural networks."},
     {"provider": "SR Dream IT", "title": "Digital Marketing & Graphics Design", "start": "2023", "end": "2023",
      "summary": "Hands-on training in SEO, social media marketing, and visual content production with Adobe Photoshop and Illustrator."},

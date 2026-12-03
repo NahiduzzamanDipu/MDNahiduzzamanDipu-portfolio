@@ -14,7 +14,7 @@ from django.db.models import Q
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
-from . import assistant, photos, profile, seed, site_assets
+from . import assistant, contributions, photos, profile, seed, site_assets
 from .admin_auth import owner_only
 from .markdown import render_markdown
 from .assistant.knowledge import skill_evidence
@@ -219,6 +219,7 @@ def home(request):
         "languages": content["languages"],
         "opportunities": ContactMessage.Opportunity.choices,
         "json_ld": home_ld(),
+        "contributions": contributions.calendar(),
     }
     return render(request, "portfolio/home.html", context)
 
