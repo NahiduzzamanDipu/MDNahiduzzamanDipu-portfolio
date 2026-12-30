@@ -34,6 +34,19 @@ if (!/^[^\s@'"]+@[^\s@'"]+\.[^\s@'"]{2,}$/.test(email)) {
   process.exit(1);
 }
 
+/** Read-only queries: --command returns rows (with --remote, --file only returns an upload summary). */
+function d1read(sql) {
+  const win = process.platform === "win32";
+  const r = spawnSync("npx", ["-y", "wrangler@4", "d1", "execute", "portfolio", where, ...persist, "--command", win ? `"${sql}"` : sql, "--json"],
+    { encoding: "utf8", shell: win });
+  if (r.status !== 0) {
+    console.error((r.stderr || r.stdout || "").split("\n").filter((l) => /error|✘/i.test(l)).join("\n") || "wrangler failed");
+    process.exit(1);
+  }
+  return JSON.parse(r.stdout.slice(r.stdout.indexOf("[")));
+}
+
+/** Writes go through a temporary SQL file so the password hash never appears in a command line. */
 function d1(sql) {
   const dir = mkdtempSync(join(tmpdir(), "adm-"));
   const file = join(dir, "q.sql");
@@ -52,7 +65,11 @@ function d1(sql) {
   }
 }
 
-const existing = d1(`SELECT id, role FROM admin_user WHERE email = '${email}';`)[0]?.results?.[0];
+const existing = d1read(`SELECT id, role FROM admin_user WHERE email = '${email}'`)[0]?.results?.[0];
+if (flag("--check")) {
+  console.log(existing ? `Account exists for ${email} (${existing.role}).` : `No account for ${email} yet.`);
+  process.exit(0);
+}
 if (existing && !flag("--reset")) {
   console.error(`An admin account for ${email} already exists. Use --reset to give it a new temporary password,`);
   console.error("or use “Forgot password” on the sign-in page.");
@@ -70,7 +87,7 @@ DELETE FROM admin_session WHERE user_id = ${existing.id};
 DELETE FROM admin_reset WHERE user_id = ${existing.id};
 INSERT INTO audit_log (at, user_email, action, target, detail) VALUES ('${now}', 'provisioning script', 'password.temporary_issued', '${email}', '${where}');`);
 } else {
-  const role = (d1("SELECT COUNT(*) AS n FROM admin_user;")[0]?.results?.[0]?.n || 0) === 0 ? "owner" : "editor";
+  const role = (d1read("SELECT COUNT(*) AS n FROM admin_user")[0]?.results?.[0]?.n || 0) === 0 ? "owner" : "editor";
   d1(`INSERT INTO admin_user (email, name, role, password_hash, must_change_password, created_at) VALUES ('${email}', 'MD Nahiduzzaman Dipu', '${role}', '${hash}', 1, '${now}');
 INSERT INTO audit_log (at, user_email, action, target, detail) VALUES ('${now}', 'provisioning script', 'user.provisioned', '${email}', '${role} ${where}');`);
 }
