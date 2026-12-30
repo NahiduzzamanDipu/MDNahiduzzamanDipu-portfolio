@@ -150,6 +150,9 @@ class Command(BaseCommand):
             pages[(path.strip("/") + "/index.html").lstrip("/")] = fetch(path)
         for name in ("robots.txt", "sitemap.xml", "image-sitemap.xml"):
             pages[name] = fetch("/" + name)
+        # Not in the sitemap: the dashboard shell (noindex) and the default freelancing catalog for Pages Functions.
+        pages["freelancing/admin/index.html"] = fetch("/freelancing/admin/")
+        pages["freelancing/catalog.json"] = fetch("/freelancing/catalog.json")
         pages["404.html"] = fetch("/this-page-does-not-exist/", expect=404)
         return pages
 

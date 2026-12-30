@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Freelancing dashboard — {{ IDENTITY.name }}{% endblock %}
+{% block description %}Private dashboard.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block body_class %}page-fl-admin{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/atelier-5-freelance.css' %}">{% endblock %}
+
+{% block content %}
+<section class="fla" aria-labelledby="fla-title">
+  <div class="shell">
+    <header class="fla__head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__num">F</span> Freelancing</p>
+        <h1 id="fla-title">Dashboard</h1>
+      </div>
+      <p class="fla__who" data-fla-who hidden><span data-fla-email></span><button class="btn btn--sm" type="button" data-fla-logout>Sign out</button></p>
+    </header>
+
+    <noscript><p class="fla__empty">The dashboard needs JavaScript.</p></noscript>
+    <p class="fla__msg" role="status" aria-live="polite" data-fla-status></p>
+
+    <div class="fla__login" data-fla-login hidden>
+      <h2>Sign in</h2>
+      <p>Enter the owner's email address. A one-time sign-in link (valid 15 minutes) is sent there — no password needed.</p>
+      <form data-fla-login-form>
+        <label>Email address <input type="email" name="email" autocomplete="email" required></label>
+        <button class="btn btn--solid" type="submit">Email me a sign-in link</button>
+      </form>
+    </div>
+
+    <div data-fla-app hidden>
+      <div class="fla__tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="tab-inquiries" aria-controls="panel-inquiries" aria-selected="true" data-tab="inquiries">Inquiries<span class="fla__count" data-count="inquiries" hidden></span></button>
+        <button type="button" role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="false" data-tab="reviews">Reviews<span class="fla__count" data-count="reviews" hidden></span></button>
+        <button type="button" role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="false" data-tab="projects">Projects</button>
+        <button type="button" role="tab" id="tab-services" aria-controls="panel-services" aria-selected="false" data-tab="services">Services</button>
+      </div>
+      <div role="tabpanel" id="panel-inquiries" aria-labelledby="tab-inquiries" data-panel="inquiries"></div>
+      <div role="tabpanel" id="panel-reviews" aria-labelledby="tab-reviews" data-panel="reviews" hidden></div>
+      <div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" data-panel="projects" hidden></div>
+      <div role="tabpanel" id="panel-services" aria-labelledby="tab-services" data-panel="services" hidden></div>
+    </div>
+  </div>
+</section>
+<script id="fla-config" type="application/json">{"statuses": {{ statuses_json|safe }}, "groups": {{ groups_json|safe }}, "options": {{ options_json|safe }}}</script>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/freelance-admin.js' %}" defer></script>{% endblock %}

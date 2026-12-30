@@ -14,7 +14,7 @@ from django.db.models import Q
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
-from . import assistant, contributions, photos, profile, seed, site_assets
+from . import assistant, contributions, freelance, photos, profile, seed, site_assets
 from .admin_auth import owner_only
 from .markdown import render_markdown
 from .assistant.knowledge import skill_evidence
@@ -535,6 +535,7 @@ def robots(request):
         "Disallow: /admin-panel/",
         "Disallow: /api/",
         "Disallow: /contact/",
+        "Disallow: /freelancing/admin/",
         "",
         f"Sitemap: {_site('/sitemap.xml')}",
         f"Sitemap: {_site('/image-sitemap.xml')}",
@@ -549,3 +550,65 @@ def healthz(request):
 
 def not_found(request, exception=None):
     return render(request, "404.html", status=404)
+
+
+# --------------------------------------------------------------------------- #
+# Freelancing. Reviews, inquiries and dashboard edits are handled by the
+# Cloudflare Pages Functions in functions/ (stored in Workers KV); these views
+# render the static page, the dashboard shell and the default catalog.
+# --------------------------------------------------------------------------- #
+
+def freelancing_ld() -> str:
+    url = _site(reverse("portfolio:freelancing"))
+    data = {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "@id": url + "#service",
+        "name": f"{profile.IDENTITY['name']} — Freelance software development",
+        "url": url,
+        "description": freelance.HERO["lede"],
+        "areaServed": "Worldwide",
+        "provider": {"@id": _site("/") + "#person"},
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Software development services",
+            "itemListElement": [
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["title"], "description": s["summary"]}}
+                for s in freelance.SERVICES
+            ],
+        },
+    }
+    return _dump(data)
+
+
+def freelancing(request):
+    catalog = freelance.catalog()
+    return render(request, "portfolio/freelancing.html", {
+        "hero": freelance.HERO,
+        "services": [s for s in catalog["services"] if s.get("visible", True)],
+        "groups": freelance.grouped(catalog["projects"]),
+        "status_labels": freelance.STATUS_LABELS,
+        "process": freelance.PROCESS,
+        "why": freelance.WHY,
+        "stack": freelance.STACK,
+        "project_types": freelance.PROJECT_TYPES,
+        "budgets": freelance.BUDGETS,
+        "timelines": freelance.TIMELINES,
+        "review_services": freelance.review_services(),
+        "json_ld": freelancing_ld(),
+    })
+
+
+def freelancing_admin(request):
+    return render(request, "portfolio/freelancing_admin.html", {
+        "statuses_json": mark_safe(_dump(freelance.STATUS_LABELS)),
+        "groups_json": mark_safe(_dump([{"id": g["id"], "label": g["label"]} for g in freelance.GROUPS])),
+        "options_json": mark_safe(_dump({"project_types": dict(freelance.PROJECT_TYPES), "budgets": dict(freelance.BUDGETS),
+                                         "timelines": dict(freelance.TIMELINES)})),
+    })
+
+
+def freelancing_catalog(request):
+    response = JsonResponse(freelance.catalog(), json_dumps_params={"ensure_ascii": False})
+    response["Cache-Control"] = "no-cache"
+    return response

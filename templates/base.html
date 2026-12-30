@@ -74,6 +74,7 @@
         {% for s in SECTIONS %}{% if s.id != "contact" and s.id != "top" and s.id not in HIDDEN_SECTION_IDS %}
           <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}" data-nav="{{ s.id }}">{{ s.label }}</a>
         {% endif %}{% endfor %}
+        <a href="{% url 'portfolio:freelancing' %}" class="nav__fl"{% if request.resolver_match.url_name == "freelancing" %} aria-current="page"{% endif %}>Freelancing</a>
       </nav>
 
       <div class="masthead__tools">
@@ -99,7 +100,8 @@
         {% for s in SECTIONS %}{% if s.id not in HIDDEN_SECTION_IDS %}
           <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}" style="--n:{{ forloop.counter0 }}"><span>{{ s.num }}</span>{{ s.label }}</a>
         {% endif %}{% endfor %}
-        <a href="{% url 'portfolio:github' %}" style="--n:{{ SECTIONS|length }}"><span>GH</span>GitHub stars</a>
+        <a href="{% url 'portfolio:freelancing' %}" style="--n:{{ SECTIONS|length }}"{% if request.resolver_match.url_name == "freelancing" %} aria-current="page"{% endif %}><span>FL</span>Freelancing</a>
+        <a href="{% url 'portfolio:github' %}" style="--n:{{ SECTIONS|length|add:1 }}"><span>GH</span>GitHub stars</a>
       </nav>
       <div class="drawer__foot">
         <p class="eyebrow eyebrow--rule">Get in touch</p>
@@ -118,7 +120,7 @@
     <a href="{% url 'portfolio:home' %}#top" data-nav="top">{% icon "layout" 20 %}<span>Home</span></a>
     <a href="{% url 'portfolio:home' %}#expertise" data-nav="expertise">{% icon "cpu" 20 %}<span>Expertise</span></a>
     <a href="{% url 'portfolio:home' %}#work" data-nav="work">{% icon "code" 20 %}<span>Work</span></a>
-    <a href="{% url 'portfolio:home' %}#experience" data-nav="experience">{% icon "briefcase" 20 %}<span>Record</span></a>
+    <a href="{% url 'portfolio:freelancing' %}"{% if request.resolver_match.url_name == "freelancing" %} aria-current="page"{% endif %}>{% icon "briefcase" 20 %}<span>Freelance</span></a>
     <a href="{% url 'portfolio:home' %}#contact" data-nav="contact">{% icon "mail" 20 %}<span>Contact</span></a>
   </nav>
 
@@ -156,6 +158,7 @@
           <p class="eyebrow">On this site</p>
           <ul class="footer__links">
             {% for s in SECTIONS %}{% if s.id != "top" and s.id not in HIDDEN_SECTION_IDS %}<li><a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}">{{ s.label }}</a></li>{% endif %}{% endfor %}
+            <li><a href="{% url 'portfolio:freelancing' %}">Freelancing</a></li>
             {% if PHOTO_GALLERY_PUBLIC %}<li><a href="{% url 'portfolio:photos' %}">Photos</a></li>{% endif %}
             <li><a href="{% url 'portfolio:github' %}">GitHub stars</a></li>
           </ul>
@@ -186,5 +189,6 @@
   <script id="site-config" type="application/json">{"home": "{% url 'portfolio:home' %}", "resume": "{{ CV.url|escapejs }}", "email": "{{ CONTACT.email|escapejs }}"{% if ASSISTANT_ENABLED %}, "ask": "{% url 'portfolio:ask' %}", "askReset": "{% url 'portfolio:ask_reset' %}"{% endif %}}</script>
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/github.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

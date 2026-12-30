@@ -47,6 +47,26 @@ How the contact form works (`functions/api/contact.js`):
 
 A failed test or a broken link stops the workflow before deploying, so the live site is never replaced by a broken build.
 
+## Freelancing page and dashboard
+
+`/freelancing/` is rendered by Django (`portfolio/freelance.py` holds the default services and projects). Its live parts run as Cloudflare Pages Functions and store everything in the `FREELANCE` Workers KV namespace (bound in `wrangler.toml`) — there is no database.
+
+| Path | What it does |
+|---|---|
+| `functions/freelancing/index.js` | Fills in approved reviews, and your dashboard edits to projects/services, when the page is served. |
+| `functions/api/freelance/inquiry.js` | "Start a project" form: validates, saves the inquiry, emails it to `CONTACT_TO` (subject `New Project Inquiry — <name>`, Reply-To = client). |
+| `functions/api/freelance/review.js`, `verify.js` | Review form: saved as unverified, the reviewer gets a confirmation link, you approve it in the dashboard. One review per email; rate-limited; honeypot. |
+| `functions/api/freelance/admin/[[path]].js` | Dashboard API. Sign-in is a one-time link emailed to `CONTACT_TO` (15 min); the session is an HttpOnly cookie (7 days). |
+| `functions-lib/` | Shared validation, email layout, KV helpers and the HTML renderer. |
+
+Dashboard: **/freelancing/admin/** → enter your email → open the link in Gmail. Tabs: Inquiries (status new/contacted/converted/closed, private notes), Reviews (approve, reject, hide, spam, delete, feature, confirm "Verified client"), Projects and Services (edit, add, reorder, hide, upload screenshots up to 2.5 MB). "Reset everything to the defaults" returns to `portfolio/freelance.py`.
+
+**Review confirmation emails need a verified domain.** With Resend's default sender (`onboarding@resend.dev`) mail only reaches your own address, so a reviewer's confirmation email can't be delivered. Until you verify a domain in Resend and set `CONTACT_FROM` (for example `Dipu <hello@yourdomain.com>`), use **Get confirmation link** in the dashboard and send it to the reviewer from Gmail. A review can only be published after its link is opened.
+
+Tests: `node --test tests/` (Functions, with an in-memory KV) and `python manage.py test`.
+
+Local run with KV: `npx wrangler pages dev dist --kv FREELANCE --kv CONTACT_RATE_LIMIT`.
+
 ## Local preview
 
 ```powershell

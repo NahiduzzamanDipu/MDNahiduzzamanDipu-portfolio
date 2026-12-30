@@ -18,6 +18,7 @@ def public_pages() -> list[dict]:
     pages = [
         {"path": reverse("portfolio:home"), "priority": "1.0", "changefreq": "monthly"},
         {"path": reverse("portfolio:github"), "priority": "0.6", "changefreq": "daily"},
+        {"path": reverse("portfolio:freelancing"), "priority": "0.9", "changefreq": "weekly"},
     ]
     blog_posts = BlogPost.objects.filter(Q(status="published") | Q(status="scheduled"), noindex=False, published_at__lte=timezone.now())
     if blog_posts.exists():

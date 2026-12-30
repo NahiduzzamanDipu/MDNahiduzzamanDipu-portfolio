@@ -1157,3 +1157,62 @@ class IntroVideoTests(Base):
         self.assertIn('href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"', html)
         self.assertIn("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1", html)
         self.assertIn('<dialog class="video-modal"', html)
+
+
+class FreelancingTests(Base):
+    def test_page_renders_every_section_and_form(self):
+        r = self.client.get(reverse("portfolio:freelancing"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn("Turning Ideas Into <em>Powerful</em> Digital Products.", html)
+        for anchor in ("services", "projects", "process", "stack", "why", "reviews", "start"):
+            self.assertIn(f'id="{anchor}"', html)
+        for label in ("Start a Project", "Explore My Work", "Contact Me", "Start Your Project", "Send Me an Email"):
+            self.assertIn(label, html)
+        self.assertIn('action="/api/freelance/inquiry"', html)
+        self.assertIn('action="/api/freelance/review"', html)
+        self.assertIn('data-fl-slot="reviews"', html)
+        self.assertIn('"@type": "ProfessionalService"', html)
+        self.assertNotIn("Vision Lab", html)
+
+    def test_nav_links_to_freelancing_and_marks_it_current(self):
+        home = self.client.get(reverse("portfolio:home")).content.decode()
+        self.assertIn('href="/freelancing/"', home)
+        page = self.client.get(reverse("portfolio:freelancing")).content.decode()
+        self.assertIn('class="nav__fl" aria-current="page"', page)
+
+    def test_catalog_is_honest_about_where_work_came_from(self):
+        data = self.client.get(reverse("portfolio:freelancing_catalog")).json()
+        projects = {p["slug"]: p for p in data["projects"]}
+        self.assertEqual(projects["pos-odelltech"]["kind"], "Internship project · O'dell Tech Ltd.")
+        self.assertEqual(projects["pos-odelltech"]["client"], "")
+        self.assertIn("startup", projects["turfbari"]["kind"])
+        self.assertEqual(projects["addaplay"]["status"], "in-development")
+        self.assertEqual(projects["addaplay"]["group"], "ongoing")
+        for p in data["projects"]:
+            self.assertEqual(p["client"], "", "no client names without confirmation")
+            self.assertEqual(p["progress"], "", "no invented progress figures")
+            self.assertNotIn("%", p["overview"])
+        # GitHub links only for public repositories.
+        self.assertEqual(projects["pos-odelltech"]["github"], "")
+        self.assertEqual(projects["turfbari"]["github"], "")
+        self.assertEqual(len(data["services"]), 6)
+
+    def test_option_keys_match_the_cloudflare_function(self):
+        import re
+        from pathlib import Path
+        from django.conf import settings
+        from . import freelance
+        js = (Path(settings.BASE_DIR) / "functions-lib" / "freelance.js").read_text(encoding="utf-8")
+        for options in (freelance.PROJECT_TYPES, freelance.BUDGETS, freelance.TIMELINES):
+            for key, label in options:
+                self.assertRegex(js, rf'(?:"{re.escape(key)}"|\b{re.escape(key)}): "{re.escape(label)}"')
+
+    def test_dashboard_shell_is_noindex_and_disallowed(self):
+        html = self.client.get(reverse("portfolio:freelancing_admin")).content.decode()
+        self.assertIn('content="noindex,nofollow"', html)
+        robots = self.client.get("/robots.txt").content.decode()
+        self.assertIn("Disallow: /freelancing/admin/", robots)
+        sitemap = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn("/freelancing/", sitemap)
+        self.assertNotIn("/freelancing/admin/", sitemap)

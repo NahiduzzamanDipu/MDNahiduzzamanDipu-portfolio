@@ -20,3 +20,9 @@ compatibility_date = "2025-11-01"
 [[kv_namespaces]]
 binding = "CONTACT_RATE_LIMIT"
 id = "c9f615264dbe41799f05e7a2cabd5b15"
+
+# Freelancing page: reviews, project inquiries, admin sessions, catalog edits and uploaded screenshots.
+# Namespace created with: npx wrangler kv namespace create FREELANCE
+[[kv_namespaces]]
+binding = "FREELANCE"
+id = "dffee804f65d4f6890f10598567ebd05"
