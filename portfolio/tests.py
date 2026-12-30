@@ -1252,3 +1252,15 @@ class FreelancingTests(Base):
         sitemap = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("/freelancing/", sitemap)
         self.assertNotIn("/freelancing/admin/", sitemap)
+
+
+class CmsSchemaTests(Base):
+    def test_cms_schema_json_matches_the_models(self):
+        """The Cloudflare admin edits D1 from functions-lib/cms-schema.json; run `manage.py export_cms_schema` after model changes."""
+        import json
+        from pathlib import Path
+        from django.conf import settings
+        from portfolio.management.commands.export_cms_schema import EDITABLE, describe
+        saved = json.loads((Path(settings.BASE_DIR) / "functions-lib" / "cms-schema.json").read_text(encoding="utf-8"))
+        current = json.loads(json.dumps({m.__name__: describe(m) for m in EDITABLE}, ensure_ascii=False))
+        self.assertEqual(saved, current, "functions-lib/cms-schema.json is out of date: run python manage.py export_cms_schema")

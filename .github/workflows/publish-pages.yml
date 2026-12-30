@@ -23,6 +23,11 @@ on:
     paths-ignore:
       - "**.md"
   workflow_dispatch:
+    inputs:
+      publish_id:
+        description: "Admin publish request id (set by the admin panel)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -68,19 +73,26 @@ jobs:
           DJANGO_DEBUG: "1"
         run: python manage.py test
 
-      - name: Build the static site
+      - name: Build the static site from the repository (no Cloudflare secrets)
+        if: steps.cf.outputs.deploy != 'true'
         env:
           # A throwaway SQLite database, filled from the repository by the migrations.
           DJANGO_DEBUG: "1"
         run: python manage.py build_site --site-url "$SITE_URL"
 
-      - name: Deploy to Cloudflare Pages
+      - uses: actions/setup-node@v4
+        if: steps.cf.outputs.deploy == 'true'
+        with:
+          node-version: "22"
+
+      # The live content is what you edit in /admin/ (Cloudflare D1): export it, build from it, deploy.
+      - name: Publish from the admin panel content (D1)
         if: steps.cf.outputs.deploy == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        # functions/ (the contact form) is picked up from the repository root.
-        run: npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true
+          PUBLISH_ID: ${{ github.event.inputs.publish_id }}
+        run: python tools/publish.py --commit "$GITHUB_SHA" ${PUBLISH_ID:+--publish-id "$PUBLISH_ID"}
 
       - name: Check the live site
         if: steps.cf.outputs.deploy == 'true'

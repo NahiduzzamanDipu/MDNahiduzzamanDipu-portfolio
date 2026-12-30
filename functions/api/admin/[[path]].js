@@ -19,6 +19,7 @@ import {
 } from "../../../functions-lib/admin.js";
 import { DAY_MS, TZ_OFFSET_MS, dayStart, headline, live, report } from "../../../functions-lib/analytics.js";
 import { EMAIL, emailLayout, emailText, sendEmail } from "../../../functions-lib/freelance.js";
+import { CmsError, SCHEMA, create, get, list, markChanged, model as cmsModel, remove, removeMedia, reorder, update, upload, usage } from "../../../functions-lib/cms.js";
 
 const RESET_MS = 30 * 60 * 1000;
 const DUMMY_HASH = "pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
@@ -297,6 +298,148 @@ export async function onRequest({ request, env, params }) {
       return json(200, { ok: true, items: rows });
     }
     case "users": return users(request, env, me, parseInt(sub, 10) || 0);
+    case "schema": return json(200, { ok: true, models: SCHEMA });
+    case "content": return content(request, env, me, parts.slice(1));
+    case "media": return media(request, env, me, parts.slice(1));
+    case "publish": return publish(request, env, me);
+    case "site": return site(request, env, me, sub);
     default: return json(404, { ok: false, message: "Not found." });
   }
+}
+
+/* ------------------------------------------------------------------ content (phase 2) */
+
+const cmsFail = (err) => {
+  if (err instanceof CmsError) return json(err.status, { ok: false, message: err.message, errors: err.errors });
+  throw err;
+};
+
+async function content(request, env, me, [name = "", id = ""]) {
+  const db = env.DB;
+  const ip = clientIp(request);
+  const url = new URL(request.url);
+  try {
+    cmsModel(name);
+    const method = request.method;
+    if (method === "GET" && !id) {
+      return json(200, { ok: true, items: await list(db, name, { parentColumn: url.searchParams.get("parent_col") || "", parentId: url.searchParams.get("parent_id"), q: (url.searchParams.get("q") || "").slice(0, 80) }) });
+    }
+    if (method === "GET") return json(200, { ok: true, item: await get(db, name, id) });
+    if (method === "POST" && id === "reorder") {
+      await reorder(db, name, (await body(request)).ids);
+      await markChanged(db, `Reordered ${name}`);
+      await audit(db, { user: me.user, action: "content.reordered", target: name, ip });
+      return json(200, { ok: true });
+    }
+    if (method === "POST" && !id) {
+      const item = await create(db, name, (await body(request)).data || {}, me.user.role);
+      await markChanged(db, `Added ${name} #${item.id}`);
+      await audit(db, { user: me.user, action: "content.created", target: `${name} #${item.id}`, detail: item.title || item.name || item.label || "", ip });
+      return json(200, { ok: true, item });
+    }
+    if (method === "PUT" && id) {
+      const { after, changed } = await update(db, name, id, (await body(request)).data || {}, me.user.role);
+      if (changed.length) {
+        await markChanged(db, `Edited ${name} #${after.id}`);
+        await audit(db, { user: me.user, action: "content.updated", target: `${name} #${after.id}`, detail: changed.join(", "), ip });
+      }
+      return json(200, { ok: true, item: after, changed });
+    }
+    if (method === "DELETE" && id) {
+      const row = await remove(db, name, id);
+      await markChanged(db, `Deleted ${name} #${row.id}`);
+      await audit(db, { user: me.user, action: "content.deleted", target: `${name} #${row.id}`, detail: row.title || row.name || row.label || "", ip });
+      return json(200, { ok: true });
+    }
+    return json(405, { ok: false, message: "Method not allowed." });
+  } catch (err) { return cmsFail(err); }
+}
+
+async function media(request, env, me, [action = "", a = "", b = ""]) {
+  const db = env.DB;
+  const kv = env.CMS_MEDIA;
+  const ip = clientIp(request);
+  const url = new URL(request.url);
+  if (!kv) return json(503, { ok: false, message: "The media library storage (CMS_MEDIA) is not configured." });
+  try {
+    if (request.method === "GET" && !action) {
+      const term = `%${(url.searchParams.get("q") || "").slice(0, 80)}%`;
+      const images = (await db.prepare("SELECT id, title, slug, file, width, height, size_bytes, alt_text, category, uploaded_at FROM portfolio_mediaasset WHERE title LIKE ? OR alt_text LIKE ? OR keywords LIKE ? ORDER BY uploaded_at DESC LIMIT 300").bind(term, term, term).all()).results;
+      const documents = (await db.prepare("SELECT id, title, file, category, uploaded_at FROM portfolio_mediadocument WHERE title LIKE ? ORDER BY uploaded_at DESC LIMIT 300").bind(term).all()).results;
+      return json(200, { ok: true, images, documents });
+    }
+    if (request.method === "GET" && action === "raw") {
+      const path = url.searchParams.get("path") || "";
+      const { value, metadata } = await kv.getWithMetadata(`file:${path}`, { type: "arrayBuffer" });
+      if (!value) return new Response("Not found", { status: 404 });
+      return new Response(value, { headers: { "Content-Type": metadata?.type || "application/octet-stream", "Cache-Control": "private, max-age=3600",
+        "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox" } });
+    }
+    if (request.method === "GET" && action === "usage") return json(200, { ok: true, ...(await usage(db, a, parseInt(b, 10) || 0)), row: undefined });
+    if (request.method === "POST" && !action) {
+      if (parseInt(request.headers.get("Content-Length") || "0", 10) > 13 * 1024 * 1024) return json(413, { ok: false, message: "That file is too large." });
+      const form = await request.formData().catch(() => null);
+      if (!form) return json(400, { ok: false, message: "Choose a file." });
+      const out = await upload(db, kv, form.get("file"), { title: form.get("title") || "", alt: form.get("alt") || "", category: form.get("category") || "" });
+      await audit(db, { user: me.user, action: "media.uploaded", target: out.path, ip });
+      return json(200, { ok: true, ...out });
+    }
+    if (request.method === "DELETE" && action) {
+      const row = await removeMedia(db, kv, action, parseInt(a, 10) || 0);
+      await markChanged(db, `Deleted media ${row.file}`);
+      await audit(db, { user: me.user, action: "media.deleted", target: row.file, ip });
+      return json(200, { ok: true });
+    }
+    return json(405, { ok: false, message: "Method not allowed." });
+  } catch (err) { return cmsFail(err); }
+}
+
+/* ------------------------------------------------------------------ publish */
+
+const REPO = (env) => env.GITHUB_REPO || "NahiduzzamanDipu/MDNahiduzzamanDipu-portfolio";
+
+async function publish(request, env, me) {
+  const db = env.DB;
+  const state = Object.fromEntries(((await db.prepare("SELECT key, value, updated_at FROM cms_state").all()).results || []).map((r) => [r.key, r]));
+  const recent = (await db.prepare("SELECT * FROM cms_publish ORDER BY id DESC LIMIT 10").all()).results || [];
+  const stale = Date.now() - 40 * 60 * 1000;
+  for (const r of recent) if (["requested", "running"].includes(r.status) && Date.parse(r.requested_at) < stale) r.status = "failed";
+  const lastChange = state.last_change?.updated_at || null;
+  const lastPublish = state.last_publish?.value || null;
+  const info = { configured: Boolean(env.GITHUB_TOKEN), last_change: lastChange, last_change_summary: state.last_change?.value || "",
+                 last_publish: lastPublish, pending: Boolean(lastChange && (!lastPublish || lastChange > lastPublish)), recent };
+  if (request.method === "GET") return json(200, { ok: true, ...info });
+  if (request.method !== "POST") return json(405, { ok: false });
+  if (!env.GITHUB_TOKEN) return json(503, { ok: false, ...info, message: "Publishing from the panel isn't connected yet (GITHUB_TOKEN). Ask for the one-time setup, or run: python tools/publish.py" });
+  if (recent.some((r) => ["requested", "running"].includes(r.status))) return json(409, { ok: false, ...info, message: "A publish is already running. It usually takes 3–5 minutes." });
+  const row = await db.prepare("INSERT INTO cms_publish (requested_at, requested_by, source) VALUES (?, ?, 'admin')").bind(nowIso(), me.user.email).run();
+  const id = row.meta.last_row_id;
+  const r = await fetch(`https://api.github.com/repos/${REPO(env)}/actions/workflows/publish-pages.yml/dispatches`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "portfolio-admin", "X-GitHub-Api-Version": "2022-11-28" },
+    body: JSON.stringify({ ref: "main", inputs: { publish_id: String(id) } }),
+  }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+  if (!r.ok) {
+    const detail = (await r.text()).slice(0, 300);
+    await db.prepare("UPDATE cms_publish SET status = 'failed', finished_at = ?, detail = ? WHERE id = ?").bind(nowIso(), `GitHub ${r.status}: ${detail}`, id).run();
+    await audit(db, { user: me.user, action: "publish.failed", detail: `GitHub ${r.status}`, ip: clientIp(request) });
+    return json(502, { ok: false, message: `GitHub refused the publish request (${r.status}). Check the GITHUB_TOKEN permissions.` });
+  }
+  await audit(db, { user: me.user, action: "publish.requested", target: `#${id}`, ip: clientIp(request) });
+  return json(200, { ok: true, id, message: "Publishing started. The site updates in about 3–5 minutes." });
+}
+
+/* ------------------------------------------------------------------ site visibility (instant, no publish) */
+
+async function site(request, env, me, sub) {
+  if (sub !== "maintenance") return json(404, { ok: false, message: "Not found." });
+  const kv = env.CMS_MEDIA;
+  if (!kv) return json(503, { ok: false, message: "CMS_MEDIA storage is not configured." });
+  if (request.method === "GET") return json(200, { ok: true, ...(JSON.parse((await kv.get("site:maintenance")) || "null") || { on: false, message: "" }) });
+  if (me.user.role !== "owner") return json(403, { ok: false, message: "Only the owner can take the site offline." });
+  const b = await body(request);
+  const value = { on: Boolean(b.on), message: String(b.message ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 300), at: nowIso(), by: me.user.email };
+  await kv.put("site:maintenance", JSON.stringify(value));
+  await audit(env.DB, { user: me.user, action: value.on ? "site.maintenance_on" : "site.maintenance_off", detail: value.message, ip: clientIp(request) });
+  return json(200, { ok: true, ...value });
 }

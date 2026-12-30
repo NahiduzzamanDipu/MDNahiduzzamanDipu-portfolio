@@ -159,7 +159,8 @@ if DATABASE_URL:
 else:
     if not DEBUG and env_bool("REQUIRE_POSTGRES", True):
         raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database in production.")
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+    # SQLITE_PATH lets the publish pipeline build from a snapshot of the D1 content database.
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.environ.get("SQLITE_PATH") or BASE_DIR / "db.sqlite3"}}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

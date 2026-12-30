@@ -35,3 +35,9 @@ binding = "DB"
 database_name = "portfolio"
 database_id = "5afbb887-8aef-4775-809f-eb973ee39fa8"
 migrations_dir = "d1/migrations"
+
+# Admin media library: images and documents uploaded in /admin/ (Media Library).
+# Namespace created with: npx wrangler kv namespace create CMS_MEDIA
+[[kv_namespaces]]
+binding = "CMS_MEDIA"
+id = "f6335ffd39274c9ba5da70a70f9963a8"

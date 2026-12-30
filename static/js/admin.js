@@ -41,9 +41,23 @@
     $("[data-dialog-title]", d).textContent = title;
     $("[data-dialog-body]", d).textContent = text;
     $("[data-dialog-ok]", d).textContent = okLabel || "Confirm";
+    // Resolve from the buttons themselves: some browsers don't fire the dialog's "close" event reliably.
     return new Promise(function (resolve) {
-      d.addEventListener("close", function h() { d.removeEventListener("close", h); resolve(d.returnValue === "ok"); });
-      d.returnValue = ""; d.showModal();
+      var done = false;
+      var finish = function (ok) {
+        if (done) return; done = true;
+        d.removeEventListener("click", onClick); d.removeEventListener("cancel", onCancel);
+        if (d.open) d.close(); resolve(ok);
+      };
+      var onClick = function (e) {
+        var btn = e.target.closest("button");
+        if (btn) { e.preventDefault(); finish(btn.value === "ok"); }
+        else if (e.target === d) finish(false); // click on the backdrop
+      };
+      var onCancel = function (e) { e.preventDefault(); finish(false); };
+      d.addEventListener("click", onClick); d.addEventListener("cancel", onCancel);
+      d.showModal();
+      setTimeout(function () { var c = d.querySelector('button[value="cancel"]'); if (c) c.focus(); }, 30);
     });
   }
   /** Renders into a fresh child so listeners never pile up on the shared view. */
@@ -131,10 +145,10 @@
   /* ---------------------------------------------------------------- navigation */
   var NAV = [
     ["Overview", [["dashboard", "Dashboard"], ["analytics", "Website Analytics"], ["live", "Live Visitors"]]],
-    ["Website Content", [["homepage", "Homepage", 2], ["about", "About Me", 2], ["projects", "Projects", 2], ["freelancing", "Freelancing", 3],
-      ["services", "Services", 3], ["skills", "Skills", 2], ["experience", "Experience & Education", 2], ["certifications", "Certifications", 2]]],
+    ["Website Content", [["homepage", "Homepage"], ["about", "About Me"], ["projects", "Projects"], ["freelancing", "Freelancing", 3],
+      ["services", "Services", 3], ["skills", "Skills"], ["experience", "Experience & Education"], ["certifications", "Certifications"]]],
     ["Communication", [["messages", "Contact Messages"], ["inquiries", "Project Inquiries", 3], ["reviews", "Reviews & Ratings", 3]]],
-    ["Website Configuration", [["media", "Media Library", 2], ["seo", "SEO Management", 2], ["navigation", "Navigation & Footer", 2], ["settings", "Website Settings", 2]]],
+    ["Website Configuration", [["publish", "Publish & History"], ["media", "Media Library"], ["seo", "SEO Management"], ["navigation", "Navigation & Footer"], ["settings", "Website Settings"]]],
     ["Security & Administration", [["users", "Admin Users"], ["security", "Password & Security"], ["activity", "Activity Logs"]]]
   ];
   var TITLES = {}, GROUP = {}, SOON = {};
@@ -478,6 +492,12 @@
   function fail(view) {
     return function (e) { if (e && e.status !== 401 && e.code !== "password_change_required") view.innerHTML = '<p class="adm-alert">' + esc((e && e.message) || "Something went wrong.") + "</p>"; };
   }
+
+  /* Shared with admin-content.js (content modules, media library, publishing). */
+  window.AdminApp = {
+    api: api, esc: esc, toast: toast, confirmBox: confirmBox, mount: mount, busy: busy, when: when, fmt: fmt,
+    views: VIEWS, me: function () { return me; }, go: function () { go(); }, poll: poll
+  };
 
   /* ---------------------------------------------------------------- start */
   function start() {

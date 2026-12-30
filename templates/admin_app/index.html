@@ -76,6 +76,7 @@
         <button class="adm-menu" type="button" aria-controls="adm-side" aria-expanded="false" data-menu><span></span><span class="sr-only">Menu</span></button>
         <div class="adm-top__title"><p class="adm-top__group" data-crumb></p><h1 data-title>Dashboard</h1></div>
         <a class="adm-live" href="#/live" data-live-pill><span class="adm-live__dot"></span><span data-live-count>—</span><span class="adm-live__label"> live</span></a>
+        <a class="adm-btn adm-btn--solid adm-btn--sm adm-pub" href="#/publish" data-pub-btn>Publish<span class="adm-pub__dot" data-pub-dot hidden title="Unpublished changes"></span></a>
         <a class="adm-btn adm-btn--ghost adm-top__site" href="/" target="_blank" rel="noopener">View site ↗</a>
       </header>
       <main class="adm-view" id="adm-view" tabindex="-1" data-view aria-live="polite"></main>
@@ -94,5 +95,6 @@
     </form>
   </dialog>
   <script src="{% static 'js/admin.js' %}" defer></script>
+  <script src="{% static 'js/admin-content.js' %}" defer></script>
 </body>
 </html>
