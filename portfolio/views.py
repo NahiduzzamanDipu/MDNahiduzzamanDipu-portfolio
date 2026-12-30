@@ -586,9 +586,9 @@ def freelancing(request):
     catalog = freelance.catalog()
     return render(request, "portfolio/freelancing.html", {
         "hero": freelance.HERO,
-        "services": [s for s in catalog["services"] if s.get("visible", True)],
-        "groups": freelance.grouped(catalog["projects"]),
-        "status_labels": freelance.STATUS_LABELS,
+        "services": freelance.service_cards(catalog["services"]),
+        "projects": freelance.cards(catalog["projects"]),
+        "groups": freelance.GROUPS,
         "process": freelance.PROCESS,
         "why": freelance.WHY,
         "stack": freelance.STACK,

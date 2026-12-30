@@ -1,0 +1,72 @@
+{% load portfolio_tags %}{# Fields and limits match functions/api/freelance/inquiry.js. #}
+<form class="form fl-form" id="inquiry-form" method="post" action="/api/freelance/inquiry" data-fl-form="inquiry" novalidate>
+      <div class="form__row">
+        <div class="field">
+          <label for="in-name">Full name <span class="req" aria-hidden="true">*</span></label>
+          <input id="in-name" name="name" maxlength="120" autocomplete="name" required>
+          <p class="field__err" id="err-in-name" data-err="name"></p>
+        </div>
+        <div class="field">
+          <label for="in-email">Email address <span class="req" aria-hidden="true">*</span></label>
+          <input id="in-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required>
+          <p class="field__err" id="err-in-email" data-err="email"></p>
+        </div>
+      </div>
+      <div class="field">
+          <label for="in-type">Project type <span class="req" aria-hidden="true">*</span></label>
+          <select id="in-type" name="project_type" required data-project-type-select>
+            <option value="">Choose one</option>
+            {% for v, label in project_types %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
+          </select>
+          <p class="field__err" id="err-in-project_type" data-err="project_type"></p>
+        </div>
+      <div class="field">
+        <label for="in-desc">About the project <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="in-desc" name="description" rows="4" maxlength="5000" required aria-describedby="in-desc-hint"></textarea>
+        <p class="field__hint" id="in-desc-hint">What should it do, and for whom? At least 30 characters.</p>
+        <p class="field__err" id="err-in-description" data-err="description"></p>
+      </div>
+      <details class="fl-more" data-more>
+        <summary>Add budget, timeline and other details <span class="fl-plus" aria-hidden="true"></span></summary>
+        <div class="fl-more__body">
+      <div class="form__row">
+        <div class="field">
+          <label for="in-budget">Estimated budget</label>
+          <select id="in-budget" name="budget">
+            {% for v, label in budgets %}<option value="{{ v }}"{% if v == "discuss" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <p class="field__err" id="err-in-budget" data-err="budget"></p>
+        </div>
+        <div class="field">
+          <label for="in-timeline">Expected timeline</label>
+          <select id="in-timeline" name="timeline">
+            {% for v, label in timelines %}<option value="{{ v }}"{% if v == "flexible" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <p class="field__err" id="err-in-timeline" data-err="timeline"></p>
+        </div>
+      </div>
+        <div class="field">
+          <label for="in-company">Company / business <span class="opt">optional</span></label>
+          <input id="in-company" name="company" maxlength="160" autocomplete="organization">
+          <p class="field__err" id="err-in-company" data-err="company"></p>
+        </div>
+      <div class="field">
+        <label for="in-features">Required features <span class="opt">optional</span></label>
+        <textarea id="in-features" name="features" rows="2" maxlength="3000" placeholder="One per line, for example: online booking, admin dashboard, payments"></textarea>
+        <p class="field__err" id="err-in-features" data-err="features"></p>
+      </div>
+      <div class="field">
+        <label for="in-extra">Additional information <span class="opt">optional</span></label>
+        <textarea id="in-extra" name="additional" rows="2" maxlength="2000" placeholder="Links, an existing site, deadlines, anything else"></textarea>
+        <p class="field__err" id="err-in-additional" data-err="additional"></p>
+      </div>
+        </div>
+      </details>
+      <div class="hp" aria-hidden="true"><label for="in-website">Website</label><input id="in-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="elapsed" value="" data-elapsed>
+      <div class="form__foot">
+        <button class="btn btn--solid" type="submit" data-submit>{% icon "send" 16 %}<span data-submit-label>Send project details</span></button>
+        <p class="form__status" data-form-status role="status" aria-live="polite"></p>
+      </div>
+      <p class="form__note"><span class="req" aria-hidden="true">*</span> Required. I reply personally by email. Your details are used for nothing else.</p>
+    </form>

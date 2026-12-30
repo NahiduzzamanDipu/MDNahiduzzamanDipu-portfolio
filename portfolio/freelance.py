@@ -15,34 +15,31 @@ from django.templatetags.static import static
 from . import seed
 
 HERO = {
-    "eyebrow": "Freelancing · Software development",
-    "headline": "Turning Ideas Into Powerful Digital Products.",
-    "lede": ("I design and develop modern websites, intelligent software solutions and scalable digital products "
-             "that help businesses solve real problems and grow."),
+    "label": "Available for freelance projects",
+    "lede": ("Websites, Django applications and machine learning tools that solve real problems, "
+             "explained in plain language."),
     "identities": ["Python & Django Developer", "Software Developer", "Machine Learning Engineer",
-                   "Digital Solutions Developer"],
+                   "Digital Marketing Specialist"],
 }
 
 SERVICES = [
     {
         "slug": "website",
-        "title": "Custom Website Development",
-        "summary": ("Fast, responsive websites built for what your business actually needs — designed phone-first "
-                    "and set up so search engines can understand them."),
+        "title": "Website Development",
+        "summary": "Fast, responsive sites for businesses and personal brands, ready for search engines.",
         "offers": ["Business websites", "Personal portfolios", "Landing pages", "Corporate websites",
                    "Responsive web applications", "SEO-friendly website development"],
         "delivers": ["A responsive site checked on phone, tablet and desktop",
                      "On-page SEO basics: titles, descriptions, sitemap and structured data",
                      "Deployment to your hosting, or a free static host where it fits",
                      "The source code and plain handover notes"],
-        "tech": ["HTML", "CSS", "JavaScript", "Django", "React"],
-        "cta": "Discuss a website",
+        "tech": ["HTML", "CSS", "JavaScript", "React"],
+        "cta": "Discuss Project",
     },
     {
         "slug": "django",
         "title": "Python & Django Development",
-        "summary": ("Custom Django applications and APIs with the parts that are easy to get wrong done properly: "
-                    "permissions, transactions, data models and tests."),
+        "summary": "Custom web applications with solid data models, permissions and automated tests.",
         "offers": ["Custom Django applications", "Backend development", "REST API development",
                    "Database architecture", "Authentication systems", "Admin dashboards",
                    "Business management software", "Booking and reservation systems"],
@@ -50,42 +47,39 @@ SERVICES = [
                      "Role-based access, so each user sees only what they should",
                      "A REST API (Django REST Framework) where your front end or app needs one",
                      "Setup and deployment documentation"],
-        "tech": ["Python", "Django", "Django REST Framework", "MySQL", "SQLite", "Celery", "Redis"],
-        "cta": "Discuss a Django project",
+        "tech": ["Python", "Django", "REST Framework", "MySQL"],
+        "cta": "Discuss Project",
     },
     {
         "slug": "business-software",
         "title": "Custom Business Software",
-        "summary": ("Software shaped around how your business already works — the way the O'dell Tech POS was built "
-                    "against a written requirements specification, rule by rule."),
+        "summary": "POS, inventory, booking and reporting systems shaped around how you work.",
         "offers": ["Management systems", "Inventory management", "POS systems", "Booking management",
                    "Financial tracking", "Customer management", "Reporting dashboards", "Workflow automation"],
         "delivers": ["Your requirements written down and mapped to features",
                      "Roles and permissions for owners, managers and staff",
                      "Reports and exports (for example Excel) your team can use",
                      "An audit trail for money and stock changes where it matters"],
-        "tech": ["Python", "Django", "MySQL", "JavaScript", "openpyxl"],
-        "cta": "Discuss business software",
+        "tech": ["Django", "MySQL", "Excel reports"],
+        "cta": "Discuss Project",
     },
     {
         "slug": "ml",
-        "title": "Machine Learning Solutions",
-        "summary": ("Custom machine learning built for your data and your question — not an off-the-shelf product. "
-                    "Results are measured on held-out data and reported honestly, weak spots included."),
+        "title": "Machine Learning & AI Solutions",
+        "summary": "Models trained on your data, measured honestly and delivered ready to use.",
         "offers": ["Predictive machine learning systems", "Data analysis", "Classification and regression models",
                    "Recommendation systems", "AI-powered business features", "Computer vision applications"],
         "delivers": ["Data cleaning and a documented dataset",
                      "A trained model with an honest evaluation on held-out data",
                      "An API or integration so the model is usable in your product",
                      "Notes on limits and how to improve it with more data"],
-        "tech": ["Python", "Scikit-learn", "PyTorch", "NumPy", "Pandas", "YOLO", "FastAPI"],
-        "cta": "Discuss an ML idea",
+        "tech": ["Scikit-learn", "PyTorch", "YOLO", "FastAPI"],
+        "cta": "Discuss Project",
     },
     {
         "slug": "integration",
         "title": "API & System Integration",
-        "summary": ("Connecting your system to the services it depends on — payments, email, messaging and other "
-                    "APIs — with failures handled instead of ignored."),
+        "summary": "Payments, email, messaging and other services connected securely.",
         "offers": ["Third-party API integration", "Payment gateway integration", "Email automation",
                    "SMS and notification services through the provider's API", "External service integration",
                    "Backend automation"],
@@ -93,50 +87,44 @@ SERVICES = [
                      "Secrets kept on the server, never in the browser",
                      "Tests for the integration's success and failure paths",
                      "A short guide to the settings you control"],
-        "tech": ["Python", "Django", "REST APIs", "JavaScript", "Cloudflare Workers"],
-        "cta": "Discuss an integration",
+        "tech": ["REST APIs", "Python", "Cloudflare Workers"],
+        "cta": "Discuss Project",
     },
     {
         "slug": "maintenance",
-        "title": "Website Maintenance & Improvement",
-        "summary": ("Fixing, speeding up and extending a site or app you already have — starting with an honest look "
-                    "at what's there."),
+        "title": "Website Maintenance & Support",
+        "summary": "Bug fixes, speed, security and new features for a site you already have.",
         "offers": ["Bug fixing", "Performance optimisation", "Security improvements", "Feature updates",
                    "Backend improvements", "Ongoing technical support"],
         "delivers": ["A written list of what I found, by priority",
                      "Fixes with before-and-after checks",
                      "Speed and accessibility measured with Lighthouse",
                      "Support continued as agreed, in scope and in writing"],
-        "tech": ["Python", "Django", "JavaScript", "HTML", "CSS", "Lighthouse"],
-        "cta": "Discuss maintenance",
+        "tech": ["Django", "JavaScript", "Lighthouse"],
+        "cta": "Discuss Project",
     },
 ]
 
 PROCESS = [
-    ("Discovery & Requirements", "Understand your business, your objectives and what the software must do — written down so we agree on it."),
-    ("Planning & Architecture", "Define the solution, the technology stack and a development roadmap with clear milestones."),
-    ("UI/UX & Development", "Design and build the product in steps you can see and comment on as it grows."),
-    ("Testing & Quality Assurance", "Test functionality, responsiveness, security and performance before anything goes live."),
-    ("Deployment & Delivery", "Deploy the solution and hand over the completed project, its code and its documentation."),
-    ("Maintenance & Support", "Ongoing improvements and technical support according to the agreed scope."),
+    ("Discovery", "We define the goal, the users and the scope."),
+    ("Planning", "You get milestones, a timeline and a cost in writing."),
+    ("Design & Development", "I build in stages you can see and comment on."),
+    ("Testing", "Function, speed, security and every screen size."),
+    ("Launch & Support", "Deployment, handover and help afterwards."),
 ]
 
 WHY = [
-    ("Custom solutions, not templates", "Built around your process. The POS system was mapped to 36 written business requirements.", "/work/pos-odelltech/"),
-    ("Clean, maintainable code", "Readable code with tests — the POS project has 281 automated tests, passing on SQLite and MySQL.", "/work/pos-odelltech/"),
-    ("Responsive design", "Phone-first layouts, checked across phone, tablet and desktop widths — like this site.", ""),
-    ("Security-conscious development", "Role-based access, row-level locking, rate limits and server-side validation as standard.", "/work/citizencare/"),
-    ("Business-focused problem solving", "I founded TurfBari to solve a real booking problem, and build with the business outcome in mind.", "/work/turfbari/"),
-    ("Transparent communication", "Plain-language updates, honest estimates, and limits stated up front.", ""),
-    ("A structured process", "Six clear stages from requirements to support, so you always know what happens next.", "#process"),
-    ("Long-term technical support", "Maintenance and improvements after launch, as agreed in writing.", ""),
+    ("Tailored Solutions", "Built around your process, not adapted from a template."),
+    ("Clean & Secure Development", "Readable, tested code with role-based access as standard."),
+    ("Transparent Communication", "Plain updates, honest estimates and limits stated early."),
+    ("Long-Term Support", "Fixes and improvements after launch, agreed in writing."),
 ]
 
 STACK = [
-    ("Backend", ["Python", "Django", "Django REST Framework", "FastAPI", "Flask", "REST APIs", "Node.js / Express"]),
+    ("Backend", ["Python", "Django", "Django REST Framework", "FastAPI", "Flask", "Node.js / Express"]),
     ("Frontend", ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Tailwind CSS"]),
-    ("Machine learning & data", ["Machine Learning", "Scikit-learn", "NumPy", "Pandas", "PyTorch", "TensorFlow", "Computer Vision (YOLO)"]),
-    ("Databases & tools", ["MySQL", "SQLite", "MongoDB", "Redis", "Celery", "Docker", "Git & GitHub"]),
+    ("AI & Machine Learning", ["PyTorch", "TensorFlow", "Scikit-learn", "YOLO", "NumPy", "Pandas"]),
+    ("Database & Tools", ["MySQL", "SQLite", "MongoDB", "Redis", "Docker", "Git & GitHub"]),
 ]
 
 # Keep keys and labels in step with functions-lib/freelance.js.
@@ -167,14 +155,16 @@ TIMELINES = [
 STATUS_LABELS = {"completed": "Completed", "active": "Active", "in-development": "In development",
                  "maintenance": "Maintenance"}
 
+# "badge" is the label on each project card; "label" names the category in the dashboard.
 GROUPS = [
-    {"id": "completed", "label": "Completed work", "num": "A",
-     "blurb": "Finished, working systems. Each is labelled with where the work came from."},
-    {"id": "ongoing", "label": "Ongoing products", "num": "B",
-     "blurb": "Live or in active development. Progress is described in words; no invented percentages."},
-    {"id": "personal", "label": "Personal & experimental", "num": "C",
-     "blurb": "Self-initiated builds and experiments — not paid client work."},
+    {"id": "completed", "label": "Completed work", "badge": "Completed", "filter": "Completed"},
+    {"id": "ongoing", "label": "Ongoing products", "badge": "Ongoing", "filter": "Ongoing"},
+    {"id": "personal", "label": "Personal projects", "badge": "Personal project", "filter": "Personal Projects"},
 ]
+
+# Icon per service slug (templates/partials/icons.html). Mirrored in functions-lib/render.js.
+SERVICE_ICONS = {"website": "layout", "django": "server", "business-software": "briefcase", "ml": "cpu",
+                 "integration": "plug", "maintenance": "wrench"}
 
 
 def _images(slug: str, limit: int = 4) -> list[dict]:
@@ -185,6 +175,11 @@ def _images(slug: str, limit: int = 4) -> list[dict]:
         out.append({"src": static(f"{item['src']}-{width}.webp"), "alt": item["alt"],
                     "w": width, "h": round(item["h"] * width / item["w"])})
     return out
+
+
+def _shots(slug: str, alt: str) -> list[dict]:
+    """A capture of the running app in static/img/projects/<slug>/, for projects without a seed gallery."""
+    return [{"src": static(f"img/projects/{slug}/home-960.webp"), "alt": alt, "w": 960, "h": 600}]
 
 
 def _seed(slug: str) -> dict:
@@ -201,6 +196,7 @@ def projects() -> list[dict]:
         {
             "slug": "pos-odelltech", "name": "O'dell Tech POS System", "group": "completed", "status": "completed",
             "kind": "Internship project · O'dell Tech Ltd.", "client": "", "year": "2026",
+            "brief": "A retail counter system covering sales, stock, purchases and reports, with role-based access and 281 automated tests.",
             "overview": _seed("pos-odelltech")["description"],
             "objectives": ["Implement O'dell Tech Shopping's Business Requirement Specification: 36 requirements and 12 business rules",
                            "Keep money and stock correct under concurrent use",
@@ -216,13 +212,14 @@ def projects() -> list[dict]:
                          "281 automated tests, passing on SQLite and MySQL"],
             "building": [], "stack": _stack("pos-odelltech"),
             "timeline": "16 August – 19 September 2026 (internship)", "progress": "", "expected": "",
-            "live": "https://pos.odelltech.com", "live_label": "pos.odelltech.com (staff login)",
+            "live": "https://pos.odelltech.com", "live_label": "Staff login",
             "github": "", "case_study": "/work/pos-odelltech/", "images": _images("pos-odelltech"),
             "featured": True, "visible": True,
         },
         {
             "slug": "pothpradarshak", "name": "PothPradarshak", "group": "completed", "status": "completed",
             "kind": "Academic thesis", "client": "", "year": "2026",
+            "brief": "A real-time vision assistant that spots footpath hazards and speaks guidance in Bengali or English.",
             "overview": ("My undergraduate thesis: a real-time system that detects people, vehicles and footpath hazards "
                          "in a camera feed and speaks short navigation guidance in Bengali or English. A research "
                          "prototype, not a certified mobility aid."),
@@ -244,6 +241,7 @@ def projects() -> list[dict]:
         {
             "slug": "turfbari", "name": "TurfBari", "group": "ongoing", "status": "active",
             "kind": "My own startup · Founder & main developer", "client": "", "year": "2026",
+            "brief": "A live booking platform for football turfs in Bangladesh, with tools for venue owners and managers.",
             "overview": _seed("turfbari")["description"],
             "objectives": ["Bring turf discovery and booking requests into one place for Bangladesh",
                            "Give venue owners and managers tools for daily operations"],
@@ -261,8 +259,9 @@ def projects() -> list[dict]:
             "featured": True, "visible": True,
         },
         {
-            "slug": "addaplay", "name": "AddaPlay (আড্ডাপ্লে)", "group": "ongoing", "status": "in-development",
-            "kind": "Personal product", "client": "", "year": "2026",
+            "slug": "addaplay", "name": "AddaPlay", "group": "ongoing", "status": "in-development",
+            "kind": "Personal product · In development", "client": "", "year": "2026",
+            "brief": "Party games for friends in the same room. Share a code and every phone becomes a private controller.",
             "overview": ("A mobile-first, real-time multiplayer party-games platform for families and friends in the same "
                          "room. No accounts: create a room, share a 6-character code or QR code, and every phone becomes "
                          "a private controller."),
@@ -279,11 +278,12 @@ def projects() -> list[dict]:
             "stack": ["Python", "FastAPI", "WebSockets", "SQLAlchemy", "React", "TypeScript", "Vite", "Tailwind CSS"],
             "timeline": "Started December 2026", "progress": "", "expected": "",
             "live": "", "live_label": "", "github": "https://github.com/NahiduzzamanDipu/addaplay", "case_study": "",
-            "images": [], "featured": False, "visible": True,
+            "images": _shots("addaplay", "The AddaPlay home screen with its library of party games"), "featured": False, "visible": True,
         },
         {
             "slug": "citizencare", "name": "CitizenCare", "group": "personal", "status": "completed",
-            "kind": "Project", "client": "", "year": "2026",
+            "kind": "Full-stack web platform", "client": "", "year": "2026",
+            "brief": "A public-safety platform for incident reports, SOS alerts and camera-based detection.",
             "overview": _seed("citizencare")["description"],
             "objectives": ["Let citizens, police and administrators share one system safely"],
             "problems": ["Each role must see and do only what it should — admin-issued police registration codes, roles never taken from the request"],
@@ -294,11 +294,12 @@ def projects() -> list[dict]:
             "building": [], "stack": _stack("citizencare"),
             "timeline": "2026", "progress": "", "expected": "",
             "live": "", "live_label": "", "github": "", "case_study": "/work/citizencare/",
-            "images": _images("citizencare", 3), "featured": False, "visible": True,
+            "images": _images("citizencare", 3), "featured": True, "visible": True,
         },
         {
             "slug": "meal-management", "name": "Bachelor Meal Management", "group": "personal", "status": "completed",
             "kind": "Personal project", "client": "", "year": "2026",
+            "brief": "Shared meal tracking, shopping costs and automatic month-end balances for bachelor housing.",
             "overview": _seed("meal-management")["description"],
             "objectives": ["Replace notebook and chat-thread meal records with one shared system"],
             "problems": ["Disputed meal and expense records that are painful to settle at month end"],
@@ -307,11 +308,12 @@ def projects() -> list[dict]:
             "building": [], "stack": _stack("meal-management"),
             "timeline": "2026", "progress": "", "expected": "",
             "live": "", "live_label": "", "github": "https://github.com/NahiduzzamanDipu/bachelor-meal-management-system",
-            "case_study": "", "images": [], "featured": False, "visible": True,
+            "case_study": "/work/meal-management/", "images": _shots("meal-management", "The sign-in screen of the Bachelor Meal Management app"), "featured": False, "visible": True,
         },
         {
             "slug": "jersportss", "name": "Jersportss storefront", "group": "personal", "status": "completed",
             "kind": "Personal project · no longer live", "client": "", "year": "2025",
+            "brief": "A sportswear storefront with product pages, photography and a responsive layout.",
             "overview": _seed("jersportss")["description"],
             "objectives": ["Give a sportswear seller a real web presence instead of social posts that scroll away"],
             "problems": [],
@@ -320,7 +322,7 @@ def projects() -> list[dict]:
             "building": [], "stack": _stack("jersportss"),
             "timeline": "2025", "progress": "", "expected": "",
             "live": "", "live_label": "", "github": "https://github.com/NahiduzzamanDipu/jersport.github.io",
-            "case_study": "", "images": [], "featured": False, "visible": True,
+            "case_study": "/work/jersportss/", "images": _shots("jersportss", "The Jersportss storefront home page"), "featured": False, "visible": True,
         },
     ]
 
@@ -333,14 +335,14 @@ def catalog() -> dict:
     return {"version": 1, "updated": "", "services": services(), "projects": projects()}
 
 
-def grouped(items: list[dict]) -> list[dict]:
-    visible = [p for p in items if p.get("visible", True)]
-    out = []
-    for g in GROUPS:
-        members = [p for p in visible if p["group"] == g["id"]]
-        if members:
-            out.append(dict(g, items=members))
-    return out
+def cards(items: list[dict]) -> list[dict]:
+    """Visible projects in display order, each with its badge."""
+    badges = {g["id"]: g["badge"] for g in GROUPS}
+    return [dict(p, badge=badges.get(p["group"], "")) for p in items if p.get("visible", True)]
+
+
+def service_cards(items: list[dict]) -> list[dict]:
+    return [dict(x, icon=SERVICE_ICONS.get(x["slug"], "code")) for x in items if x.get("visible", True)]
 
 
 def review_services() -> list[str]:

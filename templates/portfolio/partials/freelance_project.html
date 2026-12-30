@@ -1,29 +1,27 @@
 {% load portfolio_tags %}{# Mirrors renderProject() in functions-lib/render.js — keep in step. #}
-<article class="fl-proj{% if p.featured %} is-featured{% endif %}" id="project-{{ p.slug }}">
-  {% with first=p.images.0 %}{% if first %}
-    <figure class="fl-proj__media"><img src="{{ first.src }}" alt="{{ first.alt }}"{% if first.w and first.h %} width="{{ first.w }}" height="{{ first.h }}"{% endif %} loading="lazy" decoding="async"></figure>
-  {% else %}
-    <figure class="fl-proj__media fl-proj__media--type" aria-hidden="true"><span>{{ p.name }}</span></figure>
-  {% endif %}{% endwith %}
-  <div class="fl-proj__body">
-    <p class="fl-proj__meta"><span class="fl-status fl-status--{{ p.status }}">{% for k, v in status_labels.items %}{% if k == p.status %}{{ v }}{% endif %}{% endfor %}</span>{% if p.kind %}<span>{{ p.kind }}</span>{% endif %}{% if p.year %}<span>{{ p.year }}</span>{% endif %}</p>
-    <h4 class="fl-proj__name">{{ p.name }}</h4>
-    {% if p.client %}<p class="fl-proj__client">Client · {{ p.client }}</p>{% endif %}
-    <p class="fl-proj__overview">{{ p.overview }}</p>
-    {% if p.stack %}<p class="fl-proj__stack">{% for t in p.stack %}<span>{{ t }}</span>{% endfor %}</p>{% endif %}
-    {% if p.objectives or p.problems or p.features or p.building or p.timeline or p.progress or p.expected or p.images|length > 1 %}
-    <details class="fl-proj__more">
-      <summary>Project details <span class="fl-plus" aria-hidden="true"></span></summary>
-      <div class="fl-proj__grid">
-        {% if p.objectives %}<div><p class="fl-label">Objectives</p><ul class="fl-list">{% for x in p.objectives %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
-        {% if p.problems %}<div><p class="fl-label">Problems solved</p><ul class="fl-list">{% for x in p.problems %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
-        {% if p.features %}<div><p class="fl-label">{% if p.group == "ongoing" %}Already built{% else %}Features developed{% endif %}</p><ul class="fl-list">{% for x in p.features %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
-        {% if p.building %}<div><p class="fl-label">In development now</p><ul class="fl-list">{% for x in p.building %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
-        {% if p.timeline or p.progress or p.expected %}<dl class="fl-facts">{% if p.timeline %}<div><dt>Timeline</dt><dd>{{ p.timeline }}</dd></div>{% endif %}{% if p.progress %}<div><dt>Progress</dt><dd>{{ p.progress }}</dd></div>{% endif %}{% if p.expected %}<div><dt>Expected completion</dt><dd>{{ p.expected }}</dd></div>{% endif %}</dl>{% endif %}
-      </div>
-      {% if p.images|length > 1 %}<div class="fl-proj__shots">{% for im in p.images|slice:"1:" %}<img src="{{ im.src }}" alt="{{ im.alt }}"{% if im.w and im.h %} width="{{ im.w }}" height="{{ im.h }}"{% endif %} loading="lazy" decoding="async">{% endfor %}</div>{% endif %}
-    </details>
-    {% endif %}
-    {% if p.live or p.github or p.case_study %}<p class="fl-proj__links">{% if p.live %}<a class="fl-link" href="{{ p.live }}" target="_blank" rel="noopener">{{ p.live_label|default:"Live site" }} {% icon "external" 13 %}</a>{% endif %}{% if p.github %}<a class="fl-link" href="{{ p.github }}" target="_blank" rel="noopener">GitHub {% icon "external" 13 %}</a>{% endif %}{% if p.case_study %}<a class="fl-link" href="{{ p.case_study }}">Case study {% icon "arrow-right" 13 %}</a>{% endif %}</p>{% endif %}
+<li class="fl-card" id="project-{{ p.slug }}" data-group="{{ p.group }}">
+  {% with first=p.images.0 %}<div class="fl-card__media{% if not first %} fl-card__media--type{% endif %}">
+    {% if first %}<img src="{{ first.src }}" alt="{{ first.alt }}"{% if first.w and first.h %} width="{{ first.w }}" height="{{ first.h }}"{% endif %} loading="lazy" decoding="async">{% else %}<span aria-hidden="true">{{ p.name }}</span>{% endif %}
+    <span class="fl-status fl-status--{{ p.group }}">{{ p.badge }}</span>
+  </div>{% endwith %}
+  <div class="fl-card__body">
+    <h3 class="fl-card__name">{{ p.name }}</h3>
+    <p class="fl-card__kind">{% if p.client %}Client: {{ p.client }}{% else %}{{ p.kind }}{% endif %}</p>
+    <p class="fl-card__brief">{{ p.brief|default:p.overview|truncatechars:170 }}</p>
+    {% if p.stack %}<ul class="fl-tags">{% for t in p.stack|slice:":4" %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+    <p class="fl-card__links">
+      {% if p.case_study %}<a class="fl-link" href="{{ p.case_study }}">Case Study<span class="sr-only">: {{ p.name }}</span> {% icon "arrow-right" 14 %}</a>{% else %}<button class="fl-link" type="button" data-dialog-open="details-{{ p.slug }}" aria-haspopup="dialog">View Project<span class="sr-only">: {{ p.name }}</span> {% icon "arrow-right" 14 %}</button>{% endif %}
+      {% if p.live %}<a class="fl-link fl-link--quiet" href="{{ p.live }}" target="_blank" rel="noopener" {% if p.live_label %}title="{{ p.live_label }}"{% endif %}>{# short labels only, e.g. "Staff login" #}{% if p.live_label and p.live_label|length < 15 %}{{ p.live_label }}{% else %}Live site{% endif %}<span class="sr-only">: {{ p.name }} (opens in a new tab)</span> {% icon "external" 13 %}</a>{% elif p.github %}<a class="fl-link fl-link--quiet" href="{{ p.github }}" target="_blank" rel="noopener">GitHub<span class="sr-only">: {{ p.name }} (opens in a new tab)</span> {% icon "external" 13 %}</a>{% endif %}
+    </p>
   </div>
-</article>
+  {% if not p.case_study %}<dialog class="fl-dialog" id="details-{{ p.slug }}" aria-labelledby="details-{{ p.slug }}-title">
+    <form method="dialog"><button class="fl-dialog__close" aria-label="Close">{% icon "close" 20 %}</button></form>
+    {% with first=p.images.0 %}{% if first %}<img class="fl-dialog__img" src="{{ first.src }}" alt=""{% if first.w and first.h %} width="{{ first.w }}" height="{{ first.h }}"{% endif %} loading="lazy" decoding="async">{% endif %}{% endwith %}
+    <h2 id="details-{{ p.slug }}-title">{{ p.name }}</h2>
+    <p class="fl-card__kind">{{ p.kind }}{% if p.timeline %}. {{ p.timeline }}{% endif %}</p>
+    <p>{{ p.overview }}</p>
+    {% if p.features %}<h3>Built so far</h3><ul class="fl-list">{% for x in p.features %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    {% if p.building %}<h3>In development</h3><ul class="fl-list">{% for x in p.building %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    {% if p.github %}<p><a class="fl-link" href="{{ p.github }}" target="_blank" rel="noopener">View the code on GitHub {% icon "external" 13 %}</a></p>{% endif %}
+  </dialog>{% endif %}
+</li>

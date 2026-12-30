@@ -267,6 +267,7 @@ export function sanitizeCatalog(input) {
       kind: oneLine(p.kind).slice(0, 60),
       client: oneLine(p.client).slice(0, 120),
       year: oneLine(p.year).slice(0, 20),
+      brief: oneLine(p.brief).slice(0, 170),
       overview: multiLine(p.overview).slice(0, 1500),
       objectives: lines(p.objectives),
       problems: lines(p.problems),
@@ -301,7 +302,7 @@ export function sanitizeCatalog(input) {
       offers: lines(s.offers),
       delivers: lines(s.delivers),
       tech: lines(Array.isArray(s.tech) ? s.tech : String(s.tech ?? "").split(","), 30, 60),
-      cta: oneLine(s.cta).slice(0, 60) || "Discuss this service",
+      cta: oneLine(s.cta).slice(0, 60) || "Discuss Project",
       visible: s.visible !== false,
     };
   });

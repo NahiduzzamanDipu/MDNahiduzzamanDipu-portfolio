@@ -1,4 +1,4 @@
-/* Freelancing page: project filter, "discuss this service" links, review + inquiry forms. */
+/* Freelancing page: project filter, dialogs, the "Start a Project" reveal, review + inquiry forms. */
 (function () {
   "use strict";
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -7,8 +7,17 @@
   var site = {};
   try { site = JSON.parse(($("#site-config") || {}).textContent || "{}"); } catch (e) { /* defaults */ }
 
-  /* ---------------------------------------------------------- project filter */
-  var filter = $("[data-fl-filter]");
+  /* ---------------------------------------------------------- project cards: filter, last-row tile */
+  var filter = $("[data-fl-filter]"), grid = $(".fl-cards"), yours = $("[data-yours]");
+  function fitTile() { // "Your project" fills the end of the last row, and goes away when the row is full.
+    if (!grid || !yours) return;
+    var columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    var used = $$(".fl-card[data-group]", grid).filter(function (c) { return !c.hidden; }).length % columns;
+    yours.hidden = columns > 1 && used === 0;
+    yours.style.gridColumn = "span " + (columns - used || 1);
+  }
+  fitTile();
+  window.addEventListener("resize", fitTile);
   if (filter) {
     filter.hidden = false;
     var status = $("[data-filter-status]");
@@ -17,22 +26,57 @@
       if (!btn) return;
       var want = btn.getAttribute("data-filter"), shown = 0;
       $$("button", filter).forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
-      $$(".fl-group").forEach(function (g) {
-        var match = want === "all" || g.getAttribute("data-group") === want;
-        g.hidden = !match;
-        if (match) shown += $$(".fl-proj", g).length;
+      $$(".fl-card[data-group]", grid).forEach(function (card) {
+        var match = want === "all" || card.getAttribute("data-group") === want;
+        card.classList.toggle("is-entering", match && card.hidden);
+        card.hidden = !match;
+        if (match) shown += 1;
       });
+      fitTile();
       if (status) status.textContent = shown + " project" + (shown === 1 ? "" : "s") + " shown";
     });
   }
 
-  /* ---------------------------------------------------------- "Discuss this service" → preselect project type */
-  var typeSelect = $("[data-project-type-select]");
+  /* ---------------------------------------------------------- dialogs: project details and the review form */
+  function openDialog(id) {
+    var dialog = document.getElementById(id);
+    if (!dialog || !dialog.showModal || dialog.open) return false;
+    dialog.showModal();
+    return true;
+  }
   document.addEventListener("click", function (ev) {
-    var link = ev.target.closest("[data-project-type]");
-    if (!link || !typeSelect) return;
+    var opener = ev.target.closest("[data-dialog-open]");
+    if (opener) { if (openDialog(opener.getAttribute("data-dialog-open"))) ev.preventDefault(); return; }
+    // A click on the backdrop lands on the dialog element itself, outside its box.
+    if (ev.target.matches("dialog.fl-dialog")) {
+      var box = ev.target.getBoundingClientRect();
+      if (ev.clientX < box.left || ev.clientX > box.right || ev.clientY < box.top || ev.clientY > box.bottom) ev.target.close();
+    }
+  });
+
+  /* ---------------------------------------------------------- "Start a Project": reveal the form on request */
+  var start = $("#start"), startBtn = $("[data-start-open]"), typeSelect = $("[data-project-type-select]");
+  function openStart(focus) {
+    if (!start) return;
+    start.setAttribute("data-open", "");
+    if (startBtn) startBtn.hidden = true;
+    // Side by side on wide screens; stacked on narrow ones, where the form itself is the target.
+    (matchMedia("(min-width: 861px)").matches ? start : $("[data-start-form]")).scrollIntoView();
+    if (focus) { var first = $("#in-name"); if (first) first.focus({ preventScroll: true }); }
+  }
+  if (start) {
+    start.setAttribute("data-ready", "");
+    if (startBtn) { startBtn.hidden = false; startBtn.addEventListener("click", function () { openStart(true); }); }
+    if (location.hash === "#start") openStart(false);
+  }
+  document.addEventListener("click", function (ev) {
+    var link = ev.target.closest('a[href="#start"]');
+    if (!link) return;
+    ev.preventDefault();
     var value = link.getAttribute("data-project-type");
-    if ($$("option", typeSelect).some(function (o) { return o.value === value; })) typeSelect.value = value;
+    if (value && typeSelect && $$("option", typeSelect).some(function (o) { return o.value === value; })) typeSelect.value = value;
+    openStart(true);
+    if (history.replaceState) history.replaceState(null, "", "#start");
   });
 
   /* ---------------------------------------------------------- review confirmation banner (?review=…) */
@@ -48,7 +92,7 @@
     banner.hidden = false;
     if (history.replaceState) history.replaceState(null, "", location.pathname + "#reviews");
   }
-  if (location.hash === "#rate" && $("#rate")) $("#rate").open = true;
+  if (location.hash === "#rate") openDialog("rate");
 
   /* ---------------------------------------------------------- forms */
   var rules = {
@@ -99,6 +143,8 @@
       if (!input) return;
       var wrap = input.closest(".field") || input.closest("fieldset");
       if (wrap) wrap.classList.toggle("has-error", !!text);
+      var more = text && input.closest("details");
+      if (more) more.open = true; // never hide a field that needs fixing
       if (text) { input.setAttribute("aria-invalid", "true"); if (err) input.setAttribute("aria-errormessage", err.id); }
       else { input.removeAttribute("aria-invalid"); input.removeAttribute("aria-errormessage"); }
     }

@@ -19,314 +19,143 @@
 {# ============================== HERO ============================== #}
 <section class="fl-hero" id="fl-top" aria-labelledby="fl-title">
   <div class="shell fl-hero__grid">
-    <div class="fl-hero__main">
-      <p class="eyebrow"><span class="eyebrow__num">F</span> {{ hero.eyebrow }}</p>
-      <h1 id="fl-title" class="fl-hero__title">Turning Ideas Into <em>Powerful</em> Digital Products.</h1>
+    <div class="fl-hero__copy">
+      <p class="hero__kicker"><span class="status-dot" aria-hidden="true"></span>{{ hero.label }}</p>
+      <h1 id="fl-title" class="fl-hero__title">Let's Build Something <em>Meaningful.</em></h1>
       <p class="fl-hero__lede">{{ hero.lede }}</p>
-      <div class="fl-hero__who">
-        <p class="fl-hero__name">{{ IDENTITY.name }}</p>
-        <ul class="fl-hero__roles">
-          {% for r in hero.identities %}<li><span aria-hidden="true">{% cycle "I" "II" "III" "IV" %}</span>{{ r }}</li>{% endfor %}
-        </ul>
-      </div>
       <div class="btn-row fl-hero__cta">
         <a class="btn btn--solid" href="#start">Start a Project {% icon "arrow-right" 16 %}</a>
-        <a class="btn" href="#projects">Explore My Work</a>
-        <a class="btn btn--ghost" href="{% url 'portfolio:home' %}#contact">Contact Me</a>
+        <a class="btn" href="#projects">View My Work</a>
       </div>
+      <p class="fl-hero__where">{% icon "map-pin" 15 %}{{ CONTACT.location|default:"Bangladesh" }}, working remotely worldwide</p>
     </div>
-    <aside class="fl-hero__index" aria-label="On this page">
-      <p class="fl-label">On this page</p>
-      <ol>
-        <li><a href="#services"><span>01</span>Services</a></li>
-        <li><a href="#projects"><span>02</span>Projects</a></li>
-        <li><a href="#process"><span>03</span>Process</a></li>
-        <li><a href="#stack"><span>04</span>Technology</a></li>
-        <li><a href="#why"><span>05</span>Why work with me</a></li>
-        <li><a href="#reviews"><span>06</span>Reviews</a></li>
-        <li><a href="#start"><span>07</span>Start a project</a></li>
-      </ol>
-      <p class="fl-hero__note">Based in {{ CONTACT.location|default:"Dhaka, Bangladesh" }} · working remotely with clients anywhere · {{ CONTACT.timezone }}</p>
-    </aside>
+    <figure class="fl-portrait">
+      <div class="fl-portrait__frame">
+        <img src="{{ PROFILE_PHOTO }}" width="720" height="900" alt="{{ PROFILE_PHOTO_ALT }}" decoding="async" fetchpriority="high">
+      </div>
+      <figcaption><strong>{{ IDENTITY.name }}</strong><span>Freelance developer</span></figcaption>
+    </figure>
+  </div>
+  <div class="shell">
+    <ul class="fl-roles" aria-label="What I do">
+      {% for r in hero.identities %}<li>{{ r }}</li>{% endfor %}
+    </ul>
   </div>
 </section>
 
 {# ============================== SERVICES ============================== #}
-<section id="services" class="section fl-services" aria-labelledby="services-title">
+<section id="services" class="fl-section" aria-labelledby="services-title">
   <div class="shell">
-    <header class="section-head reveal">
-      <p class="eyebrow"><span class="eyebrow__num">01</span> Software development services</p>
-      <h2 id="services-title" class="section-head__title">What I can <em>build for you.</em></h2>
-      <p class="section-head__lede">Six kinds of work, each with what it covers, what you receive and the tools behind it. Advanced work is custom development for your case — not a ready-made product.</p>
+    <header class="fl-head reveal">
+      <h2 id="services-title">What I can <em>build for you</em></h2>
+      <p>Six ways to work together. Pick one, or tell me the problem and I'll suggest the fit.</p>
     </header>
-    <ol class="fl-svcs" data-fl-slot="services">
+    <ul class="fl-svcs" data-fl-slot="services">
       {% for s in services %}{% include "portfolio/partials/freelance_service.html" %}{% endfor %}
-    </ol>
-  </div>
-</section>
-
-{# ============================== PROJECTS ============================== #}
-<section id="projects" class="section section--paper fl-work" aria-labelledby="work-title">
-  <div class="shell">
-    <header class="section-head reveal">
-      <p class="eyebrow"><span class="eyebrow__num">02</span> Project portfolio</p>
-      <h2 id="work-title" class="section-head__title">Completed, ongoing <em>and experimental.</em></h2>
-      <p class="section-head__lede">Every project says where it came from — internship, thesis, my own startup or a personal build. Client work will be listed here as it is delivered and cleared for sharing.</p>
-    </header>
-    <div class="fl-filter" role="group" aria-label="Filter projects" data-fl-filter hidden>
-      <button type="button" aria-pressed="true" data-filter="all">All</button>
-      <button type="button" aria-pressed="false" data-filter="completed">Completed</button>
-      <button type="button" aria-pressed="false" data-filter="ongoing">Ongoing</button>
-      <button type="button" aria-pressed="false" data-filter="personal">Personal &amp; experimental</button>
-    </div>
-    <p class="sr-only" aria-live="polite" data-filter-status></p>
-    <div class="fl-groups" data-fl-slot="projects">
-      {% for g in groups %}
-      <section class="fl-group" data-group="{{ g.id }}" aria-labelledby="group-{{ g.id }}">
-        <header class="fl-group__head">
-          <p class="fl-group__num" aria-hidden="true">{{ g.num }}</p>
-          <h3 id="group-{{ g.id }}">{{ g.label }} <span class="fl-group__count">{{ g.items|length }}</span></h3>
-          <p>{{ g.blurb }}</p>
-        </header>
-        <div class="fl-group__list">
-          {% for p in g.items %}{% include "portfolio/partials/freelance_project.html" %}{% endfor %}
-        </div>
-      </section>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-{# ============================== PROCESS ============================== #}
-<section id="process" class="section band fl-process" aria-labelledby="process-title">
-  <div class="shell">
-    <header class="section-head reveal">
-      <p class="eyebrow"><span class="eyebrow__num">03</span> How we'll work</p>
-      <h2 id="process-title" class="section-head__title">A clear path from <em>idea to launch.</em></h2>
-    </header>
-    <ol class="fl-steps">
-      {% for title, body in process %}
-      <li class="fl-step reveal" style="--i:{{ forloop.counter0 }}">
-        <span class="fl-step__n" aria-hidden="true">{{ forloop.counter }}</span>
-        <h3 class="fl-step__title">{{ title }}</h3>
-        <p>{{ body }}</p>
-      </li>
-      {% endfor %}
-    </ol>
-  </div>
-</section>
-
-{# ============================== STACK ============================== #}
-<section id="stack" class="section fl-stack" aria-labelledby="stack-title">
-  <div class="shell fl-stack__grid">
-    <header class="section-head reveal">
-      <p class="eyebrow"><span class="eyebrow__num">04</span> Technologies &amp; stack</p>
-      <h2 id="stack-title" class="section-head__title">Tools I've <em>actually shipped with.</em></h2>
-      <p class="section-head__lede">Only technologies used in the projects above or listed with evidence on my main page. No percentages — the projects are the evidence.</p>
-    </header>
-    <dl class="fl-stack__list">
-      {% for label, items in stack %}
-      <div class="reveal" style="--i:{{ forloop.counter0 }}">
-        <dt>{{ label }}</dt>
-        <dd>{% for t in items %}<span>{{ t }}</span>{% endfor %}</dd>
+    </ul>
+    <details class="fl-scope">
+      <summary>See what each service includes <span class="fl-plus" aria-hidden="true"></span></summary>
+      <div class="fl-scope__body" data-fl-slot="scope">
+        {% for s in services %}{% include "portfolio/partials/freelance_scope.html" %}{% endfor %}
       </div>
-      {% endfor %}
-    </dl>
-  </div>
-</section>
-
-{# ============================== WHY ============================== #}
-<section id="why" class="section section--paper fl-why" aria-labelledby="why-title">
-  <div class="shell">
-    <header class="section-head reveal">
-      <p class="eyebrow"><span class="eyebrow__num">05</span> Why work with me</p>
-      <h2 id="why-title" class="section-head__title">How I approach <em>your project.</em></h2>
-    </header>
-    <ol class="fl-why__list">
-      {% for title, body, href in why %}
-      <li class="reveal" style="--i:{{ forloop.counter0 }}">
-        <span class="fl-why__n" aria-hidden="true">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</span>
-        <h3>{{ title }}</h3>
-        <p>{{ body }}</p>
-        {% if href %}<a class="fl-link" href="{{ href }}">{% if href|slice:":1" == "#" %}See the process{% else %}See the evidence{% endif %} {% icon "arrow-right" 13 %}</a>{% endif %}
-      </li>
-      {% endfor %}
-    </ol>
-  </div>
-</section>
-
-{# ============================== REVIEWS ============================== #}
-<section id="reviews" class="section fl-reviews" aria-labelledby="reviews-title">
-  <div class="shell">
-    <header class="section-head reveal">
-      <p class="eyebrow"><span class="eyebrow__num">06</span> Client reviews</p>
-      <h2 id="reviews-title" class="section-head__title">In their <em>own words.</em></h2>
-      <p class="section-head__lede">Reviews are published only after the reviewer confirms their email address and I've read them. "Verified client" appears only where I've confirmed we worked together.</p>
-    </header>
-    <p class="fl-banner" role="status" data-review-banner hidden></p>
-    <div class="fl-rev">
-      <div class="fl-rev__summary" data-fl-slot="review-summary">
-        <p class="fl-rev__avg"><span class="fl-rev__num">—</span></p>
-        <p class="fl-rev__count">No reviews published yet.</p>
-        <p class="fl-rev__note">If we've worked together, you can write the first one. Every review is checked before it appears.</p>
-      </div>
-      <ol class="fl-rev__list" data-fl-slot="reviews"></ol>
-    </div>
-
-    <details class="fl-rate" id="rate">
-      <summary class="btn btn--solid">Rate your experience <span class="fl-plus" aria-hidden="true"></span></summary>
-      <form class="form fl-form" method="post" action="/api/freelance/review" data-fl-form="review" novalidate>
-        <fieldset class="fl-stars-input">
-          <legend>Overall rating <span class="req" aria-hidden="true">*</span></legend>
-          <div class="fl-stars-input__row">
-            {% for n in "54321" %}<input type="radio" id="r-{{ n }}" name="rating" value="{{ n }}" required><label for="r-{{ n }}" title="{{ n }} star{% if n != '1' %}s{% endif %}"><span aria-hidden="true">★</span><span class="sr-only">{{ n }} star{% if n != "1" %}s{% endif %}</span></label>{% endfor %}
-          </div>
-          <p class="field__err" id="err-rv-rating" data-err="rating"></p>
-        </fieldset>
-        <div class="form__row">
-          <div class="field">
-            <label for="rv-name">Your name <span class="req" aria-hidden="true">*</span></label>
-            <input id="rv-name" name="name" maxlength="80" autocomplete="name" required>
-            <p class="field__err" id="err-rv-name" data-err="name"></p>
-          </div>
-          <div class="field">
-            <label for="rv-email">Email address <span class="req" aria-hidden="true">*</span></label>
-            <input id="rv-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required aria-describedby="rv-email-hint">
-            <p class="field__hint" id="rv-email-hint">Used only to confirm the review. Never shown publicly.</p>
-            <p class="field__err" id="err-rv-email" data-err="email"></p>
-          </div>
-        </div>
-        <div class="field">
-          <label for="rv-service">What did I work on for you? <span class="req" aria-hidden="true">*</span></label>
-          <select id="rv-service" name="service" required>
-            <option value="">Choose one</option>
-            {% for s in review_services %}<option>{{ s }}</option>{% endfor %}
-          </select>
-          <p class="field__err" id="err-rv-service" data-err="service"></p>
-        </div>
-        <div class="field">
-          <label for="rv-title">Review title <span class="req" aria-hidden="true">*</span></label>
-          <input id="rv-title" name="title" maxlength="100" required>
-          <p class="field__err" id="err-rv-title" data-err="title"></p>
-        </div>
-        <div class="field">
-          <label for="rv-body">Your feedback <span class="req" aria-hidden="true">*</span></label>
-          <textarea id="rv-body" name="body" rows="5" maxlength="2000" required aria-describedby="rv-body-hint"></textarea>
-          <p class="field__hint" id="rv-body-hint">At least 30 characters. What was the project, and how did it go?</p>
-          <p class="field__err" id="err-rv-body" data-err="body"></p>
-        </div>
-        <div class="field">
-          <label for="rv-info">Project details <span class="opt">optional</span></label>
-          <input id="rv-info" name="project_info" maxlength="300" placeholder="For example: company website, March 2027">
-          <p class="field__err" id="err-rv-project_info" data-err="project_info"></p>
-        </div>
-        <div class="hp" aria-hidden="true"><label for="rv-website">Website</label><input id="rv-website" name="website" tabindex="-1" autocomplete="off"></div>
-        <input type="hidden" name="elapsed" value="" data-elapsed>
-        <div class="form__foot">
-          <button class="btn btn--solid" type="submit" data-submit><span data-submit-label>Submit review</span></button>
-          <p class="form__status" data-form-status role="status" aria-live="polite"></p>
-        </div>
-      </form>
     </details>
   </div>
 </section>
 
-{# ============================== START A PROJECT ============================== #}
-<section id="start" class="section fl-start" aria-labelledby="start-title">
-  <div class="shell fl-start__grid">
-    <div class="fl-start__intro reveal">
-      <p class="eyebrow"><span class="eyebrow__num">07</span> Start a project</p>
-      <h2 id="start-title" class="section-head__title">Tell me about <em>your project.</em></h2>
-      <p class="section-head__lede">A few details help me understand what you need. Budget ranges are only a starting point — if yours doesn't fit, choose "let's discuss".</p>
-      <ol class="fl-next">
-        <li><span>1</span>Your inquiry is saved and sent straight to my inbox.</li>
-        <li><span>2</span>I read it personally and reply by email with questions or next steps.</li>
-        <li><span>3</span>We agree scope, timeline and cost in writing before any work starts.</li>
-      </ol>
-      <p class="fl-start__mail">Prefer email? <a href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a></p>
-    </div>
-    <form class="form fl-form reveal" method="post" action="/api/freelance/inquiry" data-fl-form="inquiry" novalidate>
-      <div class="form__row">
-        <div class="field">
-          <label for="in-name">Full name <span class="req" aria-hidden="true">*</span></label>
-          <input id="in-name" name="name" maxlength="120" autocomplete="name" required>
-          <p class="field__err" id="err-in-name" data-err="name"></p>
-        </div>
-        <div class="field">
-          <label for="in-email">Email address <span class="req" aria-hidden="true">*</span></label>
-          <input id="in-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required>
-          <p class="field__err" id="err-in-email" data-err="email"></p>
-        </div>
+{# ============================== PROJECTS ============================== #}
+<section id="projects" class="fl-section section--paper" aria-labelledby="work-title">
+  <div class="shell">
+    <header class="fl-head fl-head--filter reveal">
+      <h2 id="work-title">Selected <em>projects</em></h2>
+      <div class="fl-filter" role="group" aria-label="Filter projects" data-fl-filter hidden>
+        <button type="button" aria-pressed="true" data-filter="all">All</button>
+        {% for g in groups %}<button type="button" aria-pressed="false" data-filter="{{ g.id }}">{{ g.filter }}</button>{% endfor %}
       </div>
-      <div class="form__row">
-        <div class="field">
-          <label for="in-company">Company / business <span class="opt">optional</span></label>
-          <input id="in-company" name="company" maxlength="160" autocomplete="organization">
-          <p class="field__err" id="err-in-company" data-err="company"></p>
-        </div>
-        <div class="field">
-          <label for="in-type">Project type <span class="req" aria-hidden="true">*</span></label>
-          <select id="in-type" name="project_type" required data-project-type-select>
-            <option value="">Choose one</option>
-            {% for v, label in project_types %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
-          </select>
-          <p class="field__err" id="err-in-project_type" data-err="project_type"></p>
-        </div>
-      </div>
-      <div class="field">
-        <label for="in-desc">Project description <span class="req" aria-hidden="true">*</span></label>
-        <textarea id="in-desc" name="description" rows="5" maxlength="5000" required aria-describedby="in-desc-hint"></textarea>
-        <p class="field__hint" id="in-desc-hint">What should it do, and for whom? At least 30 characters.</p>
-        <p class="field__err" id="err-in-description" data-err="description"></p>
-      </div>
-      <div class="field">
-        <label for="in-features">Required features <span class="opt">optional</span></label>
-        <textarea id="in-features" name="features" rows="3" maxlength="3000" placeholder="One per line, for example: online booking, admin dashboard, payments"></textarea>
-        <p class="field__err" id="err-in-features" data-err="features"></p>
-      </div>
-      <div class="form__row">
-        <div class="field">
-          <label for="in-budget">Estimated budget <span class="req" aria-hidden="true">*</span></label>
-          <select id="in-budget" name="budget" required>
-            <option value="">Choose a range</option>
-            {% for v, label in budgets %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
-          </select>
-          <p class="field__err" id="err-in-budget" data-err="budget"></p>
-        </div>
-        <div class="field">
-          <label for="in-timeline">Expected timeline <span class="req" aria-hidden="true">*</span></label>
-          <select id="in-timeline" name="timeline" required>
-            <option value="">Choose one</option>
-            {% for v, label in timelines %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
-          </select>
-          <p class="field__err" id="err-in-timeline" data-err="timeline"></p>
-        </div>
-      </div>
-      <div class="field">
-        <label for="in-extra">Additional information <span class="opt">optional</span></label>
-        <textarea id="in-extra" name="additional" rows="3" maxlength="2000" placeholder="Links, an existing site, deadlines, anything else"></textarea>
-        <p class="field__err" id="err-in-additional" data-err="additional"></p>
-      </div>
-      <div class="hp" aria-hidden="true"><label for="in-website">Website</label><input id="in-website" name="website" tabindex="-1" autocomplete="off"></div>
-      <input type="hidden" name="elapsed" value="" data-elapsed>
-      <div class="form__foot">
-        <button class="btn btn--solid" type="submit" data-submit>{% icon "send" 16 %}<span data-submit-label>Send project details</span></button>
-        <p class="form__status" data-form-status role="status" aria-live="polite"></p>
-      </div>
-      <p class="form__note"><span class="req" aria-hidden="true">*</span> Required. Your details are used only to reply about your project.</p>
-    </form>
+    </header>
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+    <ul class="fl-cards" data-fl-slot="projects">
+      {% for p in projects %}{% include "portfolio/partials/freelance_project.html" %}{% endfor %}
+      {# Fills the end of the last row; site script hides it when the row is already full. #}
+      <li class="fl-card fl-card--yours" data-yours>
+        <p class="fl-card__name">Your project <em>could be next.</em></p>
+        <a class="btn" href="#start">Start a Project {% icon "arrow-right" 16 %}</a>
+      </li>
+    </ul>
   </div>
 </section>
 
-{# ============================== CLOSING CTA ============================== #}
-<section class="fl-close" aria-labelledby="close-title">
+{# ============================== PROCESS ============================== #}
+<section id="process" class="fl-section band" aria-labelledby="process-title">
   <div class="shell">
-    <h2 id="close-title" class="fl-close__title">Have an idea? Let's build something <em>meaningful</em> together.</h2>
-    <div class="btn-row">
-      <a class="btn btn--solid fl-close__btn" href="#start">Start Your Project {% icon "arrow-right" 16 %}</a>
-      <a class="btn fl-close__btn--line" href="mailto:{{ CONTACT.email }}">{% icon "mail" 16 %} Send Me an Email</a>
+    <header class="fl-head reveal">
+      <h2 id="process-title">How <em>I work</em></h2>
+    </header>
+    <ol class="fl-steps">
+      {% for title, body in process %}
+      <li class="fl-step reveal" style="--i:{{ forloop.counter0 }}">
+        <span class="fl-step__n" aria-hidden="true">0{{ forloop.counter }}</span>
+        <h3>{{ title }}</h3>
+        <p>{{ body }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{# ============================== WHY + STACK ============================== #}
+<section id="why" class="fl-section" aria-labelledby="why-title">
+  <div class="shell">
+    <header class="fl-head reveal">
+      <h2 id="why-title">Why work <em>with me</em></h2>
+    </header>
+    <ul class="fl-why">
+      {% for title, body in why %}<li class="reveal" style="--i:{{ forloop.counter0 }}"><h3>{{ title }}</h3><p>{{ body }}</p></li>{% endfor %}
+    </ul>
+    <div id="stack" class="fl-stack" role="group" aria-labelledby="stack-title">
+      <h2 id="stack-title">Technologies <em>I use</em></h2>
+      <dl>
+        {% for label, items in stack %}<div class="reveal" style="--i:{{ forloop.counter0 }}"><dt>{{ label }}</dt><dd><ul class="fl-tags fl-tags--lg">{% for t in items %}<li>{{ t }}</li>{% endfor %}</ul></dd></div>{% endfor %}
+      </dl>
     </div>
-    <p class="fl-close__mail">{{ CONTACT.email }}</p>
+  </div>
+</section>
+
+{# ============================== REVIEWS ============================== #}
+<section id="reviews" class="fl-reviews section--paper" aria-labelledby="reviews-title">
+  <div class="shell">
+    <p class="fl-banner" role="status" data-review-banner hidden></p>
+    <div class="fl-reviews__head">
+      <div data-fl-slot="review-summary">
+        <h2 id="reviews-title">Worked with me?</h2>
+        <p>Tell others how it went. I publish reviews once the email address is confirmed.</p>
+      </div>
+      <a class="btn" href="#rate" data-dialog-open="rate" aria-haspopup="dialog">Leave a Review</a>
+    </div>
+    <ul class="fl-quotes" data-fl-slot="reviews"></ul>
+  </div>
+  <dialog class="fl-dialog fl-dialog--dark" id="rate" aria-labelledby="rate-title">
+    <form method="dialog"><button class="fl-dialog__close" aria-label="Close">{% icon "close" 20 %}</button></form>
+    <h2 id="rate-title">Rate your experience</h2>
+    {% include "portfolio/partials/freelance_review_form.html" %}
+  </dialog>
+</section>
+
+{# ============================== START A PROJECT ============================== #}
+<section id="start" class="fl-start" aria-labelledby="start-title">
+  <div class="shell fl-start__grid">
+    <div class="fl-start__intro">
+      <h2 id="start-title">Have a Project <em>in Mind?</em></h2>
+      <p>Tell me about your idea. Let's discuss how I can help bring it to life.</p>
+      <div class="btn-row">
+        <button class="btn btn--solid" type="button" data-start-open aria-expanded="false" aria-controls="start-form" hidden>Start a Project {% icon "arrow-right" 16 %}</button>
+        <a class="btn" href="mailto:{{ CONTACT.email }}">{% icon "mail" 16 %}Email Me</a>
+      </div>
+      <p class="fl-start__mail">{{ CONTACT.email }}</p>
+    </div>
+    {# Open without JavaScript; the site script collapses it until someone asks for it. #}
+    <div class="fl-start__form" id="start-form" data-start-form>
+      {% include "portfolio/partials/freelance_inquiry.html" %}
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -9,7 +9,7 @@ import { onRequestGet as verify } from "../functions/api/freelance/verify.js";
 import { onRequest as admin } from "../functions/api/freelance/admin/[[path]].js";
 import { onRequestGet as media } from "../functions/api/freelance/media/[id].js";
 import { reviewStats, sanitizeCatalog } from "../functions-lib/freelance.js";
-import { renderProjects, renderReviewSummary } from "../functions-lib/render.js";
+import { renderProjects, renderReviews, renderReviewSummary, renderServices } from "../functions-lib/render.js";
 
 const ORIGIN = "https://example.pages.dev";
 const OWNER = "mdnahiduzzamandipu@gmail.com";
@@ -327,11 +327,38 @@ test("ratings: average and distribution", () => {
   assert.equal(s.average, 4.7);
   assert.deepEqual(s.distribution, { 5: 2, 4: 1, 3: 0, 2: 0, 1: 0 });
   assert.match(renderReviewSummary([{ rating: 5 }, { rating: 4 }]), /4\.5/);
-  assert.match(renderReviewSummary([]), /No reviews published yet/);
+  assert.match(renderReviewSummary([]), /Worked with me\?/);
+  assert.ok(!renderReviewSummary([]).includes("★"), "no empty stars without reviews");
 });
 
 test("rendering escapes admin-entered text", () => {
   const html = renderProjects([{ slug: "x", name: "<img src=x onerror=alert(1)>", group: "personal", status: "completed", overview: "ok", images: [] }]);
   assert.ok(!html.includes("<img src=x"));
   assert.ok(html.includes("&lt;img"));
+});
+
+test("project cards: badge, case study link or details window, long text clipped", () => {
+  const base = { group: "ongoing", status: "active", kind: "Product", stack: ["a", "b", "c", "d", "e"], images: [] };
+  const html = renderProjects([
+    { ...base, slug: "one", name: "One", overview: "x".repeat(400), case_study: "/work/one/" },
+    { ...base, slug: "two", name: "Two", overview: "Long", brief: "Short", features: ["<b>f</b>"] },
+    { ...base, slug: "gone", name: "Gone", overview: "", visible: false },
+  ]);
+  assert.match(html, /fl-status--ongoing">Ongoing</);
+  assert.match(html, /href="\/work\/one\/">Case Study/);
+  assert.ok(!html.includes('id="details-one"'));
+  assert.match(html, /data-dialog-open="details-two"/);
+  assert.match(html, /<dialog class="fl-dialog" id="details-two"/);
+  assert.match(html, /fl-card__brief">Short</);
+  assert.ok(!html.includes("x".repeat(171)));
+  assert.ok(html.includes("&lt;b&gt;f"));
+  assert.ok(!html.includes("Gone") && !html.includes("<li>e</li>"));
+});
+
+test("reviews and services: escaped, verified badge only when confirmed", () => {
+  const r = { rating: 5, name: "A", title: "<i>t</i>", body: "ok", service: "Website", created: "2026-12-30T00:00:00Z" };
+  assert.ok(!renderReviews([r]).includes("Verified client"));
+  assert.ok(renderReviews([{ ...r, verified_client: true }]).includes("Verified client"));
+  assert.ok(!renderReviews([r]).includes("<i>"));
+  assert.match(renderServices([{ slug: "ml", title: "ML", summary: "s", tech: [] }]), /data-project-type="ml">Discuss Project/);
 });

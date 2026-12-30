@@ -1,0 +1,6 @@
+{# Mirrors renderScope() in functions-lib/render.js — keep in step. #}
+{% if s.offers or s.delivers %}<div class="fl-scope__row">
+  <h3>{{ s.title }}</h3>
+  <p>{{ s.offers|join:", " }}</p>
+  {% if s.delivers %}<ul>{% for d in s.delivers %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+</div>{% endif %}

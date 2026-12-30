@@ -1,0 +1,53 @@
+{% load portfolio_tags %}{# Fields and limits match functions/api/freelance/review.js. #}
+<form class="form fl-form" method="post" action="/api/freelance/review" data-fl-form="review" novalidate>
+        <fieldset class="fl-stars-input">
+          <legend>Overall rating <span class="req" aria-hidden="true">*</span></legend>
+          <div class="fl-stars-input__row">
+            {% for n in "54321" %}<input type="radio" id="r-{{ n }}" name="rating" value="{{ n }}" required><label for="r-{{ n }}" title="{{ n }} star{% if n != '1' %}s{% endif %}"><span aria-hidden="true">★</span><span class="sr-only">{{ n }} star{% if n != "1" %}s{% endif %}</span></label>{% endfor %}
+          </div>
+          <p class="field__err" id="err-rv-rating" data-err="rating"></p>
+        </fieldset>
+        <div class="form__row">
+          <div class="field">
+            <label for="rv-name">Your name <span class="req" aria-hidden="true">*</span></label>
+            <input id="rv-name" name="name" maxlength="80" autocomplete="name" required>
+            <p class="field__err" id="err-rv-name" data-err="name"></p>
+          </div>
+          <div class="field">
+            <label for="rv-email">Email address <span class="req" aria-hidden="true">*</span></label>
+            <input id="rv-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required aria-describedby="rv-email-hint">
+            <p class="field__hint" id="rv-email-hint">Used only to confirm the review. Never shown publicly.</p>
+            <p class="field__err" id="err-rv-email" data-err="email"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rv-service">What did I work on for you? <span class="req" aria-hidden="true">*</span></label>
+          <select id="rv-service" name="service" required>
+            <option value="">Choose one</option>
+            {% for s in review_services %}<option>{{ s }}</option>{% endfor %}
+          </select>
+          <p class="field__err" id="err-rv-service" data-err="service"></p>
+        </div>
+        <div class="field">
+          <label for="rv-title">Review title <span class="req" aria-hidden="true">*</span></label>
+          <input id="rv-title" name="title" maxlength="100" required>
+          <p class="field__err" id="err-rv-title" data-err="title"></p>
+        </div>
+        <div class="field">
+          <label for="rv-body">Your feedback <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="rv-body" name="body" rows="5" maxlength="2000" required aria-describedby="rv-body-hint"></textarea>
+          <p class="field__hint" id="rv-body-hint">At least 30 characters. What was the project, and how did it go?</p>
+          <p class="field__err" id="err-rv-body" data-err="body"></p>
+        </div>
+        <div class="field">
+          <label for="rv-info">Project details <span class="opt">optional</span></label>
+          <input id="rv-info" name="project_info" maxlength="300" placeholder="For example: company website, March 2027">
+          <p class="field__err" id="err-rv-project_info" data-err="project_info"></p>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="rv-website">Website</label><input id="rv-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <input type="hidden" name="elapsed" value="" data-elapsed>
+        <div class="form__foot">
+          <button class="btn btn--solid" type="submit" data-submit><span data-submit-label>Submit review</span></button>
+          <p class="form__status" data-form-status role="status" aria-live="polite"></p>
+        </div>
+      </form>

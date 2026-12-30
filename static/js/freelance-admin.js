@@ -230,6 +230,7 @@
       input("kind", "Where it came from", p.kind) + input("client", "Client (only if confirmed & permitted)", p.client) +
       input("year", "Year", p.year) + input("timeline", "Timeline", p.timeline) +
       input("progress", "Progress (only real data)", p.progress) + input("expected", "Expected completion (only if confirmed)", p.expected) +
+      input("brief", "Card description (one or two sentences, up to 170 characters)", p.brief || "", true) +
       area("overview", "Overview", p.overview) +
       area("objectives", "Objectives", arr(p.objectives), "one per line") + area("problems", "Problems solved", arr(p.problems), "one per line") +
       area("features", "Features developed / already built", arr(p.features), "one per line") +
@@ -250,7 +251,7 @@
   function serviceFields(s, i) {
     return '<fieldset data-item="' + i + '"><legend>' + esc(s.title || "New service") + "</legend>" +
       input("title", "Title", s.title) + input("slug", "Slug (matches the inquiry project type)", s.slug) +
-      area("summary", "Description", s.summary) +
+      area("summary", "Card description (keep it to two lines)", s.summary) +
       area("offers", "What I build", arr(s.offers), "one per line") + area("delivers", "What you receive", arr(s.delivers), "one per line") +
       input("tech", "Technologies", (s.tech || []).join(", "), true) + input("cta", "Button text", s.cta) +
       '<div class="fla__row">' + check("visible", "Show on the page", s.visible !== false) +

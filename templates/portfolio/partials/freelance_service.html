@@ -1,16 +1,8 @@
 {% load portfolio_tags %}{# Mirrors renderService() in functions-lib/render.js — keep in step. #}
 <li class="fl-svc" id="service-{{ s.slug }}">
-  <p class="fl-svc__num" aria-hidden="true">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</p>
-  <div class="fl-svc__head">
-    <h3 class="fl-svc__title">{{ s.title }}</h3>
-    <p class="fl-svc__sum">{{ s.summary }}</p>
-  </div>
-  <div class="fl-svc__cols">
-    {% if s.offers %}<div><p class="fl-label">What I build</p><ul class="fl-list">{% for o in s.offers %}<li>{{ o }}</li>{% endfor %}</ul></div>{% endif %}
-    {% if s.delivers %}<div><p class="fl-label">What you receive</p><ul class="fl-list fl-list--tick">{% for o in s.delivers %}<li>{{ o }}</li>{% endfor %}</ul></div>{% endif %}
-  </div>
-  <div class="fl-svc__foot">
-    {% if s.tech %}<p class="fl-svc__tech"><span class="fl-label">Tools</span> {{ s.tech|join:" · " }}</p>{% endif %}
-    <a class="fl-link" href="#start" data-project-type="{{ s.slug }}">{{ s.cta|default:"Discuss this service" }} {% icon "arrow-right" 14 %}</a>
-  </div>
+  <span class="fl-svc__icon">{% icon s.icon 22 %}</span>
+  <h3 class="fl-svc__title">{{ s.title }}</h3>
+  <p class="fl-svc__sum">{{ s.summary }}</p>
+  {% if s.tech %}<ul class="fl-tags">{% for t in s.tech|slice:":4" %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+  <a class="fl-link fl-svc__cta" href="#start" data-project-type="{{ s.slug }}">{{ s.cta|default:"Discuss Project" }}<span class="sr-only">: {{ s.title }}</span> {% icon "arrow-right" 14 %}</a>
 </li>

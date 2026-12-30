@@ -1164,16 +1164,48 @@ class FreelancingTests(Base):
         r = self.client.get(reverse("portfolio:freelancing"))
         self.assertEqual(r.status_code, 200)
         html = r.content.decode()
-        self.assertIn("Turning Ideas Into <em>Powerful</em> Digital Products.", html)
+        self.assertIn("Let's Build Something <em>Meaningful.</em>", html)
+        self.assertRegex(html, r'<img src="[^"]+" width="720" height="900" alt="[^"]*MD Nahiduzzaman Dipu')
         for anchor in ("services", "projects", "process", "stack", "why", "reviews", "start"):
             self.assertIn(f'id="{anchor}"', html)
-        for label in ("Start a Project", "Explore My Work", "Contact Me", "Start Your Project", "Send Me an Email"):
+        for label in ("Start a Project", "View My Work", "Discuss Project", "Leave a Review", "Email Me",
+                      "Have a Project <em>in Mind?</em>"):
             self.assertIn(label, html)
         self.assertIn('action="/api/freelance/inquiry"', html)
         self.assertIn('action="/api/freelance/review"', html)
         self.assertIn('data-fl-slot="reviews"', html)
         self.assertIn('"@type": "ProfessionalService"', html)
         self.assertNotIn("Vision Lab", html)
+
+    def test_project_cards_have_a_picture_a_badge_and_a_way_in(self):
+        import re
+        from . import freelance
+        html = self.client.get(reverse("portfolio:freelancing")).content.decode()
+        cards = dict(re.findall(r'<li class="fl-card" id="project-([a-z-]+)" data-group="([a-z]+)"', html))
+        self.assertEqual(cards, {
+            "pos-odelltech": "completed", "pothpradarshak": "completed", "turfbari": "ongoing", "addaplay": "ongoing",
+            "citizencare": "personal", "meal-management": "personal", "jersportss": "personal"})
+        for p in freelance.cards(freelance.projects()):
+            self.assertTrue(p["images"], p["slug"])
+            self.assertLessEqual(len(p["brief"]), 170, p["slug"])
+            self.assertTrue(p["case_study"] or f'id="details-{p["slug"]}"' in html, p["slug"])
+            if p["case_study"]:
+                self.assertEqual(self.client.get(p["case_study"]).status_code, 200, p["case_study"])
+        for value in ("all", "completed", "ongoing", "personal"):
+            self.assertIn(f'data-filter="{value}"', html)
+
+    def test_inquiry_form_keeps_every_field_the_function_reads(self):
+        html = self.client.get(reverse("portfolio:freelancing")).content.decode()
+        for name in ("name", "email", "company", "project_type", "description", "features", "budget", "timeline",
+                     "additional", "website", "elapsed"):
+            self.assertIn(f'name="{name}"', html)
+        self.assertIn('<option value="discuss" selected>', html)
+        self.assertIn('<option value="flexible" selected>', html)
+
+    def test_no_review_placeholders_without_reviews(self):
+        html = self.client.get(reverse("portfolio:freelancing")).content.decode()
+        self.assertNotIn("No reviews published yet", html)
+        self.assertIn('<ul class="fl-quotes" data-fl-slot="reviews"></ul>', html)
 
     def test_nav_links_to_freelancing_and_marks_it_current(self):
         home = self.client.get(reverse("portfolio:home")).content.decode()
