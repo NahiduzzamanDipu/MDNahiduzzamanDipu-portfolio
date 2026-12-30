@@ -28,7 +28,22 @@ Cloudflare → Workers & Pages → **mdnahiduzzaman-dipu** → Settings → **Va
 |---|---|
 | `RESEND_API_KEY` (secret, required) | API key from the Resend account registered to `mdnahiduzzamandipu@gmail.com`. Resend's default sender only delivers to that account's own address. |
 | `CONTACT_TO` (optional) | defaults to `mdnahiduzzamandipu@gmail.com` |
+| `CONTACT_FROM` (optional) | sender; defaults to `Portfolio Contact <onboarding@resend.dev>`. Set it only after verifying your own domain in Resend. |
 | `TURNSTILE_SECRET_KEY` (optional) | spam protection; pair with `TURNSTILE_SITE_KEY` in `.env` |
+| `CONTACT_RATE_LIMIT` (KV binding, in `wrangler.toml`) | per-IP limit (5 messages / 10 min) and duplicate blocking (same email + subject + message within 10 min) |
+
+Set the key from a terminal (it prompts for the value, so it never lands in a file or shell history):
+
+```powershell
+npx wrangler pages secret put RESEND_API_KEY --project-name mdnahiduzzaman-dipu
+```
+
+How the contact form works (`functions/api/contact.js`):
+- Each valid message is emailed to `CONTACT_TO` with the subject `New Portfolio Inquiry — <name>`, an HTML body and a plain-text copy. Both list every field, the submission time (Dhaka and UTC), page, country and browser. Reply-To is the visitor's address.
+- Checked on the server, whatever the browser did: required fields, lengths, email format, opportunity type, same-origin request, body size. Control characters and line breaks are removed from one-line fields, so a field can't add email headers.
+- Spam: a hidden honeypot field and a minimum fill time. Trapped posts get a normal-looking reply and nothing is sent.
+- The visitor sees "sent" only after Resend accepts the email. If delivery fails, the form keeps their text and offers to open their own email app with it.
+- Tests: `node --test tests/` (Resend mocked).
 
 A failed test or a broken link stops the workflow before deploying, so the live site is never replaced by a broken build.
 

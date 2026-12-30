@@ -249,13 +249,15 @@
       if (input) input.addEventListener("blur", function () { if (input.value) setError(name, rules[name](input.value.trim())); });
     });
 
+    var sending = false;
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      if (sending) return;  // one request at a time: no double sends from a double click or Enter
       setStatus("", "");
       var first = validate();
       if (first) { first.focus(); setStatus("err", "Please fix the highlighted fields."); return; }
       if (elapsedField) elapsedField.value = String(Date.now() - openedAt);
-      submit.disabled = true; form.setAttribute("aria-busy", "true"); submitLabel.textContent = "Sending…";
+      sending = true; submit.disabled = true; form.setAttribute("aria-busy", "true"); submitLabel.textContent = "Sending…";
       var headers = { Accept: "application/json" };
       if (csrf) headers["X-CSRFToken"] = csrf;
       fetch(form.action, { method: "POST", body: new FormData(form), headers: headers })
@@ -276,13 +278,13 @@
           });
           if (focus && focus.focus) focus.focus();
           setStatus("err", data.message || ("The message couldn't be sent. Please email " + SITE.email + " directly."));
-          if (!focus) offerEmail();  // a delivery problem, not a field to fix
+          if (!focus && !data.duplicate) offerEmail();  // a delivery problem, not a field to fix
         })
         .catch(function () {
           setStatus("err", "Couldn't reach the server. Please email " + SITE.email + " directly.");
           offerEmail();
         })
-        .finally(function () { submit.disabled = false; form.removeAttribute("aria-busy"); submitLabel.textContent = "Send message"; });
+        .finally(function () { sending = false; submit.disabled = false; form.removeAttribute("aria-busy"); submitLabel.textContent = "Send message"; });
     });
   }
 

@@ -47,7 +47,13 @@ test("valid message is sent to Gmail with reply-to set to the visitor", async ()
   const sent = JSON.parse(calls[0].init.body);
   assert.deepEqual(sent.to, ["mdnahiduzzamandipu@gmail.com"]);
   assert.equal(sent.reply_to, "jane@example.com");
-  assert.equal(sent.subject, "[Portfolio] Job Opportunity: Junior Django role");
+  assert.equal(sent.subject, "New Portfolio Inquiry — Jane Recruiter");
+  assert.match(calls[0].init.headers["Idempotency-Key"], /^contact-[0-9a-f]{40}$/);
+  for (const v of ["Jane Recruiter", "jane@example.com", "Job Opportunity", "Acme Ltd", "Junior Django role", "we have an opening"]) {
+    assert.ok(sent.text.includes(v), `text has ${v}`);
+    assert.ok(sent.html.includes(v), `html has ${v}`);
+  }
+  assert.match(sent.text, /Submitted:\s+\w{3}, \d+ \w+ 20\d\d.*UTC\+6.*Z/);
   assert.match(sent.text, /Company:\s+Acme Ltd/);
   assert.match(sent.text, /we have an opening/);
 });
@@ -130,7 +136,7 @@ test("rate limit: sixth message in the window is refused when KV is bound", asyn
   const store = new Map();
   const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
   const env = { RESEND_API_KEY: "k", CONTACT_RATE_LIMIT: kv };
-  for (let i = 0; i < 5; i++) assert.equal((await post(good, { env, headers: { "CF-Connecting-IP": "1.2.3.4" } })).status, 200);
+  for (let i = 0; i < 5; i++) assert.equal((await post({ ...good, message: good.message + " #" + i }, { env, headers: { "CF-Connecting-IP": "1.2.3.4" } })).status, 200);
   assert.equal((await post(good, { env, headers: { "CF-Connecting-IP": "1.2.3.4" } })).status, 429);
 });
 
@@ -139,4 +145,35 @@ test("Turnstile is enforced when its secret is configured", async () => {
   assert.equal((await post(good, { env })).status, 400);  // no token
   const ok = await post({ ...good, "cf-turnstile-response": "token" }, { env });
   assert.equal(ok.status, 200);
+});
+
+test("an identical resubmission is refused as a duplicate (409) and sends once", async () => {
+  const store = new Map();
+  const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  const env = { RESEND_API_KEY: "k", CONTACT_RATE_LIMIT: kv };
+  assert.equal((await post(good, { env })).status, 200);
+  const again = await post(good, { env });
+  assert.equal(again.status, 409);
+  assert.equal((await again.json()).duplicate, true);
+  assert.equal(calls.length, 1);
+});
+
+test("a failed delivery is not remembered, so the visitor can retry", async () => {
+  const store = new Map();
+  const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  const env = { RESEND_API_KEY: "k", CONTACT_RATE_LIMIT: kv };
+  globalThis.fetch = async () => new Response("down", { status: 500 });
+  assert.equal((await post(good, { env })).status, 502);
+  globalThis.fetch = async () => new Response("{}", { status: 200 });
+  assert.equal((await post(good, { env })).status, 200);
+});
+
+test("an Origin of 'null' is refused instead of crashing", async () => {
+  const r = await post(good, { headers: { Origin: "null" } });
+  assert.equal(r.status, 403);
+});
+
+test("empty company still shows in the email as a dash", async () => {
+  await post({ ...good, company: "" });
+  assert.match(JSON.parse(calls[0].init.body).text, /Company:\s+—/);
 });

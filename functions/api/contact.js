@@ -9,6 +9,7 @@
  *   CONTACT_FROM          optional  — sender, default "Portfolio Contact <onboarding@resend.dev>"
  *   TURNSTILE_SECRET_KEY  optional  — enables Cloudflare Turnstile verification
  *   CONTACT_RATE_LIMIT    optional  — KV namespace binding; enables 5 messages / 10 min per IP
+ *                                     and blocks identical resubmissions for 10 min
  *
  * Validation rules match portfolio/forms.py.
  */
@@ -93,29 +94,80 @@ async function turnstileOk(env, token, ip) {
   return out.success === true;
 }
 
-function compose(d) {
+/** Same text + email within the window counts as a duplicate (double click, resubmit, refresh). */
+async function fingerprint(d) {
+  const bytes = new TextEncoder().encode(`${d.email}\n${d.subject}\n${d.message}`);
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
+}
+
+function formatWhen(date) {
+  const dhaka = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka", weekday: "short", day: "numeric", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(date);
+  return `${dhaka} (Dhaka, UTC+6) · ${date.toISOString().replace(/\.\d+Z$/, "Z")}`;
+}
+
+/** Builds the notification email: every submitted field, plus when and where it was sent from. */
+export function compose(d, meta = {}) {
   const label = OPPORTUNITIES[d.opportunity];
-  const lines = [
-    `New message from your portfolio contact form`,
+  const when = formatWhen(meta.date || new Date());
+  const fields = [
+    ["Full name", d.name],
+    ["Email", d.email],
+    ["Opportunity", label],
+    ["Company", d.company || "—"],
+    ["Subject", d.subject],
+  ];
+  const extra = [
+    ["Submitted", when],
+    ...(meta.page ? [["Page", meta.page]] : []),
+    ...(meta.country ? [["Country", meta.country]] : []),
+    ...(meta.userAgent ? [["Browser", meta.userAgent]] : []),
+  ];
+  const pad = (k) => `${k}:`.padEnd(13);
+  const text = [
+    `New portfolio inquiry`,
     ``,
-    `Name:        ${d.name}`,
-    `Email:       ${d.email}`,
-    `Opportunity: ${label}`,
-    d.company ? `Company:     ${d.company}` : null,
-    `Subject:     ${d.subject}`,
+    ...fields.map(([k, v]) => `${pad(k)}${v}`),
     ``,
+    `Message`,
+    `-------`,
     d.message,
     ``,
-    `— Reply to this email to answer ${d.name} directly.`,
-  ].filter((l) => l !== null);
-  const rows = [["Name", d.name], ["Email", d.email], ["Opportunity", label], ...(d.company ? [["Company", d.company]] : []), ["Subject", d.subject]];
-  const html =
-    `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.55;color:#111">` +
-    `<p style="color:#666;margin:0 0 12px">New message from your portfolio contact form</p>` +
-    `<table style="border-collapse:collapse;margin-bottom:16px">` +
-    rows.map(([k, v]) => `<tr><td style="padding:2px 16px 2px 0;color:#666">${k}</td><td>${escapeHtml(v)}</td></tr>`).join("") +
-    `</table><div style="white-space:pre-wrap;border-left:3px solid #ff6a33;padding-left:12px">${escapeHtml(d.message)}</div></div>`;
-  return { subject: `[Portfolio] ${label}: ${d.subject}`.slice(0, 200), text: lines.join("\n"), html };
+    ...extra.map(([k, v]) => `${pad(k)}${v}`),
+    ``,
+    `Reply to this email to answer ${d.name} directly (${d.email}).`,
+  ].join("\n");
+
+  const reply = `mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent(`Re: ${d.subject}`)}`;
+  const row = ([k, v], small) =>
+    `<tr><td style="padding:7px 18px 7px 0;color:#6B6158;font-size:${small ? 12 : 13}px;white-space:nowrap;vertical-align:top">${k}</td>` +
+    `<td style="padding:7px 0;color:#1C1714;font-size:${small ? 12 : 15}px;word-break:break-word">${k === "Email" ? `<a href="mailto:${escapeHtml(v)}" style="color:#5E1A26">${escapeHtml(v)}</a>` : escapeHtml(v)}</td></tr>`;
+  const html = `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#F5F0E6">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FBF8F2;border:1px solid #E4DCCB;font-family:Georgia,'Times New Roman',serif">
+<tr><td style="padding:22px 28px;background:#1C1714;color:#F5F0E6">
+<div style="font:600 11px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#D9BC86">Portfolio · new inquiry</div>
+<div style="font-size:24px;line-height:1.25;margin-top:6px">${escapeHtml(d.name)}</div>
+<div style="font:14px/1.4 Arial,sans-serif;color:#D9BC86;margin-top:4px">${escapeHtml(label)}${d.company ? ` · ${escapeHtml(d.company)}` : ""}</div>
+</td></tr>
+<tr><td style="padding:22px 28px 6px;font-family:Arial,sans-serif">
+<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%">${fields.map((f) => row(f)).join("")}</table>
+</td></tr>
+<tr><td style="padding:10px 28px 4px">
+<div style="font:600 11px/1.4 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7A5D31;margin-bottom:8px">Message</div>
+<div style="white-space:pre-wrap;font:15px/1.6 Arial,sans-serif;color:#1C1714;border-left:3px solid #A8844E;padding:2px 0 2px 14px">${escapeHtml(d.message)}</div>
+</td></tr>
+<tr><td style="padding:22px 28px">
+<a href="${escapeHtml(reply)}" style="display:inline-block;background:#5E1A26;color:#FBF8F2;text-decoration:none;font:600 14px/1 Arial,sans-serif;padding:13px 20px">Reply to ${escapeHtml(d.name.split(" ")[0])}</a>
+<div style="font:12px/1.5 Arial,sans-serif;color:#6B6158;margin-top:8px">Or just press Reply: it goes to ${escapeHtml(d.email)}.</div>
+</td></tr>
+<tr><td style="padding:14px 28px 20px;border-top:1px solid #E4DCCB;font-family:Arial,sans-serif">
+<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${extra.map((f) => row(f, true)).join("")}</table>
+</td></tr>
+</table></body></html>`;
+  return { subject: `New Portfolio Inquiry — ${d.name}`.slice(0, 200), text, html };
 }
 
 export async function onRequest(context) {
@@ -127,8 +179,10 @@ export async function onRequest(context) {
 
   // Same-origin only: browsers always send Origin on a cross-site POST.
   const origin = request.headers.get("Origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) {
-    return json(403, { ok: false, message: "Forbidden." });
+  if (origin) {
+    let sameHost = false;
+    try { sameHost = new URL(origin).host === new URL(request.url).host; } catch { /* "null" or junk */ }
+    if (!sameHost) return json(403, { ok: false, message: "Forbidden." });
   }
 
   const length = parseInt(request.headers.get("Content-Length") || "0", 10);
@@ -168,12 +222,30 @@ export async function onRequest(context) {
     return json(503, { ok: false, message: `The form isn't connected yet. Please email ${to} directly.` });
   }
 
-  const mail = compose(data);
+  const kv = env.CONTACT_RATE_LIMIT;
+  const print = await fingerprint(data);
+  if (kv && (await kv.get(`sent:${print}`))) {
+    return json(409, { ok: false, duplicate: true, message: "This message was already sent a moment ago. No need to send it again." });
+  }
+
+  let page = "";
+  try { page = new URL(request.headers.get("Referer") || "").pathname; } catch { /* no referer */ }
+  const mail = compose(data, {
+    date: new Date(),
+    page: page ? `${new URL(request.url).host}${page}` : "",
+    country: request.cf?.country || "",
+    userAgent: oneLine(request.headers.get("User-Agent")).slice(0, 160),
+  });
   let response;
   try {
     response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        // Resend drops a repeat of the same key within 24 h, so a retried request can't send twice.
+        "Idempotency-Key": `contact-${print}`,
+      },
       body: JSON.stringify({ from: env.CONTACT_FROM || DEFAULT_FROM, to: [to], reply_to: data.email, ...mail }),
     });
   } catch (err) {
@@ -185,6 +257,7 @@ export async function onRequest(context) {
     return json(502, { ok: false, message: `Couldn't send right now. Please email ${to} directly.` });
   }
 
+  if (kv) await kv.put(`sent:${print}`, "1", { expirationTtl: RATE.windowSeconds });
   const first = data.name.split(" ")[0];
   return json(200, { ok: true, message: `Thanks, ${first} — your message has been sent. I'll reply to ${data.email} soon.` });
 }
