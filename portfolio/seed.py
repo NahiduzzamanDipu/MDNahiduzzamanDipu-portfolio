@@ -538,6 +538,10 @@ SKILL_GROUPS = [
       ("Computer Vision", "Ultralytics YOLO11, YOLOv8, YOLO-World"), ("PyTorch", ""), ("TensorFlow", ""),
       ("Scikit-learn", ""), ("YOLO object detection", "Ultralytics YOLO11, YOLOv8, YOLO-World"),
       ("NumPy", ""), ("Pandas", ""), ("GPU training (CUDA)", "CUDA")]),
+    ("marketing", "Digital Marketing",
+     "Getting the right people to a product: search, social and the visuals that carry it.",
+     [("SEO", ""), ("Social media marketing", ""), ("Meta Ads", ""), ("Adobe Photoshop", "Photoshop"),
+      ("Adobe Illustrator", "Illustrator")]),
     ("frontend", "Frontend",
      "Enough front end to ship a complete product, not just an API.",
      [("HTML", ""), ("CSS", "Tailwind CSS"), ("JavaScript", "Node.js, React"), ("React", ""), ("TypeScript", "")]),
@@ -554,6 +558,7 @@ SKILL_SOURCES = {
     "Pandas": "Machine Learning and Deep Learning training, Creative IT Institute",
     "Jupyter Notebook": "ML training and Kaggle notebooks",
     "Git": "Used across every repository",
+    "Social media marketing": "Digital Marketing and Graphics Design training, SR Dream IT (2023)",
 }
 
 EDUCATION = [

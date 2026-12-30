@@ -213,6 +213,8 @@ def home(request):
         "internship": internship,
         "experiences": experiences,
         "pillars": content["pillars"],
+        "disciplines": profile.DISCIPLINES,
+        "credentials": profile.CREDENTIALS,
         "career": content["careers"],
         "learning": content["learning"],
         "interests": content["interests"],
@@ -333,22 +335,6 @@ def image_sitemap(request):
     if portrait:
         image_url = _site(portrait) if portrait.startswith("/") else site_assets.absolute(portrait)
         home_images.append(image_url)
-    # These are the real photographs in the homepage's interactive vision
-    # showcase. Read their URLs from its data file so the sitemap stays aligned
-    # when images are added or removed from the UI.
-    from pathlib import Path
-    import re
-
-    vision_data = Path(settings.BASE_DIR) / "static" / "js" / "vision-lab-data.js"
-    try:
-        vision_source = vision_data.read_text(encoding="utf-8")
-    except OSError:
-        vision_source = ""
-    vision_images = [
-        site_assets.absolute(path.removeprefix("/static/"))
-        for path in re.findall(r'^\s*"?src"?:\s*[\"\'](/static/img/vision/[^\"\']+)', vision_source, re.MULTILINE)
-    ]
-    home_images.extend(vision_images)
     if home_images:
         pages.append((_site(reverse("portfolio:home")), home_images))
 

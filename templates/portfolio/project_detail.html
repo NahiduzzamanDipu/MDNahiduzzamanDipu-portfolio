@@ -49,6 +49,13 @@
       {% endif %}
     </header>
 
+    {% if project.cover_image %}
+      <figure class="case__cover">
+        <img src="{% img_src project.cover_image 'large' %}" srcset="{% srcset project.cover_image %}" sizes="(max-width: 1240px) 100vw, 1200px"
+             width="{{ project.cover_image.w }}" height="{{ project.cover_image.h }}" alt="{{ project.cover_image.alt }}" decoding="async" fetchpriority="high">
+      </figure>
+    {% endif %}
+
     <dl class="ledger ledger--case">
       <div><dt>Type</dt><dd>{{ project.get_kind_display }}</dd></div>
       <div><dt>Status</dt><dd><span class="pill {% if project.status == 'live' or project.status == 'in-progress' %}pill--live{% endif %}">{% if project.status == 'live' or project.status == 'in-progress' %}<i aria-hidden="true"></i>{% endif %}{{ project.get_status_display }}</span></dd></div>

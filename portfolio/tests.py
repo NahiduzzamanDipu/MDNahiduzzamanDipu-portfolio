@@ -600,10 +600,10 @@ class RedesignTests(Base):
         self.assertIn("<loc>https://example.pages.dev/work/pos-odelltech/</loc>", xml)
         self.assertIn("pos-odelltech/new-sale-1080", xml)
 
-    def test_image_sitemap_includes_vision_showcase_and_excludes_noindex_projects(self):
+    def test_image_sitemap_excludes_noindex_projects_and_the_retired_vision_lab(self):
         Project.objects.filter(slug="citizencare").update(noindex=True)
         xml = self.client.get("/image-sitemap.xml").content.decode()
-        self.assertIn("/static/img/vision/universal-plaza.webp", xml)
+        self.assertNotIn("/static/img/vision/", xml)
         self.assertNotIn("/work/citizencare/", xml)
         self.assertNotIn("citizencare/landing-1600", xml)
 

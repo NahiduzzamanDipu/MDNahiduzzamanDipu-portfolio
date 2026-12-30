@@ -23,7 +23,7 @@ IDENTITY = {
         "Computer Vision Engineer",
         "Backend Developer",
     ],
-    "headline": "Building practical software with Python, Django & AI.",
+    "headline": "Building practical software with Python, Django & AI, and helping people find it.",
     "tagline": "Python · Django · Machine Learning",  # short line under the name in the header
     "statement": (
         "I'm MD Nahiduzzaman Dipu, an early-career software developer and Computer Science graduate in Bangladesh. "
@@ -166,6 +166,40 @@ PILLARS = [
      "href": "turfbari"},
 ]
 
+# The short credential ribbon under the hero. Facts only, each one checkable on this site.
+CREDENTIALS = [
+    {"value": "B.Sc. CSE", "label": "Green University of Bangladesh"},
+    {"value": "Intern", "label": "Python/Django, O'dell Tech Ltd."},
+    {"value": "281", "label": "tests on the O'dell Tech POS"},
+    {"value": "0.837", "label": "mAP@50 on people, thesis model"},
+    {"value": "Founder", "label": "TurfBari, a live platform"},
+]
+
+# The three disciplines shown in the hero and the "Expertise" band. Every line of
+# "proof" must point at something a visitor can check: a certificate, a project
+# page or this site itself.
+DISCIPLINES = [
+    {"numeral": "I", "slug": "marketing", "title": "Digital Marketing", "role": "Digital Marketing Specialist",
+     "summary": "Getting the right people to a product, and giving them a reason to act.",
+     "capabilities": ["SEO: on-page and technical", "Social media marketing", "Meta Ads campaigns",
+                      "Visual content in Photoshop and Illustrator"],
+     "proof": "Trained at SR Dream IT (2023). The technical SEO on this site is my own work: structured data, "
+              "XML and image sitemaps, canonical URLs and share images.",
+     "href": "design-marketing", "link_label": "Design & marketing work"},
+    {"numeral": "II", "slug": "django", "title": "Python & Django", "role": "Python & Django Developer",
+     "summary": "Back-end systems that stay correct every time: with money, with stock, with permissions.",
+     "capabilities": ["Django and Django REST Framework", "FastAPI and Flask services",
+                      "Role-based access and database transactions", "MySQL, SQLite, Celery and Redis"],
+     "proof": "O'dell Tech point-of-sale system: 36 business requirements, 4 roles and 281 passing tests.",
+     "href": "pos-odelltech", "link_label": "POS case study"},
+    {"numeral": "III", "slug": "ml", "title": "Machine Learning & AI", "role": "Machine Learning Engineer",
+     "summary": "Training, evaluating and serving models, computer vision most of all.",
+     "capabilities": ["PyTorch, Ultralytics YOLO11 and YOLOv8", "Building and verifying datasets",
+                      "Per-class evaluation (mAP)", "Real-time inference applications"],
+     "proof": "PothPradarshak: mAP@50 of 0.837 on people, about 25 FPS on a laptop RTX 3050 Ti.",
+     "href": "pothpradarshak", "link_label": "PothPradarshak case study"},
+]
+
 # The roles you are applying for, in priority order. Shown in "Opportunities".
 CAREER = [
     {"title": "Junior Python Developer", "icon": "code",
@@ -199,11 +233,12 @@ LEARNING = [
 SECTIONS = [
     {"id": "top", "label": "Home", "num": "00"},
     {"id": "about", "label": "About", "num": "01"},
-    {"id": "skills", "label": "Skills", "num": "02"},
+    {"id": "expertise", "label": "Expertise", "num": "02"},
     {"id": "work", "label": "Projects", "num": "03"},
+    {"id": "skills", "label": "Skills", "num": "04"},
     {"id": "experience", "label": "Experience", "num": "05"},
     {"id": "education", "label": "Education", "num": "06"},
-    {"id": "contact", "label": "Contact", "num": "08"},
+    {"id": "contact", "label": "Contact", "num": "07"},
 ]
 
 # The honest case for hiring him, in third person, for the assistant.

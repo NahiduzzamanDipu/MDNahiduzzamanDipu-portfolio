@@ -30,27 +30,22 @@
   {% endblock %}
   {% if ANALYTICS.google_verification %}<meta name="google-site-verification" content="{{ ANALYTICS.google_verification }}">{% endif %}
   {% if ANALYTICS.bing_verification %}<meta name="msvalidate.01" content="{{ ANALYTICS.bing_verification }}">{% endif %}
-  <meta name="theme-color" content="#fefae0">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#F5F0E6">
+  <meta name="color-scheme" content="light dark">
   {% if not STATIC_BUILD %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
   <link rel="icon" href="{{ FAVICON_URL }}" sizes="any">
   <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png" sizes="256x256">
   <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  {# Fonts load without blocking the first paint: site.js switches media to "all"; system fonts show until then. #}
-  <link id="webfonts" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
-  {# Design system, in cascade order: tokens first, the density layer last. See css/01-tokens.css. #}
-  <link rel="stylesheet" href="{% static 'css/01-tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/02-base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/03-components.css' %}">
-  <link rel="stylesheet" href="{% static 'css/04-sections.css' %}">
-  <link rel="stylesheet" href="{% static 'css/05-pages.css' %}">
-  <link rel="stylesheet" href="{% static 'css/06-responsive.css' %}">
-  <link rel="stylesheet" href="{% static 'css/07-features.css' %}">
-  <link rel="stylesheet" href="{% static 'css/08-density.css' %}">
-  <link rel="stylesheet" href="{% static 'css/github.css' %}">
+  {# Fonts load without blocking the first paint: site.js switches media to "all"; Georgia and the system sans show until then. #}
+  <link id="webfonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" media="print">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  {# Atelier design system, in cascade order: system, frame, home, pages. #}
+  <link rel="stylesheet" href="{% static 'css/atelier-1-system.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atelier-2-frame.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atelier-3-home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atelier-4-pages.css' %}">
   <script>(function(){var d=document.documentElement;d.classList.remove("no-js");d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;}catch(e){}})();</script>
   {% if ANALYTICS.ga4 %}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ ANALYTICS.ga4 }}"></script>
@@ -65,32 +60,31 @@
   <header class="masthead" data-masthead>
     <div class="shell masthead__row">
       <a class="mark" href="{% url 'portfolio:home' %}" title="Home">
-        {% if SITE_LOGO %}<img class="mark__photo" src="{{ SITE_LOGO }}" width="40" height="40" alt="" aria-hidden="true" decoding="async">
-        {% elif PROFILE_PHOTO_HEADER %}<img class="mark__photo" src="{{ PROFILE_PHOTO_HEADER }}" width="40" height="40" alt="" aria-hidden="true" decoding="async">
+        {% if SITE_LOGO %}<img class="mark__photo" src="{{ SITE_LOGO }}" width="44" height="44" alt="" aria-hidden="true" decoding="async">
+        {% elif PROFILE_PHOTO_HEADER %}<img class="mark__photo" src="{{ PROFILE_PHOTO_HEADER }}" width="44" height="44" alt="" aria-hidden="true" decoding="async">
         {% else %}<span class="mark__box" aria-hidden="true">{{ IDENTITY.initials }}</span>{% endif %}
         <span class="mark__text">
           <strong>{{ IDENTITY.name }}</strong>
-          <span>{{ IDENTITY.tagline }}</span>
+          <span>Marketing · Python &amp; Django · Machine Learning</span>
         </span>
       </a>
 
       <nav class="nav" aria-label="Main" data-nav-root>
         <span class="nav__ind" data-nav-ind aria-hidden="true"></span>
-        {% for s in SECTIONS %}{% if s.id != "contact" and s.id not in HIDDEN_SECTION_IDS %}
+        {% for s in SECTIONS %}{% if s.id != "contact" and s.id != "top" and s.id not in HIDDEN_SECTION_IDS %}
           <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}" data-nav="{{ s.id }}">{{ s.label }}</a>
         {% endif %}{% endfor %}
-        <a href="{% url 'portfolio:github' %}" data-nav="github">GitHub stars</a>
       </nav>
 
       <div class="masthead__tools">
-        <a class="btn btn--sm btn--solid masthead__cta" href="{% url 'portfolio:home' %}#contact" data-nav="contact">Contact</a>
         {% if ASSISTANT_ENABLED %}
         <button class="tool tool--ask" type="button" data-ask-open aria-haspopup="dialog">
-          <span class="spark" aria-hidden="true"></span>Ask AI
+          <span class="spark" aria-hidden="true"></span><span>Ask AI</span>
         </button>
         {% endif %}
         <button class="tool tool--icon" type="button" data-theme-toggle aria-label="Switch between light and dark theme">{% icon "theme" %}</button>
-        <button class="tool tool--icon nav-toggle" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="drawer">{% icon "menu" 20 %}</button>
+        <a class="btn btn--sm btn--solid masthead__cta" href="{% url 'portfolio:home' %}#contact" data-nav="contact">Let's talk {% icon "arrow-right" 14 %}</a>
+        <button class="tool tool--menu" type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span class="tool__lines" aria-hidden="true"></span><span>Menu</span></button>
       </div>
     </div>
     <div class="progress" aria-hidden="true"><span data-progress></span></div>
@@ -98,24 +92,33 @@
 
   {% if ANNOUNCEMENT.enabled and ANNOUNCEMENT.text %}<aside class="announcement" role="status">{% if ANNOUNCEMENT.url %}<a href="{{ ANNOUNCEMENT.url }}" rel="noopener">{{ ANNOUNCEMENT.text }}</a>{% else %}{{ ANNOUNCEMENT.text }}{% endif %}</aside>{% endif %}
 
+  {# Tablets and phones: a full-screen menu sheet that opens under the masthead. #}
   <div class="drawer" id="drawer" data-drawer hidden>
-    <nav class="shell" aria-label="Mobile">
-      {% for s in SECTIONS %}{% if s.id not in HIDDEN_SECTION_IDS %}
-        <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}"><span>{{ s.num }}</span>{{ s.label }}</a>
-      {% endif %}{% endfor %}
-      <a href="{% url 'portfolio:github' %}"><span>GH</span>GitHub stars</a>
-      {% if CV.available %}
-        <a href="{{ CV.url }}" download><span>↓</span>Download CV (PDF)</a>
-      {% endif %}
-    </nav>
+    <div class="shell drawer__inner">
+      <nav class="drawer__nav" aria-label="Mobile">
+        {% for s in SECTIONS %}{% if s.id not in HIDDEN_SECTION_IDS %}
+          <a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}" style="--n:{{ forloop.counter0 }}"><span>{{ s.num }}</span>{{ s.label }}</a>
+        {% endif %}{% endfor %}
+        <a href="{% url 'portfolio:github' %}" style="--n:{{ SECTIONS|length }}"><span>GH</span>GitHub stars</a>
+      </nav>
+      <div class="drawer__foot">
+        <p class="eyebrow eyebrow--rule">Get in touch</p>
+        <a class="drawer__mail" href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a>
+        <div class="btn-row">
+          <a class="btn btn--solid" href="{% url 'portfolio:home' %}#contact">Let's talk</a>
+          {% if CV.available %}<a class="btn" href="{{ CV.url }}" download>{% icon "download" 16 %}Download CV</a>{% endif %}
+        </div>
+        <p class="drawer__profiles">{% for s in PROFILES %}<a class="link" href="{{ s.href }}" target="_blank" rel="noopener noreferrer me">{{ s.label }}</a>{% endfor %}</p>
+      </div>
+    </div>
   </div>
 
-  {# Phones only: an app-style tab bar for the sections people jump between most. #}
+  {# Phones only: a floating capsule for the places people jump to most. #}
   <nav class="tabbar" aria-label="Quick navigation">
     <a href="{% url 'portfolio:home' %}#top" data-nav="top">{% icon "layout" 20 %}<span>Home</span></a>
-    <a href="{% url 'portfolio:home' %}#work" data-nav="work">{% icon "code" 20 %}<span>Projects</span></a>
-    <a href="{% url 'portfolio:home' %}#skills" data-nav="skills">{% icon "cpu" 20 %}<span>Skills</span></a>
-    <a href="{% url 'portfolio:home' %}#experience" data-nav="experience">{% icon "briefcase" 20 %}<span>Experience</span></a>
+    <a href="{% url 'portfolio:home' %}#expertise" data-nav="expertise">{% icon "cpu" 20 %}<span>Expertise</span></a>
+    <a href="{% url 'portfolio:home' %}#work" data-nav="work">{% icon "code" 20 %}<span>Work</span></a>
+    <a href="{% url 'portfolio:home' %}#experience" data-nav="experience">{% icon "briefcase" 20 %}<span>Record</span></a>
     <a href="{% url 'portfolio:home' %}#contact" data-nav="contact">{% icon "mail" 20 %}<span>Contact</span></a>
   </nav>
 
@@ -129,16 +132,24 @@
   </main>
 
   <footer class="footer">
+    <span class="footer__mono" aria-hidden="true">{{ IDENTITY.initials }}</span>
     <div class="shell">
       <div class="footer__big">
-        <p class="eyebrow">Currently</p>
-        <p class="footer__line">{{ IDENTITY.availability.label }}. <a href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a></p>
+        <div>
+          <p class="footer__status"><i aria-hidden="true"></i>{{ IDENTITY.availability.label }}</p>
+          <p class="footer__line">Let's build something <em>considered.</em></p>
+          <a class="footer__mail link" href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a>
+        </div>
+        <a class="btn btn--solid" href="{% url 'portfolio:home' %}#contact">Start a conversation {% icon "arrow-right" 16 %}</a>
       </div>
       <div class="footer__grid">
-        <div>
-          <p class="eyebrow">Profiles</p>
-          <ul class="footer__links">
-            {% for s in SOCIALS %}<li><a href="{{ s.href }}" target="_blank" rel="noopener noreferrer me">{% icon s.id 16 %}{{ s.label }}</a></li>{% endfor %}
+        <div class="footer__id">
+          <span class="mark__box" aria-hidden="true">{{ IDENTITY.initials }}</span>
+          <strong>{{ IDENTITY.name }}</strong>
+          <ul class="footer__roles">
+            <li data-n="I.">Digital Marketing Specialist</li>
+            <li data-n="II.">Python &amp; Django Developer</li>
+            <li data-n="III.">Machine Learning Engineer</li>
           </ul>
         </div>
         <div>
@@ -150,13 +161,21 @@
           </ul>
         </div>
         <div>
+          <p class="eyebrow">Profiles</p>
+          <ul class="footer__links">
+            {% for s in SOCIALS %}<li><a href="{{ s.href }}" target="_blank" rel="noopener noreferrer me">{% icon s.id 16 %}{{ s.label }}</a></li>{% endfor %}
+            {% if CV.available %}<li><a href="{{ CV.url }}" download>{% icon "download" 16 %}CV (PDF)</a></li>{% endif %}
+          </ul>
+        </div>
+        <div>
           <p class="eyebrow">Colophon</p>
           <p class="footer__note">{{ FOOTER_TEXT|default:"Designed and written by me, built with Python and Django, and published as a static site. No trackers" }}{% if ANALYTICS.ga4 %} apart from Google Analytics{% endif %}. Local time in Bangladesh: <span data-clock>—</span></p>
         </div>
       </div>
       <div class="footer__base">
-        <span>{% if COPYRIGHT_TEXT %}{{ COPYRIGHT_TEXT }}{% else %}© {% now "Y" %} {{ IDENTITY.name }}{% endif %}</span>
+        <span>{% if COPYRIGHT_TEXT %}{{ COPYRIGHT_TEXT }}{% else %}© {% now "Y" %} {{ IDENTITY.name }}. All rights reserved.{% endif %}</span>
         <span>{{ SITE_HOST }}</span>
+        <a class="footer__top link" href="#top">Back to top ↑</a>
       </div>
     </div>
   </footer>

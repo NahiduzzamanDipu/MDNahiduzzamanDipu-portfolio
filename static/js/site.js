@@ -38,7 +38,7 @@
     doc.dataset.theme = next;
     store(localStorage, "theme", next);
     var meta = $('meta[name="theme-color"]');
-    if (meta) meta.content = next === "light" ? "#fefae0" : "#202a13";
+    if (meta) meta.content = next === "light" ? "#F5F0E6" : "#16110F";
   }
   $$("[data-theme-toggle]").forEach(function (b) { b.addEventListener("click", toggleTheme); });
 
@@ -93,12 +93,19 @@
   function setDrawer(open) {
     if (!drawer) return;
     drawer.hidden = !open;
+    doc.classList.toggle("menu-open", open);
     menuBtn.setAttribute("aria-expanded", String(open));
     menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    var label = menuBtn.querySelector("span:last-child");
+    if (label) label.textContent = open ? "Close" : "Menu";
   }
   if (drawer && menuBtn) {
     menuBtn.addEventListener("click", function () { setDrawer(drawer.hidden); });
     $$("a", drawer).forEach(function (a) { a.addEventListener("click", function () { setDrawer(false); }); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !drawer.hidden) { setDrawer(false); menuBtn.focus(); }
+    });
+    window.addEventListener("resize", function () { if (window.innerWidth > 1040 && !drawer.hidden) setDrawer(false); });
   }
 
   /* ---------------------------------------------------------- reveal on scroll (with stagger) */
@@ -493,7 +500,7 @@
   /* ---------------------------------------------------------- phones: swipe rows and "Read more" */
   var phone = window.matchMedia("(max-width: 600px)");
   function onPhoneChange(fn) { if (phone.addEventListener) phone.addEventListener("change", fn); else phone.addListener(fn); }
-  var rowSelector = ".features, .pillars__grid, .caps, .roles, .learn, .timeline--grid, .gh-grid, .pipeline, .creds";
+  var rowSelector = ".ribbon__list";
   function labelRows() {
     $$(rowSelector).forEach(function (row) {
       if (row.dataset.swipeReady) return;
