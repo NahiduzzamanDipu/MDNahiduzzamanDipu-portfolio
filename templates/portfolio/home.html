@@ -13,20 +13,20 @@
 <section id="top" class="hero" data-page-section="top" style="order:{{ SECTION_ORDER_MAP.top }}" aria-labelledby="hero-title" {% if "top" in HIDDEN_SECTION_IDS %}hidden{% endif %}>
   <div class="shell hero__grid">
     <div class="hero__copy">
-      <p class="hero__kicker" data-in style="--d:0"><span class="status-dot" aria-hidden="true"></span>{{ IDENTITY.availability.label }} <span class="hero__kicker-sep" aria-hidden="true">·</span> {{ CONTACT.location }}</p>
-      <h1 id="hero-title" class="hero__title" data-in style="--d:1">
+      <p class="hero__kicker"><span class="status-dot" aria-hidden="true"></span>{{ IDENTITY.availability.label }} <span class="hero__kicker-sep" aria-hidden="true">·</span> {{ CONTACT.location }}</p>
+      <h1 id="hero-title" class="hero__title">
         <span class="hero__name">{{ IDENTITY.name }}</span>
         <span class="hero__line">{{ IDENTITY.headline }}</span>
       </h1>
-      <p class="hero__lede" data-in style="--d:2">{{ IDENTITY.statement }}</p>
+      <p class="hero__lede">{{ IDENTITY.statement }}</p>
 
-      <ol class="roles" data-in style="--d:3" aria-label="Three disciplines">
+      <ol class="roles" aria-label="Three disciplines">
         {% for d in disciplines %}
           <li><a href="#exp-{{ d.slug }}"><span class="roles__n" aria-hidden="true">{{ d.numeral }}.</span><span>{{ d.role }}</span></a></li>
         {% endfor %}
       </ol>
 
-      <div class="hero__cta btn-row" data-in style="--d:4">
+      <div class="hero__cta btn-row">
         <a class="btn btn--solid" href="{{ IDENTITY.projects_cta_href|default:'#work' }}">{{ IDENTITY.projects_cta_label|default:'Explore my work' }} {% icon "arrow-right" 16 %}</a>
         <a class="btn" href="{{ IDENTITY.contact_cta_href|default:'#contact' }}">{{ IDENTITY.contact_cta_label|default:'Contact me' }}</a>
         {% if INTRO_VIDEO %}
@@ -35,7 +35,7 @@
              data-video-open data-video-src="{{ INTRO_VIDEO.embed }}" aria-haspopup="dialog"><span class="play-dot">{% icon "play" 12 %}</span>Watch intro</a>
         {% endif %}
       </div>
-      <p class="hero__aside" data-in style="--d:5">
+      <p class="hero__aside">
         {% if CV.available %}<a class="link link--arrow" href="{{ CV.url }}" download>{% icon "download" 15 %}Download CV (PDF)</a>{% else %}<a class="link link--arrow" href="{{ CV.request_href }}">{% icon "mail" 15 %}Request my CV</a>{% endif %}
         <span class="hero__profiles">
           {% for s in PROFILES %}<a class="link" href="{{ s.href }}" target="_blank" rel="noopener noreferrer me" aria-label="{{ s.label }} profile (opens in a new tab)">{{ s.label }}</a>{% endfor %}
@@ -43,7 +43,7 @@
       </p>
     </div>
 
-    <div class="portrait" data-in style="--d:2">
+    <div class="portrait">
       <figure class="portrait__arch">
         {% if PROFILE_PHOTO %}
           <img src="{{ PROFILE_PHOTO }}" width="720" height="900" alt="{{ PROFILE_PHOTO_ALT }}" decoding="async" fetchpriority="high">
