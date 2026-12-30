@@ -311,15 +311,37 @@ ul.fl-quotes { display: grid; gap: 10px; margin: 0; }
   .fl-step p { grid-column: 2; }
   .fl-why, .fl-stack dl { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .fl-why li { padding-top: 14px; }
-  .fl-reviews { padding: 56px 0; }
-  .fl-avg strong { font-size: 48px; }
-  .fl-avg__count { flex-basis: 100%; }
-  .fl-quote { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; }
-  .fl-quote__by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-  .fl-quote__name { flex-basis: 100%; }
-  .fl-quote__text h3 { font-size: 20px; }
-  .fl-rev__box { max-height: min(400px, 60vh); padding: 8px; }
-  .fl-rev__toggle, .fl-rev__card .btn { width: 100%; }
+  /* Reviews on phones: small type and tight cards; every control still has a 40px+ touch area. */
+  .fl-reviews { padding: 40px 0; }
+  .fl-reviews .fl-rev { gap: 20px; }
+  .fl-reviews h2 { font-size: 22px; line-height: 1.15; }
+  .fl-banner { margin-bottom: 18px; padding: 10px 14px; font-size: 13px; }
+  .fl-avg { align-items: center; gap: 2px 8px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
+  .fl-avg strong { font-size: 28px; line-height: 1; font-variant-numeric: lining-nums; }
+  .fl-avg__of { margin-right: 0; }
+  .fl-avg .fl-stars { font-size: 14px; letter-spacing: 1px; }
+  .fl-avg + .fl-quotes { margin-top: 12px; }
+  ul.fl-quotes { gap: 8px; }
+  .fl-quote { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 14px; }
+  .fl-quote__by { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; font-size: 11px; line-height: 1.4; }
+  .fl-quote__name { font-size: 13.5px; line-height: 1.35; }
+  .fl-quote__by time { grid-area: 1 / 2; justify-self: end; white-space: nowrap; }
+  .fl-quote__rating { grid-area: 2 / 1; padding: 0; }
+  .fl-quote .fl-stars { font-size: 12px; letter-spacing: 1px; }
+  .fl-quote .fl-badge { grid-area: 2 / 2; justify-self: end; padding: 1px 8px 1px 6px; font-size: 10.5px; }
+  .fl-quote__text h3 { margin-bottom: 2px; font-size: 16px; }
+  .fl-quote__text p { font-size: 13px; line-height: 1.55; }
+  .js .fl-quote__text p[data-clamp]:not(.is-full) { -webkit-line-clamp: 2; line-clamp: 2; }
+  .fl-quote__more { position: relative; min-height: 0; margin-top: 4px; font-size: 12px; line-height: 1.5; }
+  .fl-quote__more::after { content: ""; position: absolute; inset: -11px -14px; }
+  .fl-rev__toggle, .fl-rev__card .btn { min-height: 42px; padding: 0 18px; font-size: 13px; }
+  .fl-rev__toggle { margin-top: 10px; }
+  .fl-rev__box { max-height: 330px; margin-top: 10px; padding: 8px; }
+  .fl-rev__empty { margin-top: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.55; }
+  .fl-rev__none { margin-bottom: 2px; font-size: 17px; }
+  .fl-reviews .fl-rev__card { padding: 18px; }
+  .fl-reviews .fl-rev__card h2 { font-size: 21px; }
+  .fl-rev__card p { margin: 6px 0 14px; font-size: 13px; line-height: 1.55; }
   .fl-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); padding: 24px 20px; }
   .fl-start { padding: 68px 0 76px; }
   .fl-start__intro .btn { flex: 1 1 0; padding: 0 14px; }
