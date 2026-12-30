@@ -170,6 +170,21 @@ export function compose(d, meta = {}) {
   return { subject: `New Portfolio Inquiry — ${d.name}`.slice(0, 200), text, html };
 }
 
+/** Keeps a copy in the admin panel (D1). Never blocks or breaks the reply to the visitor. */
+async function saveMessage(env, request, d, emailed) {
+  if (!env.DB) return;
+  try {
+    let page = "";
+    try { page = new URL(request.headers.get("Referer") || "").pathname; } catch { /* none */ }
+    await env.DB.prepare(
+      "INSERT INTO contact_message (created_at, name, email, company, opportunity, subject, message, status, emailed, country, page) VALUES (?, ?, ?, ?, ?, ?, ?, 'unread', ?, ?, ?)")
+      .bind(new Date().toISOString(), d.name, d.email, d.company, OPPORTUNITIES[d.opportunity] || d.opportunity, d.subject, d.message,
+            emailed ? 1 : 0, request.cf?.country || "", page.slice(0, 200)).run();
+  } catch (err) {
+    console.error("contact: saving to D1 failed", err);
+  }
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
 
@@ -250,13 +265,16 @@ export async function onRequest(context) {
     });
   } catch (err) {
     console.error("contact: Resend request failed", err);
+    await saveMessage(env, request, data, false);
     return json(502, { ok: false, message: `Couldn't send right now. Please email ${to} directly.` });
   }
   if (!response.ok) {
     console.error("contact: Resend returned", response.status, await response.text().catch(() => ""));
+    await saveMessage(env, request, data, false);
     return json(502, { ok: false, message: `Couldn't send right now. Please email ${to} directly.` });
   }
 
+  await saveMessage(env, request, data, true);
   if (kv) await kv.put(`sent:${print}`, "1", { expirationTtl: RATE.windowSeconds });
   const first = data.name.split(" ")[0];
   return json(200, { ok: true, message: `Thanks, ${first} — your message has been sent. I'll reply to ${data.email} soon.` });

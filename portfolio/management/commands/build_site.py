@@ -153,6 +153,12 @@ class Command(BaseCommand):
         # Not in the sitemap: the dashboard shell (noindex) and the default freelancing catalog for Pages Functions.
         pages["freelancing/admin/index.html"] = fetch("/freelancing/admin/")
         pages["freelancing/catalog.json"] = fetch("/freelancing/catalog.json")
+        # The admin panel (/admin/, /admin/login/): a static app shell; everything else is behind /api/admin.
+        from django.template.loader import render_to_string
+        from portfolio import profile
+        shell = render_to_string("admin_app/index.html", {"name": profile.IDENTITY["name"], "initials": profile.IDENTITY.get("initials", "ND")})
+        pages["admin/index.html"] = shell
+        pages["admin/login/index.html"] = shell
         pages["404.html"] = fetch("/this-page-does-not-exist/", expect=404)
         return pages
 

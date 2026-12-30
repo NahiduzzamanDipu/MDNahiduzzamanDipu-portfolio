@@ -536,6 +536,7 @@ def robots(request):
         "Disallow: /api/",
         "Disallow: /contact/",
         "Disallow: /freelancing/admin/",
+        "Disallow: /admin/",
         "",
         f"Sitemap: {_site('/sitemap.xml')}",
         f"Sitemap: {_site('/image-sitemap.xml')}",

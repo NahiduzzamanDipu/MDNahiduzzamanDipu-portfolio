@@ -26,3 +26,12 @@ id = "c9f615264dbe41799f05e7a2cabd5b15"
 [[kv_namespaces]]
 binding = "FREELANCE"
 id = "dffee804f65d4f6890f10598567ebd05"
+
+# Admin panel + analytics: admin accounts, sessions, audit log, visitor analytics, contact messages.
+# Cloudflare D1 (SQLite). Schema: d1/migrations/ — apply with
+#   npx wrangler d1 migrations apply portfolio --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio"
+database_id = "5afbb887-8aef-4775-809f-eb973ee39fa8"
+migrations_dir = "d1/migrations"

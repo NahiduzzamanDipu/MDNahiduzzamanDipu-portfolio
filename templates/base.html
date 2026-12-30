@@ -189,6 +189,7 @@
   <script id="site-config" type="application/json">{"home": "{% url 'portfolio:home' %}", "resume": "{{ CV.url|escapejs }}", "email": "{{ CONTACT.email|escapejs }}"{% if ASSISTANT_ENABLED %}, "ask": "{% url 'portfolio:ask' %}", "askReset": "{% url 'portfolio:ask_reset' %}"{% endif %}}</script>
   <script src="{% static 'js/site.js' %}" defer></script>
   <script src="{% static 'js/github.js' %}" defer></script>
+  <script src="{% static 'js/a.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
