@@ -434,3 +434,37 @@
 }
 .ribbon .swipe-hint { display: none !important; }
 @media (max-width: 640px) { .hero__kicker-sep { display: none; } }
+
+/* ---------------------------------------------------------------- phone: contact, compact */
+@media (max-width: 640px) {
+  .contact { padding: 60px 0 64px; }
+  .contact__grid { gap: 32px; }
+  .contact__title { margin: 12px 0 14px; font-size: clamp(38px, 11.2vw, 50px); line-height: 1; }
+  .contact__lede { font-size: 15.5px; line-height: 1.6; }
+  /* The address never breaks; the copy button sits beside it, or beneath it on narrow phones. */
+  .contact__mail { flex-wrap: wrap; justify-content: space-between; gap: 10px 12px; margin: 24px 0 18px; }
+  .contact__address { padding: 6px 0 2px; font-size: clamp(15px, 4.4vw, 19px); white-space: nowrap; word-break: normal; }
+  .copy { flex: none; min-height: 36px; padding: 0 12px; }
+
+  /* One line per channel: label on the left, link on the right. */
+  .channels li, .channels li:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 0; font-size: 14px; flex-direction: row; }
+  .channels li > span:first-child { gap: 8px; font-size: 13px; white-space: nowrap; }
+  .channels li > span:first-child .icon { width: 14px; height: 14px; }
+  .channels li > a, .channels li > span:last-child { justify-self: end; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; text-align: right; overflow-wrap: anywhere; }
+  .channels a .icon { width: 12px; height: 12px; flex: none; }
+
+  .form { gap: 16px; padding: 22px 18px 20px; margin-inline: 0; }
+  .form__row { gap: 16px; }
+  .field { gap: 2px; }
+  .field input, .field select, .field textarea { padding: 8px 0; font-size: 16px; }
+  .field textarea { min-height: 0; height: 120px; }
+  .field__hint { margin-top: 2px; }
+  .form__foot { gap: 10px; }
+  .form__foot .btn { min-height: 46px; }
+  .form__note { font-size: 12.5px; line-height: 1.55; }
+}
+/* Large phones have room for two fields side by side. */
+@media (min-width: 431px) and (max-width: 640px) {
+  .form__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
