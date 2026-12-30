@@ -303,7 +303,7 @@
 .field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--brass-light) 50%), linear-gradient(-45deg, transparent 50%, var(--brass-light) 50%); background-position: calc(100% - 12px) 55%, calc(100% - 7px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 .field select option { background: var(--night-2); color: var(--on-dark); }
 .field textarea { resize: vertical; min-height: 140px; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-bottom-color: var(--brass-light); box-shadow: 0 1px 0 var(--brass-light); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-bottom-color: var(--brass-light); box-shadow: 0 2px 0 var(--brass-light); }
 .field.has-error input, .field.has-error textarea, .field.has-error select { border-bottom-color: #E59A8E; }
 .field__err { min-height: 0; font-size: 13px; color: #F0B3A8; }
 .field__err:empty { display: none; }
