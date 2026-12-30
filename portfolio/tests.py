@@ -1202,10 +1202,14 @@ class FreelancingTests(Base):
         self.assertIn('<option value="discuss" selected>', html)
         self.assertIn('<option value="flexible" selected>', html)
 
-    def test_no_review_placeholders_without_reviews(self):
+    def test_reviews_section_has_an_empty_state_and_the_leave_a_review_card(self):
         html = self.client.get(reverse("portfolio:freelancing")).content.decode()
-        self.assertNotIn("No reviews published yet", html)
-        self.assertIn('<ul class="fl-quotes" data-fl-slot="reviews"></ul>', html)
+        section = html.split('id="reviews"')[1].split("<dialog")[0]
+        self.assertIn("No reviews published yet.", section)
+        self.assertNotIn("★", section)  # no placeholder ratings
+        self.assertIn('<h2 id="leave-title">Worked with me?</h2>', section)
+        self.assertIn("<p>Tell others how it went. I publish reviews once the email address is confirmed.</p>", section)
+        self.assertIn("Leave a Review</a>", section)
 
     def test_nav_links_to_freelancing_and_marks_it_current(self):
         home = self.client.get(reverse("portfolio:home")).content.decode()

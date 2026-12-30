@@ -63,6 +63,8 @@ Dashboard: **/freelancing/admin/** → enter your email → open the link in Gma
 
 Cards on the page show a short text only: a project's **Card description** (170 characters; the overview is clipped if it is empty) and a service's two-line description. A project with a case study path links to it; any other opens a details window built from its overview, features and "in development" list. The badge comes from the category (Completed, Ongoing, Personal project). The longer service lists sit under "See what each service includes". `functions-lib/render.js` and `templates/portfolio/partials/freelance_*.html` must stay in step.
 
+The reviews section shows the average, the three newest reviews and, from the fourth on, a "Show All Reviews" box that scrolls. It is rendered on every page load from the approved, email-confirmed list, so a newly approved review appears on the next load (Workers KV can take up to a minute). Order is newest first; "Featured" adds a brass edge and does not change the order.
+
 **Review confirmation emails need a verified domain.** With Resend's default sender (`onboarding@resend.dev`) mail only reaches your own address, so a reviewer's confirmation email can't be delivered. Until you verify a domain in Resend and set `CONTACT_FROM` (for example `Dipu <hello@yourdomain.com>`), use **Get confirmation link** in the dashboard and send it to the reviewer from Gmail. A review can only be published after its link is opened.
 
 Tests: `node --test tests/` (Functions, with an in-memory KV) and `python manage.py test`.

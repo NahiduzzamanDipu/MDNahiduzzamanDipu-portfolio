@@ -8,7 +8,7 @@ import { onRequest as review } from "../functions/api/freelance/review.js";
 import { onRequestGet as verify } from "../functions/api/freelance/verify.js";
 import { onRequest as admin } from "../functions/api/freelance/admin/[[path]].js";
 import { onRequestGet as media } from "../functions/api/freelance/media/[id].js";
-import { reviewStats, sanitizeCatalog } from "../functions-lib/freelance.js";
+import { rebuildPublicReviews, reviewStats, sanitizeCatalog } from "../functions-lib/freelance.js";
 import { renderProjects, renderReviews, renderReviewSummary, renderServices } from "../functions-lib/render.js";
 
 const ORIGIN = "https://example.pages.dev";
@@ -327,8 +327,8 @@ test("ratings: average and distribution", () => {
   assert.equal(s.average, 4.7);
   assert.deepEqual(s.distribution, { 5: 2, 4: 1, 3: 0, 2: 0, 1: 0 });
   assert.match(renderReviewSummary([{ rating: 5 }, { rating: 4 }]), /4\.5/);
-  assert.match(renderReviewSummary([]), /Worked with me\?/);
-  assert.ok(!renderReviewSummary([]).includes("★"), "no empty stars without reviews");
+  assert.match(renderReviewSummary([{ rating: 5 }, { rating: 4 }]), /Based on 2 published reviews/);
+  assert.equal(renderReviewSummary([]), "");
 });
 
 test("rendering escapes admin-entered text", () => {
@@ -361,4 +361,38 @@ test("reviews and services: escaped, verified badge only when confirmed", () => 
   assert.ok(renderReviews([{ ...r, verified_client: true }]).includes("Verified client"));
   assert.ok(!renderReviews([r]).includes("<i>"));
   assert.match(renderServices([{ slug: "ml", title: "ML", summary: "s", tech: [] }]), /data-project-type="ml">Discuss Project/);
+});
+
+const manyReviews = (n) => Array.from({ length: n }, (_, i) => ({
+  rating: 4, name: `R${i + 1}`, title: "T", body: "B", service: "S", featured: i === 0, created: `2027-01-${String(i + 1).padStart(2, "0")}T00:00:00Z`,
+}));
+const names = (html) => [...html.matchAll(/fl-quote__name">(R\d+)</g)].map((m) => m[1]);
+
+test("reviews: newest three first, the others in the scroll box, featured does not jump the queue", () => {
+  const [visible, box] = renderReviews(manyReviews(5)).split("data-reviews-more");
+  assert.deepEqual(names(visible), ["R5", "R4", "R3"]);
+  assert.deepEqual(names(box), ["R2", "R1"]);
+  assert.match(visible, /Show All Reviews/);
+});
+
+test("reviews: no Show All button up to three, an empty state with none", () => {
+  for (const n of [1, 2, 3]) {
+    const html = renderReviews(manyReviews(n));
+    assert.equal(names(html).length, n);
+    assert.ok(!html.includes("Show All Reviews") && !html.includes("data-reviews-more"));
+  }
+  const empty = renderReviews([]);
+  assert.match(empty, /No reviews published yet/);
+  assert.ok(!empty.includes("★") && !empty.includes("fl-quote"));
+});
+
+test("reviews: only approved and confirmed ones reach the public list", async () => {
+  const base = { rating: 5, name: "N", title: "T", body: "B", service: "S", email: "x@example.com", created: "2027-01-01T00:00:00Z" };
+  const add = (id, extra) => kv.put(`review:${id}`, JSON.stringify({ id, ...base, ...extra }));
+  await add("ok", { status: "approved", email_verified: true });
+  await add("newer", { status: "approved", email_verified: true, created: "2027-02-01T00:00:00Z" });
+  await add("unconfirmed", { status: "approved", email_verified: false });
+  for (const status of ["pending", "rejected", "hidden", "spam", "unverified"]) await add(status, { status, email_verified: true });
+  assert.deepEqual((await rebuildPublicReviews(kv)).map((r) => r.id), ["newer", "ok"]);
+  assert.ok(!kv.store.get("reviews:public").value.includes("x@example.com"));
 });

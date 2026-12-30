@@ -124,14 +124,21 @@
 <section id="reviews" class="fl-reviews section--paper" aria-labelledby="reviews-title">
   <div class="shell">
     <p class="fl-banner" role="status" data-review-banner hidden></p>
-    <div class="fl-reviews__head">
-      <div data-fl-slot="review-summary">
-        <h2 id="reviews-title">Worked with me?</h2>
-        <p>Tell others how it went. I publish reviews once the email address is confirmed.</p>
+    <div class="fl-rev">
+      <div class="fl-rev__main">
+        <h2 id="reviews-title">Client <em>reviews</em></h2>
+        {# Filled per request by functions/freelancing/index.js; this empty state mirrors renderReviews(). #}
+        <div data-fl-slot="reviews"><div class="fl-rev__empty">
+          <p class="fl-rev__none">No reviews published yet.</p>
+          <p>Ratings and reviews from people I've worked with will appear here.</p>
+        </div></div>
       </div>
-      <a class="btn" href="#rate" data-dialog-open="rate" aria-haspopup="dialog">Leave a Review</a>
+      <aside class="fl-rev__card" aria-labelledby="leave-title">
+        <h2 id="leave-title">Worked with me?</h2>
+        <p>Tell others how it went. I publish reviews once the email address is confirmed.</p>
+        <a class="btn" href="#rate" data-dialog-open="rate" aria-haspopup="dialog">Leave a Review</a>
+      </aside>
     </div>
-    <ul class="fl-quotes" data-fl-slot="reviews"></ul>
   </div>
   <dialog class="fl-dialog fl-dialog--dark" id="rate" aria-labelledby="rate-title">
     <form method="dialog"><button class="fl-dialog__close" aria-label="Close">{% icon "close" 20 %}</button></form>

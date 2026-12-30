@@ -92,7 +92,35 @@
     banner.hidden = false;
     if (history.replaceState) history.replaceState(null, "", location.pathname + "#reviews");
   }
-  if (location.hash === "#rate") openDialog("rate");
+  if (location.hash === "#rate" && openDialog("rate")) $("#reviews").scrollIntoView();
+
+  /* ---------------------------------------------------------- reviews: "Show All" box and long comments */
+  function markLong(root) { // "Read more" only where the three-line limit really cuts text
+    $$("[data-clamp]", root).forEach(function (p) {
+      if (p.classList.contains("is-full") || p.nextElementSibling || p.scrollHeight <= p.clientHeight + 2) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "fl-quote__more"; b.textContent = "Read more"; b.setAttribute("aria-expanded", "false");
+      b.addEventListener("click", function () {
+        var full = p.classList.toggle("is-full");
+        b.textContent = full ? "Read less" : "Read more"; b.setAttribute("aria-expanded", String(full));
+      });
+      p.after(b);
+    });
+  }
+  var reviews = $("#reviews"), more = $("[data-reviews-more]"), toggle = $("[data-reviews-toggle]");
+  if (reviews) markLong(reviews);
+  if (more && toggle) {
+    var setOpen = function (open) {
+      more.classList.toggle("is-closed", !open);
+      more.inert = !open; // closed reviews stay out of the tab order and screen readers
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Show Less" : "Show All Reviews";
+      if (!open) $(".fl-rev__box", more).scrollTop = 0;
+    };
+    setOpen(false);
+    toggle.hidden = false;
+    toggle.addEventListener("click", function () { setOpen(more.classList.contains("is-closed")); });
+  }
 
   /* ---------------------------------------------------------- forms */
   var rules = {

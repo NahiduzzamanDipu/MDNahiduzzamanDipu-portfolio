@@ -334,12 +334,12 @@ export function publicReview(r) {
   };
 }
 
-/** Rebuilds the list the public page reads. Featured first, then newest. */
+/** Rebuilds the list the public page reads: approved and email-confirmed only, newest first. */
 export async function rebuildPublicReviews(kv) {
   const all = await listRecords(kv, "review:");
   const approved = all
     .filter((r) => r.status === "approved" && r.email_verified)
-    .sort((a, b) => Number(b.featured) - Number(a.featured) || String(b.created).localeCompare(String(a.created)))
+    .sort((a, b) => String(b.created).localeCompare(String(a.created)))
     .map(publicReview);
   await kv.put("reviews:public", JSON.stringify(approved));
   return approved;

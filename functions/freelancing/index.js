@@ -4,7 +4,7 @@
  * Without KV, or on any error, the static page (built from portfolio/freelance.py) is served unchanged.
  */
 import { loadCatalog } from "../../functions-lib/freelance.js";
-import { renderProjects, renderReviewSummary, renderReviews, renderScope, renderServices } from "../../functions-lib/render.js";
+import { renderProjects, renderReviews, renderScope, renderServices } from "../../functions-lib/render.js";
 
 const inner = (html) => ({ element(el) { el.setInnerContent(html, { html: true }); } });
 
@@ -16,7 +16,6 @@ export async function onRequestGet(context) {
     const [publicRaw, { catalog, source }] = await Promise.all([env.FREELANCE.get("reviews:public"), loadCatalog(env, request)]);
     const reviews = publicRaw ? JSON.parse(publicRaw) : [];
     let rewriter = new HTMLRewriter()
-      .on('[data-fl-slot="review-summary"]', inner(renderReviewSummary(reviews)))
       .on('[data-fl-slot="reviews"]', inner(renderReviews(reviews)));
     if (source === "admin") {
       rewriter = rewriter

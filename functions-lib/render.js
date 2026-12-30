@@ -115,26 +115,52 @@ export function stars(n) {
   return `<span class="fl-stars" aria-hidden="true">★★★★★<span class="fl-stars__on" style="width:${pct}%">★★★★★</span></span>`;
 }
 
-/** Heading of the reviews section. Without reviews it is only an invitation: no empty stars or zeros. */
+/** How many reviews are always visible; the rest go in the "Show All Reviews" box. */
+export const LATEST = 3;
+
+const newestFirst = (reviews) => [...reviews].sort((a, b) => String(b.created).localeCompare(String(a.created)));
+
 export function renderReviewSummary(reviews) {
   const s = reviewStats(reviews);
-  if (!s.count) {
-    return `<h2 id="reviews-title">Worked with me?</h2>
-        <p>Tell others how it went. I publish reviews once the email address is confirmed.</p>`;
-  }
-  return `<h2 id="reviews-title">In their <em>own words</em></h2>
-        <p class="fl-avg"><strong>${s.average.toFixed(1)}</strong>${stars(s.average)}<span class="sr-only">Average rating ${s.average.toFixed(1)} out of 5.</span> <span>${s.count} review${s.count === 1 ? "" : "s"}</span></p>`;
+  if (!s.count) return "";
+  const avg = s.average.toFixed(1);
+  return `<p class="fl-avg"><strong>${avg}</strong><span class="fl-avg__of">out of 5</span>${stars(s.average)}<span class="fl-avg__count">Based on ${s.count} published review${s.count === 1 ? "" : "s"}</span></p>`;
 }
 
 export function renderReview(r) {
   return `<li class="fl-quote${r.featured ? " is-featured" : ""}">
-    <p class="fl-quote__rating">${stars(r.rating)}<span class="sr-only">Rated ${r.rating} out of 5</span></p>
-    <blockquote><p class="fl-quote__title">${e(r.title)}</p><p>${e(r.body)}</p></blockquote>
-    <footer>
-      <strong>${e(r.name)}</strong>${r.verified_client ? `<span class="fl-badge" title="Client relationship confirmed by Dipu">${icon("check", 12)}Verified client</span>` : ""}
-      <span class="fl-quote__meta">${r.service ? `${e(r.service)}, ` : ""}<time datetime="${e(r.created)}">${e(formatDate(r.created))}</time></span>
-    </footer>
+    <div class="fl-quote__by">
+      <p class="fl-quote__name">${e(r.name)}</p>
+      <p class="fl-quote__rating">${stars(r.rating)}<span class="sr-only">Rated ${e(r.rating)} out of 5</span></p>
+      <time datetime="${e(r.created)}">${e(formatDate(r.created))}</time>
+      ${r.verified_client ? `<span class="fl-badge" title="Client relationship confirmed by Dipu">${icon("check", 12)}Verified client</span>` : ""}
+    </div>
+    <div class="fl-quote__text">
+      ${r.title ? `<h3>${e(r.title)}</h3>` : ""}
+      <p data-clamp>${e(r.body)}</p>
+    </div>
   </li>`;
 }
 
-export const renderReviews = (reviews) => reviews.map(renderReview).join("\n");
+const reviewList = (reviews) => `<ul class="fl-quotes">${reviews.map(renderReview).join("\n")}</ul>`;
+
+/**
+ * Left column of the reviews section: average, the newest three, and a scrolling box with the others.
+ * Without reviews it is a short empty state. The box is open without JavaScript; freelance.js collapses it.
+ */
+export function renderReviews(reviews) {
+  if (!reviews.length) {
+    return `<div class="fl-rev__empty">
+          <p class="fl-rev__none">No reviews published yet.</p>
+          <p>Ratings and reviews from people I've worked with will appear here.</p>
+        </div>`;
+  }
+  const sorted = newestFirst(reviews);
+  const rest = sorted.slice(LATEST);
+  return `${renderReviewSummary(sorted)}
+        ${reviewList(sorted.slice(0, LATEST))}
+        ${rest.length ? `<button class="btn fl-rev__toggle" type="button" data-reviews-toggle aria-expanded="true" aria-controls="all-reviews" hidden>Show All Reviews</button>
+        <div class="fl-rev__more" id="all-reviews" data-reviews-more><div class="fl-rev__clip">
+          <div class="fl-rev__box" tabindex="0" role="region" aria-label="${rest.length} earlier review${rest.length === 1 ? "" : "s"}">${reviewList(rest)}</div>
+        </div></div>` : ""}`;
+}
