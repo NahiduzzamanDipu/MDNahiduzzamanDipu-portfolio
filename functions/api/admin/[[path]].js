@@ -18,7 +18,9 @@ import {
   verifyPassword, writeAllowed,
 } from "../../../functions-lib/admin.js";
 import { DAY_MS, TZ_OFFSET_MS, dayStart, headline, live, report } from "../../../functions-lib/analytics.js";
-import { EMAIL, emailLayout, emailText, sendEmail } from "../../../functions-lib/freelance.js";
+import { BUDGETS, EMAIL, PROJECT_TYPES, TIMELINES, emailLayout, emailText, sendEmail } from "../../../functions-lib/freelance.js";
+import { BADGES as FL_GROUPS, STATUS_LABELS as FL_STATUS } from "../../../functions-lib/render.js";
+import { catalog as flCatalog, inquiries as flInquiries, media as flMedia, reviews as flReviews } from "../freelance/admin/[[path]].js";
 import { CmsError, SCHEMA, create, get, list, markChanged, model as cmsModel, remove, removeMedia, reorder, update, upload, usage } from "../../../functions-lib/cms.js";
 
 const RESET_MS = 30 * 60 * 1000;
@@ -303,6 +305,7 @@ export async function onRequest({ request, env, params }) {
     case "media": return media(request, env, me, parts.slice(1));
     case "publish": return publish(request, env, me);
     case "site": return site(request, env, me, sub);
+    case "freelance": return freelance(request, env, me, parts.slice(1));
     default: return json(404, { ok: false, message: "Not found." });
   }
 }
@@ -442,4 +445,32 @@ async function site(request, env, me, sub) {
   await kv.put("site:maintenance", JSON.stringify(value));
   await audit(env.DB, { user: me.user, action: value.on ? "site.maintenance_on" : "site.maintenance_off", detail: value.message, ip: clientIp(request) });
   return json(200, { ok: true, ...value });
+}
+
+/* ------------------------------------------------------------------ freelancing (phase 3) */
+
+/** Freelancing data stays in the FREELANCE KV namespace and is live at once (no publish needed). */
+async function freelance(request, env, me, [section = "", id = "", extra = ""]) {
+  if (!env.FREELANCE) return json(503, { ok: false, message: "The FREELANCE storage is not configured." });
+  if (section === "options") {
+    return json(200, { ok: true, project_types: PROJECT_TYPES, budgets: BUDGETS, timelines: TIMELINES, statuses: FL_STATUS,
+                       groups: Object.entries(FL_GROUPS).map(([id, label]) => ({ id, label })) });
+  }
+  const handlers = { inquiries: flInquiries, reviews: flReviews, catalog: flCatalog, media: flMedia };
+  const handler = handlers[section];
+  if (!handler) return json(404, { ok: false, message: "Not found." });
+  const method = request.method;
+  // Keep a copy of the body for the audit entry (handlers read the original).
+  let detail = "";
+  if (method !== "GET" && section !== "media") {
+    try { const b = await request.clone().json(); detail = b.action || b.status || (b.note !== undefined ? "note" : "") || ""; } catch { /* no body */ }
+  }
+  const response = await handler(request, env, section === "catalog" ? (id || extra) : id);
+  if (method !== "GET" && response.ok) {
+    const action = section === "catalog" ? (id === "reset" ? "freelance.catalog_reset" : "freelance.catalog_saved")
+      : section === "media" ? (method === "DELETE" ? "freelance.media_deleted" : "freelance.media_uploaded")
+      : `freelance.${section === "inquiries" ? "inquiry" : "review"}_${method === "DELETE" ? "deleted" : detail || "updated"}`;
+    await audit(env.DB, { user: me.user, action, target: id ? `#${id}` : section, ip: clientIp(request) });
+  }
+  return response;
 }

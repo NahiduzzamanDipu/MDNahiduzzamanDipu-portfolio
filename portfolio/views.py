@@ -601,12 +601,8 @@ def freelancing(request):
 
 
 def freelancing_admin(request):
-    return render(request, "portfolio/freelancing_admin.html", {
-        "statuses_json": mark_safe(_dump(freelance.STATUS_LABELS)),
-        "groups_json": mark_safe(_dump([{"id": g["id"], "label": g["label"]} for g in freelance.GROUPS])),
-        "options_json": mark_safe(_dump({"project_types": dict(freelance.PROJECT_TYPES), "budgets": dict(freelance.BUDGETS),
-                                         "timelines": dict(freelance.TIMELINES)})),
-    })
+    """Retired: freelancing is managed at /admin/. This page only points there."""
+    return render(request, "portfolio/freelancing_admin.html")
 
 
 def freelancing_catalog(request):

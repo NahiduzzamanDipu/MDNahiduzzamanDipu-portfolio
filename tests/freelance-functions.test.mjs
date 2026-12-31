@@ -6,7 +6,11 @@ import { afterEach, beforeEach, test } from "node:test";
 import { onRequest as inquiry } from "../functions/api/freelance/inquiry.js";
 import { onRequest as review } from "../functions/api/freelance/review.js";
 import { onRequestGet as verify } from "../functions/api/freelance/verify.js";
-import { onRequest as admin } from "../functions/api/freelance/admin/[[path]].js";
+import { onRequest as oldAdmin } from "../functions/api/freelance/admin/[[path]].js";
+import { onRequest as mainAdmin } from "../functions/api/admin/[[path]].js";
+import { hashPassword } from "../functions-lib/admin.js";
+import { readFileSync, readdirSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { onRequestGet as media } from "../functions/api/freelance/media/[id].js";
 import { rebuildPublicReviews, reviewStats, sanitizeCatalog } from "../functions-lib/freelance.js";
 import { renderProjects, renderReviews, renderReviewSummary, renderServices } from "../functions-lib/render.js";
@@ -34,13 +38,28 @@ function memoryKV() {
   };
 }
 
+// Freelancing is managed from the main admin (/api/admin/freelance/*), which needs D1 for accounts.
+function d1() {
+  const db = new DatabaseSync(":memory:");
+  for (const f of readdirSync("d1/migrations").sort()) db.exec(readFileSync(`d1/migrations/${f}`, "utf8"));
+  const norm = (a) => a.map((v) => (typeof v === "boolean" ? Number(v) : v === undefined ? null : v));
+  class Stmt {
+    constructor(sql, args = []) { this.sql = sql; this.args = args; }
+    bind(...a) { return new Stmt(this.sql, norm(a)); }
+    async first(col) { const r = db.prepare(this.sql).get(...this.args); return r ? (col ? r[col] : { ...r }) : null; }
+    async all() { return { results: db.prepare(this.sql).all(...this.args).map((r) => ({ ...r })) }; }
+    async run() { const r = db.prepare(this.sql).run(...this.args); return { meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } }; }
+  }
+  return { prepare: (sql) => new Stmt(sql), async batch(st) { for (const x of st) await x.run(); } };
+}
+
 let sent, kv, env, failSend;
 const realFetch = globalThis.fetch;
 beforeEach(() => {
   sent = [];
   failSend = () => false;
   kv = memoryKV();
-  env = { RESEND_API_KEY: "re_test", FREELANCE: kv };
+  env = { RESEND_API_KEY: "re_test", FREELANCE: kv, DB: d1() };
   globalThis.fetch = async (url, init) => {
     const body = JSON.parse(init.body);
     sent.push({ url: String(url), headers: init.headers, body });
@@ -61,9 +80,12 @@ function jsonReq(path, method, body, headers = {}) {
     headers: { Origin: ORIGIN, "Content-Type": "application/json", ...headers },
   });
 }
-const adminCall = (path, method = "GET", body, headers = {}) =>
-  admin({ request: method === "GET" ? new Request(ORIGIN + "/api/freelance/admin/" + path, { headers }) : jsonReq("/api/freelance/admin/" + path, method, body, headers),
-          env, params: { path: path.split("?")[0].split("/") } });
+const adminCall = (path, method = "GET", body, headers = {}) => {
+  const h = { "X-Admin-Request": "1", ...headers };
+  const full = "freelance/" + path;
+  return mainAdmin({ request: method === "GET" ? new Request(ORIGIN + "/api/admin/" + full, { headers: h }) : jsonReq("/api/admin/" + full, method, body, h),
+                     env, params: { path: full.split("?")[0].split("/") } });
+};
 
 const goodInquiry = {
   name: "Rahim Uddin", email: "rahim@example.com", company: "Rahim Traders", project_type: "business-software",
@@ -208,31 +230,26 @@ test("review: when the confirmation email can't be sent the visitor is told hone
 /* ------------------------------------------------------------------ admin */
 
 async function signIn() {
-  const r = await adminCall("login", "POST", { email: OWNER });
+  await env.DB.prepare("INSERT OR IGNORE INTO admin_user (email, name, role, password_hash, must_change_password, created_at) VALUES (?, '', 'owner', ?, 0, ?)")
+    .bind(OWNER, await hashPassword("Strong-Pass-12345"), new Date().toISOString()).run();
+  const r = await mainAdmin({ request: jsonReq("/api/admin/auth/login", "POST", { email: OWNER, password: "Strong-Pass-12345" }, { "X-Admin-Request": "1" }), env, params: { path: ["auth", "login"] } });
   assert.equal(r.status, 200);
-  const link = sent.at(-1).body.text.match(/https:\/\/example\.pages\.dev\/api\/freelance\/admin\/auth\?t=\S+/)[0];
-  const token = new URL(link).searchParams.get("t");
-  const auth = await adminCall(`auth?t=${encodeURIComponent(token)}`);
-  assert.equal(auth.status, 303);
-  const cookie = auth.headers.get("Set-Cookie");
-  assert.match(cookie, /HttpOnly; Secure; SameSite=Strict/);
-  return { Cookie: cookie.split(";")[0] };
+  return { Cookie: r.headers.get("Set-Cookie").split(";")[0] };
 }
 
-test("admin: a stranger's email gets the same answer and no email", async () => {
-  const r = await adminCall("login", "POST", { email: "attacker@example.com" });
-  assert.equal(r.status, 200);
-  assert.equal(sent.length, 0);
+test("the old freelancing dashboard API is retired, including its email sign-in", async () => {
+  for (const path of ["login", "auth", "session", "inquiries", "reviews", "catalog", "media"]) {
+    const r = await oldAdmin({ request: jsonReq("/api/freelance/admin/" + path, "POST", { email: OWNER }), env, params: { path: [path] } });
+    assert.equal(r.status, 410);
+  }
+  assert.equal(sent.length, 0, "no sign-in email is sent any more");
 });
 
-test("admin: everything except login needs a session; sign-in links work once", async () => {
-  for (const path of ["session", "inquiries", "reviews", "catalog"]) assert.equal((await adminCall(path)).status, 401);
+test("freelancing admin routes need an admin session", async () => {
+  for (const path of ["inquiries", "reviews", "catalog", "options"]) assert.equal((await adminCall(path)).status, 401);
   const cookie = await signIn();
-  const s = await adminCall("session", "GET", undefined, cookie);
-  assert.equal((await s.json()).email, OWNER);
-  // the link was consumed
-  const tokenless = [...kv.store.keys()].filter((k) => k.startsWith("auth:link:"));
-  assert.equal(tokenless.length, 0);
+  const opts = await (await adminCall("options", "GET", undefined, cookie)).json();
+  assert.ok(opts.budgets && opts.statuses && opts.groups.length);
 });
 
 test("admin: unverified reviews can't be approved; verified ones publish without the email", async () => {
@@ -307,8 +324,8 @@ test("admin: image upload checks type and content, and is served with safe heade
   const up = async (bytes, type) => {
     const f = new FormData();
     f.append("file", new Blob([bytes], { type }), "shot.png");
-    return admin({ request: new Request(ORIGIN + "/api/freelance/admin/media", { method: "POST", body: f, headers: { Origin: ORIGIN, ...cookie } }),
-                   env, params: { path: ["media"] } });
+    return mainAdmin({ request: new Request(ORIGIN + "/api/admin/freelance/media", { method: "POST", body: f, headers: { Origin: ORIGIN, "X-Admin-Request": "1", ...cookie } }),
+                   env, params: { path: ["freelance", "media"] } });
   };
   assert.equal((await up(new Uint8Array([1, 2, 3, 4]), "image/png")).status, 400);  // not really a PNG
   assert.equal((await up(png, "image/svg+xml")).status, 400);

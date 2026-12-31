@@ -10,7 +10,7 @@ separate server, no Render and no public sign-up.
 |---|---|---|
 | 1 | Accounts and security, dashboard, website analytics, live visitors, contact messages, admin users, activity log | **Live** |
 | 2 | Every public section editable from the panel (homepage, about, projects, skills, experience, education, certifications, SEO, navigation, settings), media library, draft → Publish (rebuilds the static site), instant maintenance mode | **Live** — one-click Publish needs the token setup below |
-| 3 | Freelancing page, services, inquiries and reviews moved into this panel (today at /freelancing/admin/) | After phase 2 |
+| 3 | Freelancing projects, services, project inquiries and reviews in this panel; the old /freelancing/admin/ dashboard and its email sign-in are retired | **Live** |
 
 ## First sign-in (one time)
 
@@ -73,6 +73,12 @@ with the repository's starting content (the edits stay safe in D1 and come back 
 - `python tools/d1_content.py seed out.sql` — the repository's starting content as SQL for D1 (used once, 31 Dec 2026).
 - `python tools/d1_content.py load export.sql out.sqlite3` — a D1 export as a Django SQLite database.
 - `python tools/d1_content.py schema-sql snapshot.sqlite3 out.sql` — SQL for Django migrations D1 hasn't seen.
+
+## Freelancing (phase 3)
+
+Freelancing projects, services, project inquiries and reviews are managed in /admin/ (Website Content → Freelancing, Services; Communication → Project Inquiries, Reviews & Ratings). This data stays in the `FREELANCE` KV namespace and changes show on /freelancing/ immediately — no publishing. Every action is in the activity log. `/freelancing/admin/` now only points to /admin/, and `/api/freelance/admin/*` answers 410.
+
+API: `GET freelance/options` · `GET|POST|DELETE freelance/inquiries[/<id>]` · `GET freelance/reviews` · `POST freelance/reviews/<id>` `{action}` · `GET|PUT freelance/catalog` · `POST freelance/catalog/reset` · `POST freelance/media`.
 
 ## Security
 

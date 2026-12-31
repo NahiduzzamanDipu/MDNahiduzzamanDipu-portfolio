@@ -145,9 +145,9 @@
   /* ---------------------------------------------------------------- navigation */
   var NAV = [
     ["Overview", [["dashboard", "Dashboard"], ["analytics", "Website Analytics"], ["live", "Live Visitors"]]],
-    ["Website Content", [["homepage", "Homepage"], ["about", "About Me"], ["projects", "Projects"], ["freelancing", "Freelancing", 3],
-      ["services", "Services", 3], ["skills", "Skills"], ["experience", "Experience & Education"], ["certifications", "Certifications"]]],
-    ["Communication", [["messages", "Contact Messages"], ["inquiries", "Project Inquiries", 3], ["reviews", "Reviews & Ratings", 3]]],
+    ["Website Content", [["homepage", "Homepage"], ["about", "About Me"], ["projects", "Projects"], ["freelancing", "Freelancing"],
+      ["services", "Services"], ["skills", "Skills"], ["experience", "Experience & Education"], ["certifications", "Certifications"]]],
+    ["Communication", [["messages", "Contact Messages"], ["inquiries", "Project Inquiries"], ["reviews", "Reviews & Ratings"]]],
     ["Website Configuration", [["publish", "Publish & History"], ["media", "Media Library"], ["seo", "SEO Management"], ["navigation", "Navigation & Footer"], ["settings", "Website Settings"]]],
     ["Security & Administration", [["users", "Admin Users"], ["security", "Password & Security"], ["activity", "Activity Logs"]]]
   ];

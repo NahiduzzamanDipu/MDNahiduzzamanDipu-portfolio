@@ -79,7 +79,7 @@ async function logout(request, env) {
 
 /* ---------------------------------------------------------------- inquiries */
 
-async function inquiries(request, env, id) {
+export async function inquiries(request, env, id) {
   const kv = env.FREELANCE;
   if (request.method === "GET" && !id) {
     const items = (await listRecords(kv, "inquiry:")).sort((a, b) => String(b.created).localeCompare(String(a.created)));
@@ -109,7 +109,7 @@ async function inquiries(request, env, id) {
 
 /* ---------------------------------------------------------------- reviews */
 
-async function reviews(request, env, id) {
+export async function reviews(request, env, id) {
   const kv = env.FREELANCE;
   if (request.method === "GET" && !id) {
     const items = (await listRecords(kv, "review:"))
@@ -162,7 +162,7 @@ async function reviews(request, env, id) {
 
 /* ---------------------------------------------------------------- catalog + media */
 
-async function catalog(request, env, sub) {
+export async function catalog(request, env, sub) {
   const kv = env.FREELANCE;
   if (request.method === "GET" && !sub) {
     return json(200, { ok: true, ...(await loadCatalog(env, request)) });
@@ -186,7 +186,7 @@ async function catalog(request, env, sub) {
   return json(405, { ok: false, message: "Method not allowed." });
 }
 
-async function media(request, env, id) {
+export async function media(request, env, id) {
   const kv = env.FREELANCE;
   if (request.method === "DELETE" && id) {
     await kv.delete(`media:${id}`);
@@ -213,30 +213,10 @@ async function media(request, env, id) {
 
 /* ---------------------------------------------------------------- router */
 
-export async function onRequest({ request, env, params }) {
-  if (!env.FREELANCE) return json(503, { ok: false, message: "The FREELANCE KV namespace is not bound." });
-  const parts = [].concat(params.path || []).map(String);
-  const [section = "", id = ""] = parts;
-  const method = request.method;
-
-  if (method !== "GET" && !sameOrigin(request)) return json(403, { ok: false, message: "Forbidden." });
-  if (section === "login" && method === "POST") return login(request, env);
-  if (section === "auth" && method === "GET") return consumeLink(request, env);
-
-  const session = await adminSession(env, request);
-  if (!session) return json(401, { ok: false, message: "Please sign in." });
-  if (method !== "GET" && !request.headers.get("Origin")) {
-    // Writes must come from the dashboard page (browsers always send Origin on fetch POST/PUT/DELETE).
-    return json(403, { ok: false, message: "Forbidden." });
-  }
-
-  switch (section) {
-    case "session": return json(200, { ok: true, email: session.email });
-    case "logout": return method === "POST" ? logout(request, env) : json(405, { ok: false });
-    case "inquiries": return inquiries(request, env, id);
-    case "reviews": return reviews(request, env, id);
-    case "catalog": return catalog(request, env, id);
-    case "media": return media(request, env, id);
-    default: return json(404, { ok: false, message: "Not found." });
-  }
+/**
+ * Retired (admin phase 3): freelancing is managed in the main admin panel at /admin/, which calls the
+ * handlers above with its own password sign-in, roles and audit log. The old email-link sign-in is off.
+ */
+export async function onRequest() {
+  return json(410, { ok: false, moved: "/admin/", message: "The freelancing dashboard has moved to /admin/." });
 }

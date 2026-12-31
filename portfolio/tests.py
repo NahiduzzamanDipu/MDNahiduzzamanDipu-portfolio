@@ -1280,6 +1280,7 @@ class FreelancingTests(Base):
     def test_dashboard_shell_is_noindex_and_disallowed(self):
         html = self.client.get(reverse("portfolio:freelancing_admin")).content.decode()
         self.assertIn('content="noindex,nofollow"', html)
+        self.assertIn("/admin/#/inquiries", html)  # retired: points to the main admin panel
         robots = self.client.get("/robots.txt").content.decode()
         self.assertIn("Disallow: /freelancing/admin/", robots)
         sitemap = self.client.get("/sitemap.xml").content.decode()
