@@ -120,7 +120,7 @@ export async function onRequest({ request, env }) {
   }
   await sendEmail(env, {
     to: owner(env), replyTo: data.email, idempotencyKey: `review-new-${id}`,
-    ...ownerReviewEmail(record, { headline: "New review submitted", dashboard: `${origin}/freelancing/admin/#reviews`,
+    ...ownerReviewEmail(record, { headline: "New review submitted", dashboard: `${origin}/admin/#/reviews`,
                                   verifySent: sent.ok, meta }),
   });
 

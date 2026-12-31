@@ -12,6 +12,25 @@ separate server, no Render and no public sign-up.
 | 2 | Every public section editable from the panel (homepage, about, projects, skills, experience, education, certifications, SEO, navigation, settings), media library, draft → Publish (rebuilds the static site), instant maintenance mode | **Live** — one-click Publish needs the token setup below |
 | 3 | Freelancing projects, services, project inquiries and reviews in this panel; the old /freelancing/admin/ dashboard and its email sign-in are retired | **Live** |
 
+## How the panel is built
+
+`templates/admin_app/index.html` is the shell; `static/js/panel/` holds the app as plain scripts, loaded in the order
+set by `ADMIN_SCRIPTS` in `build_site.py`:
+
+| File | What it holds |
+|---|---|
+| `core.js` | Shared helpers and components: API calls, toasts, dialogs, menus, tables, metrics, preferences |
+| `forms.js` · `charts.js` | Every form field type and the edit drawer · line, bar and split charts |
+| `overview.js` | Dashboard, website analytics, traffic sources, live visitors |
+| `content.js` | Website sections, SEO, settings, project list and editor |
+| `freelance.js` · `inbox.js` | Freelancing overview, services, portfolio, reviews · messages, inquiries, email |
+| `system.js` | Media library, publish, admin users and security, appearance, activity log |
+| `shell.js` | Sign-in screens, sidebar, header, search (Ctrl/Cmd K), notifications, routing; loaded last |
+
+A screen is an entry in `Admin.routes` plus its key in `NAV` (`shell.js`). Design tokens (light and dark) are at the top of
+`static/css/admin.css`. Theme, density and sidebar state are kept in the browser's localStorage. The folder is not called
+`admin` because `collectstatic` skips folders with that name in the static build.
+
 ## First sign-in (one time)
 
 Run this on your own computer, from the project folder, after `wrangler login`:
@@ -103,10 +122,15 @@ API: `GET freelance/options` · `GET|POST|DELETE freelance/inquiries[/<id>]` · 
 | `POST auth/forgot` `{email}` · `POST auth/reset` `{token, password}` | Email reset link · set new password |
 | `POST auth/password` `{current, password}` | Change password (allowed before the first change) |
 | `POST auth/logout` · `GET me` | Sign out · current account |
-| `GET sessions` · `POST sessions/revoke-others` | Your sessions |
+| `GET sessions` · `POST sessions/revoke` `{id}` · `POST sessions/revoke-others` | Your sessions · sign one out · sign out all others |
+| `GET profile` · `POST profile` `{name}` | Your account and its security history · change your name |
+| `GET pulse` · `GET pulse?full=1` | Counts for badges and notifications; `full` also lists KV (inquiries, reviews), so it is polled rarely |
 | `GET dashboard` | Headline numbers, live, 14-day trend, recent activity |
 | `GET analytics?from=YYYY-MM-DD&to=YYYY-MM-DD` | Full report for a date range |
-| `GET live` | Active visitors right now |
+| `GET analytics/sources?from=&to=` | Sources, channels, referring sites, landing pages |
+| `GET live` · `GET live?recent=1` | Active visitors right now · with recent page views |
+| `GET email` · `POST email/test` | Delivery status and log · send a test (owner, 5 an hour) |
+| `freelance/options`, `freelance/inquiries`, `freelance/reviews`, `freelance/catalog`, `freelance/media` | Freelancing page data, live at once (`functions-lib/freelance-admin.js`) |
 | `GET messages?status=` · `POST messages/<id>` `{status}` · `DELETE messages/<id>` | Contact messages |
 | `GET audit?action=&q=&before=<id>` | Activity log (100 per page) |
 | `GET users` · `POST users` · `POST users/<id>` | Admin users (owner only) |
@@ -163,7 +187,7 @@ default sender they reach only the Resend account owner (`mdnahiduzzamandipu@gma
 ## Tests
 
 `node --test tests/` runs the Functions against a real SQLite database built from `d1/migrations`
-(first sign-in and forced change, lockout, rate limits, CSRF, reset, roles, messages, analytics), and
+(first sign-in and forced change, lockout, rate limits, CSRF, reset, roles, messages, analytics, sessions, email, freelancing), and
 `python manage.py test` covers the Django site.
 
 Local: `npx wrangler d1 migrations apply portfolio --local`, `node tools/provision-admin.mjs --local`,

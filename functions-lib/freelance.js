@@ -228,6 +228,8 @@ export async function loadCatalog(env, request) {
 
 const GROUPS = ["completed", "ongoing", "personal"];
 const STATUSES = ["completed", "active", "in-development", "maintenance"];
+/** Icons a service may use: names in templates/partials/icons.html. Empty = the default for its slug. */
+export const SERVICE_ICON_CHOICES = ["layout", "server", "briefcase", "cpu", "plug", "wrench", "code", "eye", "graduation", "send", "lock", "github"];
 const safeUrl = (v) => {
   const s = oneLine(v);
   if (!s) return "";
@@ -303,6 +305,7 @@ export function sanitizeCatalog(input) {
       delivers: lines(s.delivers),
       tech: lines(Array.isArray(s.tech) ? s.tech : String(s.tech ?? "").split(","), 30, 60),
       cta: oneLine(s.cta).slice(0, 60) || "Discuss Project",
+      icon: SERVICE_ICON_CHOICES.includes(s.icon) ? s.icon : "",
       visible: s.visible !== false,
     };
   });

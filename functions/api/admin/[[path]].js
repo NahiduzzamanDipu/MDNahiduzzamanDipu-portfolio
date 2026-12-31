@@ -10,6 +10,12 @@
  *   GET  dashboard | GET analytics?from=YYYY-MM-DD&to=YYYY-MM-DD | GET live
  *   GET  messages?status= | POST messages/<id> {status} | DELETE messages/<id>
  *   GET  audit?action=&q=&before=<id>
+ *   GET  pulse[?full=1]                       → counts for the header and sidebar badges
+ *   GET  analytics/sources?from=&to=          → traffic sources in detail
+ *   GET  profile | POST profile {name}        → own account and security history
+ *   POST sessions/revoke {id}
+ *   GET  email | POST email/test              → notification email status, test message (owner only)
+ *   *    freelance/{inquiries,reviews,catalog,media}   → functions-lib/freelance-admin.js
  *   GET  users | POST users {email, name, role} | POST users/<id> {role|is_active|reset_password}   (owner only)
  */
 import {
@@ -17,18 +23,22 @@ import {
   hashPassword, hitLimit, json, nowIso, passwordProblem, publicUser, randomToken, readCookie, sessionCookie, sha256,
   verifyPassword, writeAllowed,
 } from "../../../functions-lib/admin.js";
-import { DAY_MS, TZ_OFFSET_MS, dayStart, headline, live, report } from "../../../functions-lib/analytics.js";
-import { BUDGETS, EMAIL, PROJECT_TYPES, TIMELINES, emailLayout, emailText, sendEmail } from "../../../functions-lib/freelance.js";
-import { BADGES as FL_GROUPS, STATUS_LABELS as FL_STATUS } from "../../../functions-lib/render.js";
-import { catalog as flCatalog, inquiries as flInquiries, media as flMedia, reviews as flReviews } from "../freelance/admin/[[path]].js";
+import {
+  DAY_MS, TZ_OFFSET_MS, dayStart, headline, hourly, live, liveCount, previousTotals, recentViews, report, sourcesReport,
+} from "../../../functions-lib/analytics.js";
+import {
+  BUDGETS, EMAIL, FROM_DEFAULT, PROJECT_TYPES, SERVICE_ICON_CHOICES, TIMELINES, emailLayout, emailText, listRecords, owner, reviewStats, sendEmail,
+} from "../../../functions-lib/freelance.js";
+import * as freelanceAdmin from "../../../functions-lib/freelance-admin.js";
+import { BADGES, SERVICE_ICONS, STATUS_LABELS } from "../../../functions-lib/render.js";
 import { CmsError, SCHEMA, create, get, list, markChanged, model as cmsModel, remove, removeMedia, reorder, update, upload, usage } from "../../../functions-lib/cms.js";
 
 const RESET_MS = 30 * 60 * 1000;
 const DUMMY_HASH = "pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 const MESSAGE_STATUSES = ["unread", "read", "archived", "spam"];
 
-const body = async (request) => {
-  if (parseInt(request.headers.get("Content-Length") || "0", 10) > 20000) return {};
+const body = async (request, max = 20000) => {
+  if (parseInt(request.headers.get("Content-Length") || "0", 10) > max) return {};
   try { return await request.json(); } catch { return {}; }
 };
 const email = (v) => String(v ?? "").trim().toLowerCase().slice(0, 200);
@@ -252,9 +262,18 @@ export async function onRequest({ request, env, params }) {
         await audit(db, { user: me.user, action: "sessions.revoked_others", ip });
         return json(200, { ok: true });
       }
+      if (method === "POST" && sub === "revoke") {
+        const id = String((await body(request)).id ?? "");
+        if (!/^[0-9a-f]{16}$/.test(id)) return json(400, { ok: false, message: "Unknown session." });
+        if (me.tokenHash.startsWith(id)) return json(400, { ok: false, message: "That is this device. Use Sign out instead." });
+        const gone = await db.prepare("DELETE FROM admin_session WHERE user_id = ? AND substr(token_hash, 1, 16) = ?").bind(me.user.id, id).run();
+        if (!gone.meta.changes) return json(404, { ok: false, message: "That session has already ended." });
+        await audit(db, { user: me.user, action: "sessions.revoked_one", ip });
+        return json(200, { ok: true });
+      }
       const rows = (await db.prepare("SELECT token_hash, created_at, last_seen_at, expires_at, ip, user_agent FROM admin_session WHERE user_id = ? ORDER BY last_seen_at DESC")
         .bind(me.user.id).all()).results;
-      return json(200, { ok: true, items: rows.map((r) => ({ current: r.token_hash === me.tokenHash, created_at: r.created_at, last_seen_at: r.last_seen_at, ip: r.ip, user_agent: r.user_agent })) });
+      return json(200, { ok: true, items: rows.filter((r) => r.expires_at > Date.now()).map((r) => ({ id: r.token_hash.slice(0, 16), current: r.token_hash === me.tokenHash, created_at: r.created_at, last_seen_at: r.last_seen_at, ip: r.ip, user_agent: r.user_agent })) });
     }
     case "dashboard": {
       const [head, now, unread, recent] = await Promise.all([
@@ -263,15 +282,34 @@ export async function onRequest({ request, env, params }) {
         db.prepare("SELECT COUNT(*) AS n FROM contact_message WHERE status = 'unread'").first(),
         db.prepare("SELECT at, user_email, action, target FROM audit_log ORDER BY id DESC LIMIT 8").all(),
       ]);
-      const week = await report(db, dayStart(Date.now()) - 13 * DAY_MS, Date.now() + 1);
-      return json(200, { ok: true, headline: head, live: now, unread_messages: unread?.n || 0, recent: recent.results, trend: week.days, totals_14: week.totals });
+      const t = Date.now();
+      const today = dayStart(t);
+      const [week, dayBefore, weekBefore, week7, content] = await Promise.all([
+        report(db, today - 13 * DAY_MS, t + 1), previousTotals(db, today, t + 1), previousTotals(db, today - 6 * DAY_MS, t + 1),
+        db.prepare("SELECT COUNT(*) AS views FROM an_pageview WHERE at >= ?").bind(today - 6 * DAY_MS).first(), contentCounts(env),
+      ]);
+      const compare = { today: dayBefore && dayBefore.visitors, last_7: weekBefore && weekBefore.visitors, views_7: weekBefore && weekBefore.pageviews };
+      return json(200, { ok: true, ...content, compare, views_7: week7?.views || 0, headline: head, live: now, unread_messages: unread?.n || 0, recent: recent.results, trend: week.days, totals_14: week.totals });
     }
-    case "analytics": return json(200, { ok: true, ...(await report(db, ...Object.values(parseRange(url)))), headline: await headline(db) });
-    case "live": return json(200, { ok: true, ...(await live(db)) });
+    case "analytics": {
+      const { from, to } = parseRange(url);
+      if (sub === "sources") return json(200, { ok: true, ...(await sourcesReport(db, from, to)) });
+      const [data, previous, hours, head] = await Promise.all([
+        report(db, from, to), previousTotals(db, from, to), to - from <= DAY_MS ? hourly(db, from, to) : null, headline(db),
+      ]);
+      return json(200, { ok: true, ...data, previous, hours, headline: head });
+    }
+    case "live": return json(200, { ok: true, ...(await live(db)), ...(url.searchParams.get("recent") ? { recent: await recentViews(db) } : {}) });
+    case "pulse": return pulse(env, url);
+    case "profile": return profile(request, env, me);
+    case "email": return emailStatus(request, env, me, sub);
+    case "freelance": return freelance(request, env, me, parts.slice(1));
     case "messages": {
       if (method === "GET") {
         const status = url.searchParams.get("status");
-        const rows = MESSAGE_STATUSES.includes(status)
+        const rows = status === "all"
+          ? (await db.prepare("SELECT * FROM contact_message ORDER BY id DESC LIMIT 500").all()).results
+          : MESSAGE_STATUSES.includes(status)
           ? (await db.prepare("SELECT * FROM contact_message WHERE status = ? ORDER BY id DESC LIMIT 500").bind(status).all()).results
           : (await db.prepare("SELECT * FROM contact_message WHERE status != 'spam' ORDER BY id DESC LIMIT 500").all()).results;
         const counts = (await db.prepare("SELECT status, COUNT(*) AS n FROM contact_message GROUP BY status").all()).results;
@@ -305,12 +343,126 @@ export async function onRequest({ request, env, params }) {
     case "media": return media(request, env, me, parts.slice(1));
     case "publish": return publish(request, env, me);
     case "site": return site(request, env, me, sub);
-    case "freelance": return freelance(request, env, me, parts.slice(1));
     default: return json(404, { ok: false, message: "Not found." });
   }
 }
 
+/* ------------------------------------------------------------------ dashboard counts, badges */
+
+/** Number of rows, or null when the table isn't there yet. */
+const countOf = async (db, sql) => { try { return (await db.prepare(sql).first())?.n ?? 0; } catch { return null; } };
+
+async function contentCounts(env) {
+  const kv = env.FREELANCE;
+  const [projects, published, reviewsRaw, inquiries, pendingReviews] = await Promise.all([
+    countOf(env.DB, "SELECT COUNT(*) AS n FROM portfolio_project"),
+    countOf(env.DB, "SELECT COUNT(*) AS n FROM portfolio_project WHERE published = 1"),
+    kv ? kv.get("reviews:public") : null,
+    kv ? listRecords(kv, "inquiry:") : null,
+    kv ? listRecords(kv, "review:") : null,
+  ]);
+  const stats = reviewStats(JSON.parse(reviewsRaw || "[]"));
+  return {
+    projects: projects === null ? null : { total: projects, published },
+    reviews: kv ? { published: stats.count, average: stats.count ? stats.average : null, pending: pendingReviews.filter((r) => r.status === "pending").length } : null,
+    inquiries: kv ? { total: inquiries.length, pending: inquiries.filter((q) => q.status === "new").length } : null,
+  };
+}
+
+/** Cheap (D1 only) unless ?full=1, which also lists KV records: KV lists are limited per day, so the app asks rarely. */
+async function pulse(env, url) {
+  const db = env.DB;
+  const [active, unread, failed, state] = await Promise.all([
+    liveCount(db),
+    countOf(db, "SELECT COUNT(*) AS n FROM contact_message WHERE status = 'unread'"),
+    countOf(db, "SELECT COUNT(*) AS n FROM contact_message WHERE emailed = 0 AND status = 'unread'"),
+    db.prepare("SELECT key, value, updated_at FROM cms_state").all().then((r) => Object.fromEntries((r.results || []).map((x) => [x.key, x])), () => ({})),
+  ]);
+  const change = state.last_change?.updated_at || "";
+  const out = { ok: true, active, unread, undelivered: failed, unpublished: Boolean(change && change > (state.last_publish?.value || "")) };
+  if (url.searchParams.get("full") && env.FREELANCE) {
+    const [q, r] = await Promise.all([listRecords(env.FREELANCE, "inquiry:"), listRecords(env.FREELANCE, "review:")]);
+    out.inquiries = q.filter((x) => x.status === "new").length;
+    out.reviews = r.filter((x) => x.status === "pending").length;
+  }
+  return json(200, out);
+}
+
+/* ------------------------------------------------------------------ own profile */
+
+async function profile(request, env, me) {
+  const db = env.DB;
+  if (request.method === "POST") {
+    const name = String((await body(request)).name ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 120);
+    await db.prepare("UPDATE admin_user SET name = ? WHERE id = ?").bind(name, me.user.id).run();
+    await audit(db, { user: me.user, action: "profile.updated", ip: clientIp(request) });
+    return json(200, { ok: true, name });
+  }
+  const user = await db.prepare("SELECT * FROM admin_user WHERE id = ?").bind(me.user.id).first();
+  const history = (await db.prepare(
+    `SELECT at, action, detail, ip FROM audit_log WHERE user_id = ? AND (action LIKE 'login%' OR action LIKE 'password%' OR action LIKE 'sessions%' OR action IN ('logout', 'profile.updated'))
+     ORDER BY id DESC LIMIT 30`).bind(me.user.id).all()).results;
+  return json(200, { ok: true, user: publicUser(user), history });
+}
+
+/* ------------------------------------------------------------------ notification emails */
+
+async function emailStatus(request, env, me, sub) {
+  const db = env.DB;
+  if (request.method === "POST" && sub === "test") {
+    if (me.user.role !== "owner") return json(403, { ok: false, message: "Only the owner can send a test email." });
+    if (await hitLimit(db, `email-test:${me.user.id}`, 5, 3600 * 1000)) return json(429, { ok: false, message: "Too many test emails. Try again in an hour." });
+    const sent = await sendEmail(env, {
+      to: owner(env), subject: "Test email from your admin panel",
+      html: emailLayout({ eyebrow: "Admin panel", title: "Email delivery works", subtitle: "Contact messages, project inquiries and new reviews are sent to this address." }),
+      text: emailText("Test email from your admin panel", [], [], [], "Contact messages, project inquiries and new reviews are sent to this address."),
+    });
+    await audit(db, { user: me.user, action: "email.test", detail: sent.ok ? "sent" : `failed ${sent.status}`, ip: clientIp(request) });
+    if (!sent.ok) return json(502, { ok: false, message: sent.status ? `The email service refused the message (${sent.status}).` : sent.detail });
+    return json(200, { ok: true, message: `Test email sent to ${owner(env)}.` });
+  }
+  if (request.method !== "GET") return json(405, { ok: false, message: "Method not allowed." });
+  const [messages, inquiries] = await Promise.all([
+    db.prepare("SELECT id, created_at, name, email, subject, emailed FROM contact_message WHERE status != 'spam' ORDER BY id DESC LIMIT 100").all(),
+    env.FREELANCE ? listRecords(env.FREELANCE, "inquiry:") : [],
+  ]);
+  const log = [
+    ...messages.results.map((m) => ({ kind: "message", id: m.id, at: m.created_at, name: m.name, subject: m.subject, sent: Boolean(m.emailed) })),
+    ...inquiries.map((q) => ({ kind: "inquiry", id: q.id, at: q.created, name: q.name, subject: PROJECT_TYPES[q.project_type] || q.project_type, sent: Boolean(q.emailed) })),
+  ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return json(200, { ok: true, configured: Boolean(env.RESEND_API_KEY), to: owner(env), from: env.CONTACT_FROM || FROM_DEFAULT,
+                     default_sender: !env.CONTACT_FROM, sent: log.filter((x) => x.sent).length, failed: log.filter((x) => !x.sent).length, log: log.slice(0, 50) });
+}
+
+/* ------------------------------------------------------------------ freelancing (live, no publish needed) */
+
+async function freelance(request, env, me, [area = "", id = ""]) {
+  if (!env.FREELANCE) return json(503, { ok: false, message: "The freelancing storage (FREELANCE) is not configured." });
+  if (area === "options" && request.method === "GET") {
+    return json(200, { ok: true, groups: BADGES, statuses: STATUS_LABELS, budgets: BUDGETS, timelines: TIMELINES, project_types: PROJECT_TYPES,
+                       icons: SERVICE_ICON_CHOICES, default_icons: SERVICE_ICONS });
+  }
+  const handler = { inquiries: freelanceAdmin.inquiries, reviews: freelanceAdmin.reviews, catalog: freelanceAdmin.catalog, media: freelanceAdmin.media }[area];
+  if (!handler) return json(404, { ok: false, message: "Not found." });
+  const what = request.method !== "GET" && request.headers.get("Content-Type")?.includes("json") ? await request.clone().json().catch(() => ({})) : {};
+  const response = await handler(request, env, id);
+  if (request.method !== "GET" && response.ok) {
+    const verb = request.method === "DELETE" ? "deleted" : area === "reviews" ? String(what.action) : area === "catalog" ? (id === "reset" ? "reset" : "saved")
+      : area === "media" ? "uploaded" : what.status ? String(what.status) : "note_saved";
+    await audit(env.DB, { user: me.user, action: `${{ inquiries: "inquiry", reviews: "review" }[area] || `freelance.${area}`}.${verb}`, target: id, ip: clientIp(request) });
+  }
+  return response;
+}
+
 /* ------------------------------------------------------------------ content (phase 2) */
+
+const MAX_CONTENT = 250000;
+/** Refuses an oversized save out loud; body() would quietly read it as empty. */
+async function contentBody(request) {
+  const text = await request.text();
+  if (text.length > MAX_CONTENT) throw new CmsError(413, "That's too much content to save at once.");
+  try { return JSON.parse(text)?.data || {}; } catch { return {}; }
+}
 
 const cmsFail = (err) => {
   if (err instanceof CmsError) return json(err.status, { ok: false, message: err.message, errors: err.errors });
@@ -324,6 +476,7 @@ async function content(request, env, me, [name = "", id = ""]) {
   try {
     cmsModel(name);
     const method = request.method;
+    if (parseInt(request.headers.get("Content-Length") || "0", 10) > MAX_CONTENT) return json(413, { ok: false, message: "That's too much content to save at once." });
     if (method === "GET" && !id) {
       return json(200, { ok: true, items: await list(db, name, { parentColumn: url.searchParams.get("parent_col") || "", parentId: url.searchParams.get("parent_id"), q: (url.searchParams.get("q") || "").slice(0, 80) }) });
     }
@@ -335,13 +488,13 @@ async function content(request, env, me, [name = "", id = ""]) {
       return json(200, { ok: true });
     }
     if (method === "POST" && !id) {
-      const item = await create(db, name, (await body(request)).data || {}, me.user.role);
+      const item = await create(db, name, await contentBody(request), me.user.role);
       await markChanged(db, `Added ${name} #${item.id}`);
       await audit(db, { user: me.user, action: "content.created", target: `${name} #${item.id}`, detail: item.title || item.name || item.label || "", ip });
       return json(200, { ok: true, item });
     }
     if (method === "PUT" && id) {
-      const { after, changed } = await update(db, name, id, (await body(request)).data || {}, me.user.role);
+      const { after, changed } = await update(db, name, id, await contentBody(request), me.user.role);
       if (changed.length) {
         await markChanged(db, `Edited ${name} #${after.id}`);
         await audit(db, { user: me.user, action: "content.updated", target: `${name} #${after.id}`, detail: changed.join(", "), ip });
@@ -367,8 +520,12 @@ async function media(request, env, me, [action = "", a = "", b = ""]) {
   try {
     if (request.method === "GET" && !action) {
       const term = `%${(url.searchParams.get("q") || "").slice(0, 80)}%`;
-      const images = (await db.prepare("SELECT id, title, slug, file, width, height, size_bytes, alt_text, category, uploaded_at FROM portfolio_mediaasset WHERE title LIKE ? OR alt_text LIKE ? OR keywords LIKE ? ORDER BY uploaded_at DESC LIMIT 300").bind(term, term, term).all()).results;
+      const images = (await db.prepare("SELECT id, title, slug, file, width, height, size_bytes, alt_text, keywords, category, uploaded_at FROM portfolio_mediaasset WHERE title LIKE ? OR alt_text LIKE ? OR keywords LIKE ? ORDER BY uploaded_at DESC LIMIT 300").bind(term, term, term).all()).results;
       const documents = (await db.prepare("SELECT id, title, file, category, uploaded_at FROM portfolio_mediadocument WHERE title LIKE ? ORDER BY uploaded_at DESC LIMIT 300").bind(term).all()).results;
+      if (documents.length) { // PDFs have no size column: it is kept with the stored file
+        const sizes = new Map((await kv.list({ prefix: "file:portfolio/library/" })).keys.map((k) => [k.name.slice(5), k.metadata?.size]));
+        for (const d of documents) d.size_bytes = sizes.get(d.file) || null;
+      }
       return json(200, { ok: true, images, documents });
     }
     if (request.method === "GET" && action === "raw") {
@@ -445,32 +602,4 @@ async function site(request, env, me, sub) {
   await kv.put("site:maintenance", JSON.stringify(value));
   await audit(env.DB, { user: me.user, action: value.on ? "site.maintenance_on" : "site.maintenance_off", detail: value.message, ip: clientIp(request) });
   return json(200, { ok: true, ...value });
-}
-
-/* ------------------------------------------------------------------ freelancing (phase 3) */
-
-/** Freelancing data stays in the FREELANCE KV namespace and is live at once (no publish needed). */
-async function freelance(request, env, me, [section = "", id = "", extra = ""]) {
-  if (!env.FREELANCE) return json(503, { ok: false, message: "The FREELANCE storage is not configured." });
-  if (section === "options") {
-    return json(200, { ok: true, project_types: PROJECT_TYPES, budgets: BUDGETS, timelines: TIMELINES, statuses: FL_STATUS,
-                       groups: Object.entries(FL_GROUPS).map(([id, label]) => ({ id, label })) });
-  }
-  const handlers = { inquiries: flInquiries, reviews: flReviews, catalog: flCatalog, media: flMedia };
-  const handler = handlers[section];
-  if (!handler) return json(404, { ok: false, message: "Not found." });
-  const method = request.method;
-  // Keep a copy of the body for the audit entry (handlers read the original).
-  let detail = "";
-  if (method !== "GET" && section !== "media") {
-    try { const b = await request.clone().json(); detail = b.action || b.status || (b.note !== undefined ? "note" : "") || ""; } catch { /* no body */ }
-  }
-  const response = await handler(request, env, section === "catalog" ? (id || extra) : id);
-  if (method !== "GET" && response.ok) {
-    const action = section === "catalog" ? (id === "reset" ? "freelance.catalog_reset" : "freelance.catalog_saved")
-      : section === "media" ? (method === "DELETE" ? "freelance.media_deleted" : "freelance.media_uploaded")
-      : `freelance.${section === "inquiries" ? "inquiry" : "review"}_${method === "DELETE" ? "deleted" : detail || "updated"}`;
-    await audit(env.DB, { user: me.user, action, target: id ? `#${id}` : section, ip: clientIp(request) });
-  }
-  return response;
 }

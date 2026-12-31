@@ -249,7 +249,7 @@ test("freelancing admin routes need an admin session", async () => {
   for (const path of ["inquiries", "reviews", "catalog", "options"]) assert.equal((await adminCall(path)).status, 401);
   const cookie = await signIn();
   const opts = await (await adminCall("options", "GET", undefined, cookie)).json();
-  assert.ok(opts.budgets && opts.statuses && opts.groups.length);
+  assert.ok(opts.budgets && opts.statuses && Object.keys(opts.groups).length);
 });
 
 test("admin: unverified reviews can't be approved; verified ones publish without the email", async () => {

@@ -6,96 +6,80 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="same-origin">
   <title>Admin — {{ name }}</title>
-  <meta name="theme-color" content="#1C1714">
+  <meta name="theme-color" content="#1A1512">
   <link rel="icon" href="{% static 'img/favicon.ico' %}">
+  {# Applies saved appearance before first paint. Allowed by hash in the CSP (build_site.py). #}
+  <script>(function(){var d=document.documentElement,p={};try{p=JSON.parse(localStorage.getItem("adm:prefs")||"{}")}catch(e){}var t=p.theme||"system";d.dataset.theme=t==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;d.dataset.density=p.density||"comfortable";d.dataset.side=p.side||"open"})()</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/admin.css' %}">
 </head>
 <body class="adm">
-  <a class="adm-skip" href="#adm-view">Skip to content</a>
+  {% include "partials/icons.html" %}
+  <a class="skip" href="#adm-view" data-skip>Skip to content</a>
 
   {# ------------------------------------------------------------- sign-in screens #}
-  <div class="adm-gate" data-gate hidden>
-    <div class="adm-gate__panel">
-      <p class="adm-gate__brand"><span class="adm-mono">{{ initials }}</span> {{ name }}</p>
-      <h1 class="adm-gate__title" data-gate-title>Admin sign in</h1>
-      <p class="adm-gate__lede" data-gate-lede></p>
-      <p class="adm-alert" role="alert" data-gate-alert hidden></p>
+  <div class="gate" data-gate hidden>
+    <div class="gate__panel">
+      <p class="gate__brand"><span class="mono">{{ initials }}</span><span>{{ name }}<small>Administration</small></span></p>
+      <h1 class="gate__title" data-gate-title>Admin sign in</h1>
+      <p class="gate__lede" data-gate-lede></p>
+      <p class="alert" role="alert" data-gate-alert hidden></p>
 
-      <form class="adm-form" data-form="login" novalidate>
-        <label>Email <input type="email" name="email" autocomplete="username" required></label>
-        <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
-        <button class="adm-btn adm-btn--solid" type="submit">Sign in</button>
-        <button class="adm-link" type="button" data-show="forgot">Forgot password?</button>
+      <form class="gate__form" data-form="login" novalidate>
+        <label class="f"><span class="f__label">Email</span><input class="in" type="email" name="email" autocomplete="username" required></label>
+        <label class="f"><span class="f__label">Password</span><span class="pw"><input class="in" type="password" name="password" autocomplete="current-password" required></span></label>
+        <button class="btn btn--primary btn--lg" type="submit">Sign in</button>
+        <button class="link" type="button" data-show="forgot">Forgot password?</button>
       </form>
 
-      <form class="adm-form" data-form="forgot" novalidate hidden>
-        <label>Email <input type="email" name="email" autocomplete="username" required></label>
-        <button class="adm-btn adm-btn--solid" type="submit">Email me a reset link</button>
-        <button class="adm-link" type="button" data-show="login">Back to sign in</button>
+      <form class="gate__form" data-form="forgot" novalidate hidden>
+        <label class="f"><span class="f__label">Email</span><input class="in" type="email" name="email" autocomplete="username" required></label>
+        <button class="btn btn--primary btn--lg" type="submit">Email me a reset link</button>
+        <button class="link" type="button" data-show="login">Back to sign in</button>
       </form>
 
-      <form class="adm-form" data-form="reset" novalidate hidden>
-        <label>New password <input type="password" name="password" autocomplete="new-password" required minlength="12" data-strength></label>
-        <p class="adm-hint" data-strength-out>At least 12 characters, mixing letters, numbers and symbols — or 16+ characters.</p>
-        <label>Repeat new password <input type="password" name="confirm" autocomplete="new-password" required></label>
-        <button class="adm-btn adm-btn--solid" type="submit">Set new password</button>
+      <form class="gate__form" data-form="reset" novalidate hidden>
+        <label class="f"><span class="f__label">New password</span><span class="pw"><input class="in" type="password" name="password" autocomplete="new-password" required minlength="12" data-strength></span></label>
+        <label class="f"><span class="f__label">Repeat new password</span><span class="pw"><input class="in" type="password" name="confirm" autocomplete="new-password" required></span></label>
+        <button class="btn btn--primary btn--lg" type="submit">Set new password</button>
       </form>
 
-      <form class="adm-form" data-form="change" novalidate hidden>
+      <form class="gate__form" data-form="change" novalidate hidden>
         <input type="email" name="username" autocomplete="username" hidden>
-        <label>Temporary or current password <input type="password" name="current" autocomplete="current-password" required></label>
-        <label>New password <input type="password" name="password" autocomplete="new-password" required minlength="12" data-strength></label>
-        <p class="adm-hint" data-strength-out>At least 12 characters, mixing letters, numbers and symbols — or 16+ characters.</p>
-        <label>Repeat new password <input type="password" name="confirm" autocomplete="new-password" required></label>
-        <button class="adm-btn adm-btn--solid" type="submit">Change password and continue</button>
-        <button class="adm-link" type="button" data-logout>Sign out</button>
+        <label class="f"><span class="f__label">Temporary or current password</span><span class="pw"><input class="in" type="password" name="current" autocomplete="current-password" required></span></label>
+        <label class="f"><span class="f__label">New password</span><span class="pw"><input class="in" type="password" name="password" autocomplete="new-password" required minlength="12" data-strength></span></label>
+        <label class="f"><span class="f__label">Repeat new password</span><span class="pw"><input class="in" type="password" name="confirm" autocomplete="new-password" required></span></label>
+        <button class="btn btn--primary btn--lg" type="submit">Change password and continue</button>
+        <button class="link" type="button" data-logout>Sign out</button>
       </form>
     </div>
-    <p class="adm-gate__foot"><a href="/">← Back to the website</a></p>
+    <p class="gate__foot"><a href="/">Back to the website</a></p>
   </div>
 
   {# ------------------------------------------------------------- app #}
-  <div class="adm-app" data-app hidden>
-    <aside class="adm-side" id="adm-side" data-side>
-      <div class="adm-side__brand">
-        <span class="adm-mono">{{ initials }}</span>
-        <span><strong>{{ name }}</strong><small>Administration</small></span>
-      </div>
-      <nav class="adm-nav" aria-label="Admin" data-nav></nav>
-      <div class="adm-side__me">
-        <span data-me-email></span>
-        <button class="adm-link adm-link--light" type="button" data-logout>Sign out</button>
+  <div class="app" data-app hidden>
+    <aside class="side" id="adm-side" data-side aria-label="Admin sidebar">
+      <a class="side__brand" href="#/dashboard" aria-label="Dashboard">
+        <span class="mono">{{ initials }}</span>
+        <span class="side__name"><strong>{{ name }}</strong><small>Administration</small></span>
+      </a>
+      <nav class="nav" aria-label="Admin" data-nav></nav>
+      <div class="side__foot">
+        <a class="nav__item" href="/" target="_blank" rel="noopener" title="View website" data-site-link></a>
+        <button class="nav__item" type="button" data-collapse></button>
       </div>
     </aside>
-    <div class="adm-scrim" data-scrim hidden></div>
-    <div class="adm-main">
-      <header class="adm-top">
-        <button class="adm-menu" type="button" aria-controls="adm-side" aria-expanded="false" data-menu><span></span><span class="sr-only">Menu</span></button>
-        <div class="adm-top__title"><p class="adm-top__group" data-crumb></p><h1 data-title>Dashboard</h1></div>
-        <a class="adm-live" href="#/live" data-live-pill><span class="adm-live__dot"></span><span data-live-count>—</span><span class="adm-live__label"> live</span></a>
-        <a class="adm-btn adm-btn--solid adm-btn--sm adm-pub" href="#/publish" data-pub-btn>Publish<span class="adm-pub__dot" data-pub-dot hidden title="Unpublished changes"></span></a>
-        <a class="adm-btn adm-btn--ghost adm-top__site" href="/" target="_blank" rel="noopener">View site ↗</a>
-      </header>
-      <main class="adm-view" id="adm-view" tabindex="-1" data-view aria-live="polite"></main>
+    <div class="scrim" data-scrim hidden></div>
+    <div class="main">
+      <header class="top" data-top></header>
+      <main class="view" id="adm-view" tabindex="-1" data-view></main>
     </div>
   </div>
 
-  <div class="adm-toast" role="status" aria-live="polite" data-toast hidden></div>
-  <dialog class="adm-dialog" data-dialog>
-    <form method="dialog">
-      <h2 data-dialog-title>Are you sure?</h2>
-      <p data-dialog-body></p>
-      <div class="adm-dialog__actions">
-        <button class="adm-btn" value="cancel">Cancel</button>
-        <button class="adm-btn adm-btn--danger" value="ok" data-dialog-ok>Confirm</button>
-      </div>
-    </form>
-  </dialog>
-  <script src="{% static 'js/admin.js' %}" defer></script>
-  <script src="{% static 'js/admin-content.js' %}" defer></script>
-  <script src="{% static 'js/admin-freelance.js' %}" defer></script>
+  <div class="toasts" popover="manual" role="status" aria-live="polite" data-toasts></div>
+  {% for f in scripts %}<script src="{% static f %}" defer></script>
+  {% endfor %}
 </body>
 </html>

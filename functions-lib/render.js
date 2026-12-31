@@ -17,7 +17,7 @@ export const STATUS_LABELS = {
 /** Card badge per category, as in portfolio/freelance.py GROUPS. */
 export const BADGES = { completed: "Completed", ongoing: "Ongoing", personal: "Personal project" };
 
-const SERVICE_ICONS = {
+export const SERVICE_ICONS = {
   website: "layout", django: "server", "business-software": "briefcase", ml: "cpu", integration: "plug", maintenance: "wrench",
 };
 
@@ -32,7 +32,7 @@ const shown = (items) => (items || []).filter((x) => x.visible !== false);
 
 export function renderService(s) {
   return `<li class="fl-svc" id="service-${e(s.slug)}">
-  <span class="fl-svc__icon">${icon(SERVICE_ICONS[s.slug] || "code", 22)}</span>
+  <span class="fl-svc__icon">${icon(s.icon || SERVICE_ICONS[s.slug] || "code", 22)}</span>
   <h3 class="fl-svc__title">${e(s.title)}</h3>
   <p class="fl-svc__sum">${e(s.summary)}</p>
   ${tags(s.tech)}

@@ -91,9 +91,9 @@ export async function report(db, from, to) {
     all(db, `SELECT ${bucket("started_at")} AS d, COUNT(DISTINCT visitor_id) AS visitors, COUNT(*) AS sessions
                FROM an_session WHERE started_at >= ? AND started_at < ? GROUP BY d ORDER BY d`, ...ARGS),
     all(db, `SELECT ${bucket("at")} AS d, COUNT(*) AS views FROM an_pageview WHERE at >= ? AND at < ? GROUP BY d ORDER BY d`, ...ARGS),
-    all(db, `SELECT (${bucket("started_at")} + 3) / 7 AS w, MIN(started_at) AS first, COUNT(DISTINCT visitor_id) AS visitors
+    all(db, `SELECT (${bucket("started_at")} + 3) / 7 AS w, MIN(started_at) AS first, COUNT(DISTINCT visitor_id) AS visitors, SUM(pageviews) AS views
                FROM an_session WHERE started_at >= ? AND started_at < ? GROUP BY w ORDER BY w`, ...ARGS),
-    all(db, `SELECT strftime('%Y-%m', (started_at + ${TZ_OFFSET_MS}) / 1000, 'unixepoch') AS m, COUNT(DISTINCT visitor_id) AS visitors
+    all(db, `SELECT strftime('%Y-%m', (started_at + ${TZ_OFFSET_MS}) / 1000, 'unixepoch') AS m, COUNT(DISTINCT visitor_id) AS visitors, SUM(pageviews) AS views
                FROM an_session WHERE started_at >= ? AND started_at < ? GROUP BY m ORDER BY m`, ...ARGS),
     all(db, `SELECT path, MAX(title) AS title, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors
                FROM an_pageview WHERE at >= ? AND at < ? GROUP BY path ORDER BY views DESC LIMIT 15`, ...ARGS),
@@ -125,11 +125,77 @@ export async function report(db, from, to) {
       pages_per_session: n ? Math.round(((views.n || 0) / n) * 10) / 10 : 0,
     },
     days,
-    weeks: weekly.map((r) => ({ week_of: dayKey(r.first), visitors: r.visitors })),
-    months: monthly.map((r) => ({ month: r.m, visitors: r.visitors })),
+    weeks: weekly.map((r) => ({ week_of: dayKey(r.first), visitors: r.visitors, views: r.views || 0 })),
+    months: monthly.map((r) => ({ month: r.m, visitors: r.visitors, views: r.views || 0 })),
     pages, sources, devices, countries, browsers,
   };
 }
+
+/** Visitors and page views per hour for one Dhaka day, up to the current hour. */
+export async function hourly(db, from, to) {
+  const HOUR = 3600000;
+  const [v, p] = await Promise.all([
+    all(db, `SELECT (started_at - ?) / ${HOUR} AS h, COUNT(DISTINCT visitor_id) AS n FROM an_session WHERE started_at >= ? AND started_at < ? GROUP BY h`, from, from, to),
+    all(db, `SELECT (at - ?) / ${HOUR} AS h, COUNT(*) AS n FROM an_pageview WHERE at >= ? AND at < ? GROUP BY h`, from, from, to),
+  ]);
+  const pick = (rows, h) => rows.find((r) => r.h === h)?.n || 0;
+  return Array.from({ length: Math.min(24, Math.ceil((to - from) / HOUR)) }, (_, h) => (
+    { hour: `${String(h).padStart(2, "0")}:00`, visitors: pick(v, h), views: pick(p, h) }));
+}
+
+/**
+ * Totals for the same-length period just before [from, to), shifted by whole days so a partial today is
+ * compared with the same hours. Null when tracking hadn't started by then: there is nothing real to compare.
+ */
+export async function previousTotals(db, from, to) {
+  const shift = Math.ceil((to - from) / DAY_MS) * DAY_MS;
+  const [a, b] = [from - shift, to - shift];
+  const first = (await one(db, "SELECT MIN(started_at) AS n FROM an_session")).n;
+  if (!first || dayStart(first) > a) return null;
+  const [s, v] = await Promise.all([
+    one(db, `SELECT COUNT(*) AS sessions, COUNT(DISTINCT visitor_id) AS visitors, AVG(last_seen - started_at) AS ms,
+                    SUM(CASE WHEN pageviews <= 1 AND last_seen - started_at < 10000 THEN 1 ELSE 0 END) AS bounces
+               FROM an_session WHERE started_at >= ? AND started_at < ?`, a, b),
+    one(db, "SELECT COUNT(*) AS n FROM an_pageview WHERE at >= ? AND at < ?", a, b),
+  ]);
+  return { visitors: s.visitors || 0, sessions: s.sessions || 0, pageviews: v.n || 0,
+           avg_session_seconds: Math.round((s.ms || 0) / 1000),
+           bounce_rate: s.sessions ? Math.round(((s.bounces || 0) / s.sessions) * 1000) / 10 : null };
+}
+
+/** Where sessions came from, in detail, over [from, to). */
+export async function sourcesReport(db, from, to) {
+  const range = "started_at >= ? AND started_at < ?";
+  const [sources, referrers, landing] = await Promise.all([
+    all(db, `SELECT source AS label, COUNT(*) AS sessions, COUNT(DISTINCT visitor_id) AS visitors, SUM(pageviews) AS views,
+                    AVG(last_seen - started_at) AS ms,
+                    SUM(CASE WHEN pageviews <= 1 AND last_seen - started_at < 10000 THEN 1 ELSE 0 END) AS bounces
+               FROM an_session WHERE ${range} GROUP BY source ORDER BY sessions DESC LIMIT 100`, from, to),
+    all(db, `SELECT referrer_host AS label, COUNT(*) AS sessions FROM an_session WHERE ${range} AND referrer_host != '' GROUP BY referrer_host ORDER BY sessions DESC LIMIT 15`, from, to),
+    all(db, `SELECT entry_path AS label, COUNT(*) AS sessions FROM an_session WHERE ${range} AND entry_path != '' GROUP BY entry_path ORDER BY sessions DESC LIMIT 15`, from, to),
+  ]);
+  const channel = (label) => (/^(Search|Social|Referral|Campaign):/.exec(label)?.[1] || (label === "GitHub" ? "Referral" : label));
+  const channels = {};
+  const rows = sources.map((r) => {
+    const c = channel(r.label);
+    channels[c] = (channels[c] || 0) + r.sessions;
+    return { label: r.label, channel: c, sessions: r.sessions, visitors: r.visitors, views: r.views || 0,
+             avg_session_seconds: Math.round((r.ms || 0) / 1000), bounce_rate: Math.round(((r.bounces || 0) / r.sessions) * 1000) / 10 };
+  });
+  return {
+    sessions: rows.reduce((n, r) => n + r.sessions, 0), sources: rows, referrers, landing,
+    channels: Object.entries(channels).map(([label, sessions]) => ({ label, sessions })).sort((x, y) => y.sessions - x.sessions),
+  };
+}
+
+/** The latest page views of the past day. No visitor or session ids leave the database. */
+export const recentViews = async (db, now = Date.now()) =>
+  (await all(db, `SELECT p.at, p.path, p.title, s.device, s.country, s.source FROM an_pageview p LEFT JOIN an_session s ON s.id = p.session_id
+                   WHERE p.at > ? ORDER BY p.id DESC LIMIT 20`, now - DAY_MS))
+    .map(({ at, ...r }) => ({ ...r, seconds_ago: Math.max(0, Math.round((now - at) / 1000)) }));
+
+export const liveCount = async (db, now = Date.now()) =>
+  (await one(db, "SELECT COUNT(*) AS n FROM an_live WHERE last_seen > ?", now - LIVE_MS)).n || 0;
 
 export async function live(db, now = Date.now()) {
   const rows = await all(db, `SELECT path, title, device, country, started_at, last_seen FROM an_live WHERE last_seen > ? ORDER BY last_seen DESC LIMIT 200`, now - LIVE_MS);

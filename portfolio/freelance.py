@@ -342,7 +342,7 @@ def cards(items: list[dict]) -> list[dict]:
 
 
 def service_cards(items: list[dict]) -> list[dict]:
-    return [dict(x, icon=SERVICE_ICONS.get(x["slug"], "code")) for x in items if x.get("visible", True)]
+    return [dict(x, icon=x.get("icon") or SERVICE_ICONS.get(x["slug"], "code")) for x in items if x.get("visible", True)]
 
 
 def review_services() -> list[str]:

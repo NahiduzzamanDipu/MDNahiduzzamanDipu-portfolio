@@ -38,6 +38,8 @@ MEDIA_EXTENSIONS = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".w
                     "image/vnd.microsoft.icon": ".ico", "application/pdf": ".pdf"}
 INLINE_SCRIPT = re.compile(r"<script(?![^>]*\bsrc=)(?![^>]*application/(?:ld\+)?json)[^>]*>(.*?)</script>", re.S)
 LOCAL_URL = "http://localhost:8732"
+# The admin panel's scripts, in load order: core defines window.Admin, shell starts the app.
+ADMIN_SCRIPTS = [f"js/panel/{name}.js" for name in ("core", "forms", "charts", "overview", "content", "freelance", "inbox", "system", "shell")]
 
 
 class Command(BaseCommand):
@@ -156,7 +158,8 @@ class Command(BaseCommand):
         # The admin panel (/admin/, /admin/login/): a static app shell; everything else is behind /api/admin.
         from django.template.loader import render_to_string
         from portfolio import profile
-        shell = render_to_string("admin_app/index.html", {"name": profile.IDENTITY["name"], "initials": profile.IDENTITY.get("initials", "ND")})
+        shell = render_to_string("admin_app/index.html", {
+            "name": profile.IDENTITY["name"], "initials": profile.IDENTITY.get("initials", "ND"), "scripts": ADMIN_SCRIPTS})
         pages["admin/index.html"] = shell
         pages["admin/login/index.html"] = shell
         pages["404.html"] = fetch("/this-page-does-not-exist/", expect=404)
