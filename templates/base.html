@@ -54,6 +54,8 @@
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+  {# Cloudflare would otherwise rewrite mailto links to "[email protected]" for crawlers and visitors without JavaScript. #}
+  <!--email_off-->
   {% include "partials/icons.html" %}
   <a class="skip" href="#main">Skip to content</a>
 
@@ -173,5 +175,6 @@
   <script src="{% static 'js/github.js' %}" defer></script>
   <script src="{% static 'js/a.js' %}" defer></script>
   {% block scripts %}{% endblock %}
+  <!--/email_off-->
 </body>
 </html>

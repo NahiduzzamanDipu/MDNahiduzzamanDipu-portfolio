@@ -1179,6 +1179,9 @@ class FooterTests(Base):
             self.assertIn("All rights reserved.", footer)
             self.assertIn("Designed &amp; Developed by MD Nahiduzzaman Dipu", footer)
             self.assertIn('href="#top"', footer)
+            html = self.client.get(url).content.decode()
+            self.assertLess(html.index("<!--email_off-->"), html.index("mailto:", html.index("<body")), url)
+            self.assertIn("<!--/email_off-->\n</body>", html)
 
     def test_section_links_point_at_sections_that_exist(self):
         import re
