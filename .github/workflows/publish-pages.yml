@@ -4,7 +4,7 @@ name: Deploy to Cloudflare Pages
 #
 # Every push to main builds the static site from the content in this repository
 # (portfolio/seed.py, portfolio/profile.py, templates/, static/) and deploys it
-# to https://mdnahiduzzaman-dipu.pages.dev. Start it by hand from
+# to https://mdnahiduzzamandipu.top. Start it by hand from
 # Actions → Deploy to Cloudflare Pages → Run workflow.
 #
 # Without repository secrets this workflow tests and builds only; the site is
@@ -37,7 +37,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_URL: https://mdnahiduzzaman-dipu.pages.dev
+  SITE_URL: https://mdnahiduzzamandipu.top
   PAGES_PROJECT: mdnahiduzzaman-dipu
 
 jobs:

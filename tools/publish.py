@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import d1_content  # noqa: E402
 
 PROJECT = "mdnahiduzzaman-dipu"
-SITE_URL = os.environ.get("SITE_URL", "https://mdnahiduzzaman-dipu.pages.dev")
+SITE_URL = os.environ.get("SITE_URL", "https://mdnahiduzzamandipu.top")
 WIN = os.name == "nt"
 SCHEMA = json.loads((ROOT / "functions-lib" / "cms-schema.json").read_text(encoding="utf-8"))
 CMS_MEDIA_ID = "f6335ffd39274c9ba5da70a70f9963a8"

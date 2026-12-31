@@ -1,7 +1,6 @@
 # Cloudflare Pages configuration — used by `npx wrangler pages deploy`.
-# The project name becomes the free address: https://<name>.pages.dev
-# If the name is taken when you create the project, Cloudflare adds a suffix:
-# use the address it shows you as SITE_URL and rebuild.
+# Public address: https://mdnahiduzzamandipu.top (custom domain on this project, plus www).
+# https://mdnahiduzzaman-dipu.pages.dev is the old address: see functions-lib/domains.js.
 name = "mdnahiduzzaman-dipu"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-11-01"

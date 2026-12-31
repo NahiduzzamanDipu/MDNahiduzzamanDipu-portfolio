@@ -32,7 +32,7 @@ Commands assume Windows PowerShell or Git Bash, opened in this project folder.
 ## 1. Project architecture
 
 ```
-Current public site: Cloudflare Pages static export (existing pages.dev URL)
+Current public site: Cloudflare Pages static export (https://mdnahiduzzamandipu.top)
 Future full site:    Render Django app → PostgreSQL + private R2 + Resend
 Local content:       Django templates/models → static export in dist/ when needed
 ```
@@ -312,7 +312,7 @@ only the exact `content` value shown by Search Console. The site uses the CMS ve
 falls back to the environment variable below when that CMS field is blank.
 
 1. Open <https://search.google.com/search-console> → **Add property** → **URL prefix** →
-   `https://mdnahiduzzaman-dipu.pages.dev/`
+   `https://mdnahiduzzamandipu.top/`
 2. Choose **HTML tag**. Google shows `<meta name="google-site-verification" content="abc123…">`. Copy only the
    `content` value into `.env`:
    ```
@@ -348,8 +348,8 @@ image-sitemap.xml
 `sitemap.xml` lists the home page and every indexable project page. `image-sitemap.xml` lists the visible profile
 portrait, the homepage vision-showcase photos, and screenshots on indexable project case studies. Both use your
 `SITE_URL` and update on every build. `robots.txt` points crawlers to them. You can verify the generated lists at
-`https://mdnahiduzzaman-dipu.pages.dev/sitemap.xml` and
-`https://mdnahiduzzaman-dipu.pages.dev/image-sitemap.xml` after deployment.
+`https://mdnahiduzzamandipu.top/sitemap.xml` and
+`https://mdnahiduzzamandipu.top/image-sitemap.xml` after deployment.
 
 ---
 

@@ -8,7 +8,7 @@ push to main ──► GitHub Actions (.github/workflows/publish-pages.yml)
                    2. build the static site from this repository's content
                    3. deploy dist/ + functions/ to Cloudflare Pages
                    4. check the live home page answers 200
-                 ──► https://mdnahiduzzaman-dipu.pages.dev
+                 ──► https://mdnahiduzzamandipu.top
 ```
 
 The build uses a throwaway SQLite database that the migrations fill from `portfolio/seed.py`. All content lives in the repository: `portfolio/seed.py` (projects, skills, education, experience), `portfolio/profile.py` (identity, links, sections), `templates/` and `static/` (CV, photos, screenshots). To change the site, edit those files and push to `main`; the live site updates in about 2–3 minutes. You can also run the workflow by hand: **Actions → Deploy to Cloudflare Pages → Run workflow**.
@@ -82,3 +82,15 @@ python manage.py build_site --local      # then serve dist/ on http://localhost:
 ```
 
 `python manage.py runserver` also works for local editing; the Django admin at `/admin/` is available locally only and is not part of the published site.
+
+## Domains
+
+`https://mdnahiduzzamandipu.top` is the one official address. `SITE_URL` (default in `tools/publish.py`) feeds canonical URLs, Open Graph, structured data, `robots.txt` and both sitemaps.
+
+`functions-lib/domains.js`, called first by `functions/_middleware.js`, handles the others:
+
+- `www.mdnahiduzzamandipu.top` always answers 301 to the same path on the official domain.
+- `mdnahiduzzaman-dipu.pages.dev` follows `OLD_DOMAIN_MODE`: `"notice"` shows the "We've Moved" page, `"redirect"` answers 301 with path and query kept. Change the word, push and publish to switch.
+- Preview addresses (`<hash>.mdnahiduzzaman-dipu.pages.dev`) are not touched.
+
+DNS (Cloudflare → mdnahiduzzamandipu.top → DNS): two proxied `CNAME` records, `@` and `www`, both to `mdnahiduzzaman-dipu.pages.dev`. Do not delete the Pages project or rename it: the records point at it.

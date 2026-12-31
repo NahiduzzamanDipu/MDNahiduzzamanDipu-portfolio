@@ -5,7 +5,7 @@ Personal portfolio for **MD Nahiduzzaman Dipu**, a Computer Science graduate in 
 ## Architecture
 
 - **Django 5.2** provides server-rendered pages, editable content models, owner-only CMS, project case studies, contact handling and SEO metadata.
-- The existing public deployment is the static Cloudflare Pages export at `mdnahiduzzaman-dipu.pages.dev`. The Render Blueprint is configured to serve the complete Django site, including public and admin routes, directly from Render when deployed.
+- The existing public deployment is the static Cloudflare Pages export at `mdnahiduzzamandipu.top`. The Render Blueprint is configured to serve the complete Django site, including public and admin routes, directly from Render when deployed.
 - `python manage.py build_site` creates a static fallback export. This source update does not deploy to a host.
 - **PostgreSQL** is required for production CMS data. **Private Cloudflare R2** stores uploaded media. **Resend over HTTPS** is the recommended email provider for the contact form and owner OTP.
 - No frontend framework or npm build is used.
@@ -61,7 +61,7 @@ See [PORTFOLIO_SETUP_GUIDE.md](PORTFOLIO_SETUP_GUIDE.md) for the CMS deployment 
 
 ## Deployment
 
-GitHub → Cloudflare Pages, with no server and no database. Every push to `main` runs `.github/workflows/publish-pages.yml`: it tests the code, builds the static site from the content in this repository and deploys it to <https://mdnahiduzzaman-dipu.pages.dev>. Edit content in `portfolio/seed.py`, `portfolio/profile.py`, `templates/` and `static/`, then push. See [DEPLOYMENT.md](DEPLOYMENT.md).
+GitHub → Cloudflare Pages, with no server and no database. Every push to `main` runs `.github/workflows/publish-pages.yml`: it tests the code, builds the static site from the content in this repository and deploys it to <https://mdnahiduzzamandipu.top>. Edit content in `portfolio/seed.py`, `portfolio/profile.py`, `templates/` and `static/`, then push. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Project documentation
 

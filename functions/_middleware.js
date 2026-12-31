@@ -1,3 +1,5 @@
+import { handleDomain } from "../functions-lib/domains.js";
+
 const STATIC_PREFIXES = ["/static/", "/_next/", "/assets/"];
 
 
@@ -18,6 +20,8 @@ async function maintenance(env, url) {
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
+  const moved = handleDomain(request);
+  if (moved) return moved;
   const offline = await maintenance(env, url);
   if (offline) return offline;
 

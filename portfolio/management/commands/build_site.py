@@ -2,7 +2,7 @@
 Render the whole portfolio to static files for Cloudflare Pages (or any static host).
 
     python manage.py build_site                       # uses SITE_URL from .env
-    python manage.py build_site --site-url https://mdnahiduzzaman-dipu.pages.dev
+    python manage.py build_site --site-url https://mdnahiduzzamandipu.top
     python manage.py build_site --local               # for previewing dist/ on http://localhost:8732
 
 Output (default dist/):

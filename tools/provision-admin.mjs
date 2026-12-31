@@ -92,7 +92,7 @@ INSERT INTO audit_log (at, user_email, action, target, detail) VALUES ('${now}',
 INSERT INTO audit_log (at, user_email, action, target, detail) VALUES ('${now}', 'provisioning script', 'user.provisioned', '${email}', '${role} ${where}');`);
 }
 
-const site = flag("--local") ? "http://localhost:8788" : "https://mdnahiduzzaman-dipu.pages.dev";
+const site = flag("--local") ? "http://localhost:8788" : "https://mdnahiduzzamandipu.top";
 console.log("");
 console.log("  Admin account ready:", email);
 console.log("  Temporary password (shown once — copy it now):");
