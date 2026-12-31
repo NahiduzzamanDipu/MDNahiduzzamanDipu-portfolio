@@ -134,51 +134,33 @@
   </main>
 
   <footer class="footer">
-    <span class="footer__mono" aria-hidden="true">{{ IDENTITY.initials }}</span>
     <div class="shell">
-      <div class="footer__big">
-        <div>
-          <p class="footer__status"><i aria-hidden="true"></i>{{ IDENTITY.availability.label }}</p>
-          <p class="footer__line">Let's build something <em>considered.</em></p>
-          <a class="footer__mail link" href="mailto:{{ CONTACT.email }}">{{ CONTACT.email }}</a>
-        </div>
-        <a class="btn btn--solid" href="{% url 'portfolio:home' %}#contact">Start a conversation {% icon "arrow-right" 16 %}</a>
-      </div>
-      <div class="footer__grid">
-        <div class="footer__id">
+      <div class="footer__main">
+        <div class="footer__brand">
           <span class="mark__box" aria-hidden="true">{{ IDENTITY.initials }}</span>
-          <strong>{{ IDENTITY.name }}</strong>
-          <ul class="footer__roles">
-            <li data-n="I.">Digital Marketing Specialist</li>
-            <li data-n="II.">Python &amp; Django Developer</li>
-            <li data-n="III.">Machine Learning Engineer</li>
-          </ul>
+          <div>
+            <p class="footer__name">{{ IDENTITY.name }}</p>
+            <p class="footer__what">Digital Marketing Specialist · Python &amp; Django Developer · Machine Learning Engineer</p>
+            {% if IDENTITY.availability.open %}<p class="footer__open"><i aria-hidden="true"></i>Open to opportunities</p>{% endif %}
+          </div>
         </div>
-        <div>
-          <p class="eyebrow">On this site</p>
-          <ul class="footer__links">
-            {% for s in SECTIONS %}{% if s.id != "top" and s.id not in HIDDEN_SECTION_IDS %}<li><a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}">{{ s.label }}</a></li>{% endif %}{% endfor %}
-            <li><a href="{% url 'portfolio:freelancing' %}">Freelancing</a></li>
-            {% if PHOTO_GALLERY_PUBLIC %}<li><a href="{% url 'portfolio:photos' %}">Photos</a></li>{% endif %}
-            <li><a href="{% url 'portfolio:github' %}">GitHub stars</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="eyebrow">Profiles</p>
-          <ul class="footer__links">
-            {% for s in SOCIALS %}<li><a href="{{ s.href }}" target="_blank" rel="noopener noreferrer me">{% icon s.id 16 %}{{ s.label }}</a></li>{% endfor %}
-            {% if CV.available %}<li><a href="{{ CV.url }}" download>{% icon "download" 16 %}CV (PDF)</a></li>{% endif %}
-          </ul>
-        </div>
-        <div>
-          <p class="eyebrow">Colophon</p>
-          <p class="footer__note">{{ FOOTER_TEXT|default:"Designed and written by me, built with Python and Django, and published as a static site. No trackers" }}{% if ANALYTICS.ga4 %} apart from Google Analytics{% endif %}. Local time in Bangladesh: <span data-clock>—</span></p>
-        </div>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="{% url 'portfolio:home' %}">Home</a>
+          {% for s in SECTIONS %}{% if s.id != "top" and s.id not in HIDDEN_SECTION_IDS %}<a href="{% if s.href %}{% if s.href|slice:':1' == '/' and s.href|slice:':2' != '//' %}{{ s.href }}{% elif s.href|slice:':1' == '#' %}{% url 'portfolio:home' %}{{ s.href }}{% else %}{{ s.href }}{% endif %}{% else %}{% url 'portfolio:home' %}#{{ s.id }}{% endif %}">{{ s.label }}</a>
+          {% endif %}{% endfor %}<a href="{% url 'portfolio:freelancing' %}">Freelancing</a>
+          <a href="{% url 'portfolio:github' %}">GitHub stars</a>
+          {% if PHOTO_GALLERY_PUBLIC %}<a href="{% url 'portfolio:photos' %}">Photos</a>{% endif %}
+        </nav>
+        <ul class="footer__connect" aria-label="Contact and profiles">
+          <li class="footer__mail"><a href="mailto:{{ CONTACT.email }}">{% icon "mail" 15 %}<span class="sr-only">Email </span>{{ CONTACT.email }}</a></li>
+          {% for s in PROFILES %}<li><a href="{{ s.href }}" target="_blank" rel="noopener noreferrer me">{% icon s.id 15 %}{{ s.label }}<span class="sr-only"> (opens in a new tab)</span></a></li>
+          {% endfor %}{% if CV.available %}<li><a href="{{ CV.url }}" download>{% icon "download" 15 %}Download CV</a></li>{% endif %}
+        </ul>
       </div>
       <div class="footer__base">
-        <span>{% if COPYRIGHT_TEXT %}{{ COPYRIGHT_TEXT }}{% else %}© {% now "Y" %} {{ IDENTITY.name }}. All rights reserved.{% endif %}</span>
-        <span>{{ SITE_HOST }}</span>
-        <a class="footer__top link" href="#top">Back to top ↑</a>
+        <p>{% if COPYRIGHT_TEXT %}{{ COPYRIGHT_TEXT }}{% else %}© {% now "Y" %} {{ IDENTITY.name }}. All rights reserved.{% endif %}</p>
+        <p class="footer__credit">{{ FOOTER_TEXT|default:"Designed &amp; Developed by MD Nahiduzzaman Dipu" }}</p>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </div>
   </footer>

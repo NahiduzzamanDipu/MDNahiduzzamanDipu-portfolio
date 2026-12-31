@@ -164,7 +164,7 @@
     $$("[data-toc-section]").forEach(function (s) { tocSpy.observe(s); });
   }
 
-  /* ---------------------------------------------------------- copy + clock */
+  /* ---------------------------------------------------------- copy */
   function copy(text, labelEl) {
     var done = function () {
       if (!labelEl) return;
@@ -175,14 +175,6 @@
     else window.location.href = "mailto:" + text;
   }
   $$("[data-copy]").forEach(function (b) { b.addEventListener("click", function () { copy(b.dataset.copy, $("[data-copy-label]", b) || b); }); });
-
-  var clock = $("[data-clock]");
-  if (clock) {
-    var tick = function () {
-      try { clock.textContent = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" }).format(new Date()); } catch (e) {}
-    };
-    tick(); setInterval(tick, 30000);
-  }
 
   /* ---------------------------------------------------------- contact form */
   var form = $("[data-contact-form]");

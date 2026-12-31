@@ -101,33 +101,24 @@
 /* ---------------------------------------------------------------- phone dock */
 .tabbar { display: none; }
 
-/* ---------------------------------------------------------------- footer */
-.footer { background: var(--night); color: var(--on-dark-2); position: relative; overflow: hidden; }
-.footer a { color: var(--on-dark); }
-.footer__big { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end; padding: 96px 0 64px; border-bottom: 1px solid var(--on-dark-line); }
-.footer__line { font: 600 clamp(40px, 5.6vw, 84px)/1 var(--serif); color: var(--on-dark); letter-spacing: -.015em; }
-.footer__line em { font-style: italic; font-weight: 500; color: var(--brass-light); }
-.footer__mail { display: inline-block; margin-top: 22px; font: 500 clamp(20px, 2vw, 26px)/1.3 var(--serif); color: var(--on-dark); }
-.footer__status { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .06em; color: var(--on-dark-2); }
-.footer__status i { width: 8px; height: 8px; border-radius: 50%; background: #7FB48C; box-shadow: 0 0 0 4px rgba(127, 180, 140, .18); }
-.footer .eyebrow { color: var(--brass-light); }
-.footer__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.2fr; gap: 40px; padding: 56px 0; }
-.footer__id { display: grid; gap: 14px; align-content: start; }
-.footer__id .mark__box { background: transparent; color: var(--brass-light); border-color: var(--brass); }
-.footer__id strong { font: 600 22px/1.2 var(--serif); color: var(--on-dark); }
-.footer__roles { display: grid; gap: 4px; font-size: 14px; }
-.footer__roles li::before { content: attr(data-n) "  "; white-space: pre; font: italic 500 15px var(--serif); color: var(--brass-light); }
-.footer__links { display: grid; gap: 10px; margin-top: 16px; }
-.footer__links a { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; text-decoration: none; }
-.footer__links a:hover { color: var(--brass-light); }
-.footer__note { margin-top: 16px; font-size: 14px; line-height: 1.7; }
-.footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 22px 0 28px; border-top: 1px solid var(--on-dark-line); font-size: 13px; }
-.footer__top { text-decoration: none; }
-.footer__mono {
-  position: absolute; right: -2vw; bottom: -6vw; z-index: 0; pointer-events: none;
-  font: italic 500 clamp(180px, 26vw, 380px)/1 var(--serif); color: rgba(251, 248, 242, .035); letter-spacing: -.04em;
-}
-.footer .shell { position: relative; z-index: 1; }
+/* ---------------------------------------------------------------- footer: three short columns and a slim bar */
+.footer { background: var(--night); color: var(--on-dark-2); border-top: 1px solid var(--on-dark-line); font-size: 13.5px; line-height: 1.5; }
+.footer a { color: var(--on-dark); text-decoration: none; transition: color .25s var(--ease); }
+.footer a:hover { color: var(--brass-light); }
+.footer__main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto; gap: 32px clamp(36px, 6vw, 88px); align-items: start; padding: 34px 0 28px; }
+.footer__brand { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; max-width: 400px; }
+.footer__brand .mark__box { width: 40px; height: 40px; font-size: 16px; background: transparent; color: var(--brass-light); border-color: var(--brass); }
+.footer__name { font: 600 20px/1.2 var(--serif); color: var(--on-dark); }
+.footer__what { margin-top: 5px; font-size: 13px; }
+.footer__open { display: flex; align-items: center; gap: 9px; margin-top: 9px; font-size: 12.5px; }
+.footer__open i { width: 7px; height: 7px; border-radius: 50%; background: #7FB48C; }
+.footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.footer__nav a, .footer__connect a { display: inline-flex; align-items: center; gap: 9px; justify-self: start; min-height: 27px; }
+.footer__connect { display: grid; }
+.footer__connect .icon { color: var(--brass-light); }
+.footer__base { display: flex; align-items: center; gap: 4px 28px; padding: 10px 0; border-top: 1px solid var(--on-dark-line); font-size: 12.5px; }
+.footer__credit { margin-left: auto; }
+.footer__base a { min-height: 28px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 
 /* ---------------------------------------------------------------- responsive frame */
 @media (max-width: 1180px) {
@@ -137,7 +128,6 @@
 @media (max-width: 1040px) {
   .nav, .masthead__cta { display: none; }
   .tool--menu { display: inline-flex; }
-  .footer__grid { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 1041px) { .drawer { display: none !important; } }
 @media (max-width: 640px) {
@@ -164,39 +154,33 @@
   .tabbar a[data-nav="contact"] { background: var(--oxblood); color: #FBF8F2; }
   .menu-open .tabbar { transform: translateY(140%); }
   body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-
-  .footer__big { grid-template-columns: 1fr; padding: 72px 0 44px; }
-  .footer__line { font-size: 44px; }
-  .footer__grid { grid-template-columns: 1fr; gap: 36px; padding: 44px 0; }
-  .footer__base { flex-direction: column; }
 }
 
-/* ---------------------------------------------------------------- phone: footer, compact */
-@media (max-width: 640px) {
-  .footer__big { gap: 22px; padding: 52px 0 32px; }
-  .footer__status { font-size: 12.5px; }
-  .footer__line { margin-top: 10px; font-size: clamp(34px, 10.2vw, 42px); line-height: 1.02; }
-  .footer__mail { margin-top: 10px; padding: 4px 0; font-size: clamp(16px, 4.9vw, 20px); overflow-wrap: anywhere; }
-  .footer__top { padding: 6px 0; }
-  .footer__big .btn { justify-self: start; min-height: 46px; }
-
-  .footer__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 20px; padding: 32px 0; }
-  .footer__id { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 14px; }
-  .footer__id .mark__box { grid-row: span 2; width: 44px; height: 44px; }
-  .footer__id strong { font-size: 20px; }
-  .footer__roles { grid-column: 2; gap: 1px; font-size: 13px; }
-  .footer__roles li::before { content: attr(data-n) " "; }
-  .footer__links { gap: 0; margin-top: 8px; }
-  .footer__links a { min-height: 34px; font-size: 14px; }
-  .footer__grid > div:last-child { grid-column: 1 / -1; padding-top: 20px; border-top: 1px solid var(--on-dark-line); }
-  .footer__note { margin-top: 8px; font-size: 13px; line-height: 1.6; }
-
-  .footer__base { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding: 18px 0 22px; font-size: 12.5px; }
-  .footer__base > span:first-child { flex: 1 1 100%; }
-  .footer__mono { right: -6vw; bottom: -4vw; font-size: 46vw; }
+/* ---------------------------------------------------------------- footer on tablets, then phones */
+@media (max-width: 900px) {
+  .footer__main { grid-template-columns: minmax(0, 1fr) auto; gap: 22px 40px; padding: 28px 0 22px; }
+  .footer__brand { grid-column: 1 / -1; max-width: none; }
 }
 @media (max-width: 640px) {
-  .footer__base > span:first-child { text-wrap: balance; }
+  .footer { font-size: 13px; }
+  .footer__main { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 22px 0 12px; }
+  .footer__brand { gap: 12px; }
+  .footer__brand .mark__box { width: 36px; height: 36px; font-size: 14px; }
+  .footer__name { font-size: 18px; }
+  .footer__what { margin-top: 3px; font-size: 12px; line-height: 1.45; }
+  .footer__open { margin-top: 6px; font-size: 12px; }
+  .footer__nav { gap: 0 20px; padding: 6px 0; border-block: 1px solid var(--on-dark-line); }
+  .footer__nav a { min-height: 32px; }
+  .footer__connect { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+  .footer__connect a { gap: 6px; min-height: 36px; }
+  .footer__mail { flex: 1 1 100%; }
+  .footer__base { flex-wrap: wrap; gap: 0 16px; padding: 8px 0 10px; font-size: 11.5px; }
+  .footer__base > p:first-child { flex: 1 1 100%; }
+  .footer__credit { margin-left: 0; margin-right: auto; }
+  .footer__base a { min-height: 32px; }
+}
+@media (max-width: 374px) { /* text only, so the profiles and the CV stay on one line */
+  .footer__connect li:not(.footer__mail) .icon { display: none; }
 }
 
 /* Small phones: keep the name clear of the theme and menu buttons. */

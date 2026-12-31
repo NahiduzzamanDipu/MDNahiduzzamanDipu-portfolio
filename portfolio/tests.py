@@ -1159,6 +1159,36 @@ class IntroVideoTests(Base):
         self.assertIn('<dialog class="video-modal"', html)
 
 
+class FooterTests(Base):
+    def footer(self, url):
+        html = self.client.get(url).content.decode()
+        self.assertEqual(html.count("<footer class=\"footer\">"), 1, url)
+        return html, html.split('<footer class="footer">')[1].split("</footer>")[0]
+
+    def test_one_shared_footer_with_every_link(self):
+        for url in ("/", "/freelancing/", "/work/turfbari/", "/github/"):
+            _, footer = self.footer(url)
+            for label in ("Home", "About", "Expertise", "Projects", "Skills", "Experience", "Education", "Contact",
+                          "Freelancing", "GitHub stars"):
+                self.assertIn(f">{label}</a>", footer, url)
+            self.assertIn('href="mailto:mdnahiduzzamandipu@gmail.com"', footer)
+            for s in profile.SOCIALS:
+                if s.get("primary"):
+                    self.assertIn(f'href="{s["href"]}"', footer)
+            self.assertIn("Download CV", footer)
+            self.assertIn("All rights reserved.", footer)
+            self.assertIn("Designed &amp; Developed by MD Nahiduzzaman Dipu", footer)
+            self.assertIn('href="#top"', footer)
+
+    def test_section_links_point_at_sections_that_exist(self):
+        import re
+        html, footer = self.footer("/")
+        anchors = re.findall(r'href="/#([a-z-]+)"', footer)
+        self.assertGreaterEqual(len(anchors), 7)
+        for a in anchors:
+            self.assertIn(f'id="{a}"', html, a)
+
+
 class FreelancingTests(Base):
     def test_page_renders_every_section_and_form(self):
         r = self.client.get(reverse("portfolio:freelancing"))

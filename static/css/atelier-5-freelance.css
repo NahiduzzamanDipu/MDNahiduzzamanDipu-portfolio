@@ -8,9 +8,6 @@
 .nav a[aria-current="page"], .drawer__nav a[aria-current="page"] { color: var(--oxblood-ink); }
 .tabbar a[aria-current="page"] { color: #FBF8F2; background: rgba(251, 248, 242, .08); }
 
-/* This page closes with its own call to action, so the footer's repeat of it is left out. */
-.page-freelance .footer__big { display: none; }
-
 /* ---------------------------------------------------------------- shared parts */
 .fl-section { padding: clamp(72px, 8.5vw, 116px) 0; position: relative; }
 .fl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 48px; margin-bottom: clamp(30px, 3.6vw, 48px); }
