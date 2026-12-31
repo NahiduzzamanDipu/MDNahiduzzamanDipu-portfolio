@@ -73,7 +73,7 @@
       </div>
     </header>
     <p class="sr-only" aria-live="polite" data-filter-status></p>
-    <ul class="fl-cards" data-fl-slot="projects">
+    <ul class="fl-cards" id="fl-cards" data-fl-slot="projects">
       {% for p in projects %}{% include "portfolio/partials/freelance_project.html" %}{% endfor %}
       {# Fills the end of the last row; site script hides it when the row is already full. #}
       <li class="fl-card fl-card--yours" data-yours>
@@ -81,6 +81,10 @@
         <a class="btn" href="#start">Start a Project {% icon "arrow-right" 16 %}</a>
       </li>
     </ul>
+    {# Shows the first five matching projects; the site script reveals the rest. Hidden without JavaScript. #}
+    <div class="fl-more" data-fl-more hidden>
+      <button type="button" class="btn" aria-controls="fl-cards" aria-expanded="false" data-fl-more-btn>See More Projects <span aria-hidden="true">↓</span></button>
+    </div>
   </div>
 </section>
 

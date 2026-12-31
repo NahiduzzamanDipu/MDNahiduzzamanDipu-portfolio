@@ -18,22 +18,53 @@
   }
   fitTile();
   window.addEventListener("resize", fitTile);
+  /* Only the first FIRST matching projects show; "See More Projects" reveals the rest of the current filter. */
+  var FIRST = 5, want = "all", expanded = false;
+  var moreWrap = $("[data-fl-more]"), moreBtn = $("[data-fl-more-btn]"), status = $("[data-filter-status]");
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function apply(animate) {
+    if (!grid) return 0;
+    var cards = $$(".fl-card[data-group]", grid);
+    var matches = cards.filter(function (c) { return want === "all" || c.getAttribute("data-group") === want; });
+    var leaving = [];
+    cards.forEach(function (card) {
+      var i = matches.indexOf(card), show = i >= 0 && (expanded || i < FIRST);
+      if (show && card.hidden) { card.classList.toggle("is-entering", animate && !calm); card.classList.remove("is-leaving"); card.hidden = false; }
+      else if (!show && !card.hidden) {
+        if (animate && !calm && i >= FIRST) leaving.push(card); else card.hidden = true;
+      }
+    });
+    leaving.forEach(function (card) {
+      card.classList.remove("is-entering"); card.classList.add("is-leaving");
+      setTimeout(function () { if (card.classList.contains("is-leaving")) { card.hidden = true; card.classList.remove("is-leaving"); fitTile(); } }, 260);
+    });
+    if (moreWrap && moreBtn) {
+      moreWrap.hidden = matches.length <= FIRST;
+      moreBtn.setAttribute("aria-expanded", String(expanded));
+      moreBtn.innerHTML = expanded ? 'Show Less <span aria-hidden="true">↑</span>' : 'See More Projects <span aria-hidden="true">↓</span>';
+    }
+    if (!leaving.length) fitTile();
+    return matches.length;
+  }
+  apply(false);
+  if (moreBtn) moreBtn.addEventListener("click", function () {
+    expanded = !expanded;
+    var total = apply(true);
+    if (status) status.textContent = (expanded ? total : Math.min(total, FIRST)) + " of " + total + " projects shown";
+    if (!expanded) { // bring the grid back into view after collapsing
+      var top = grid.getBoundingClientRect().top;
+      if (top < 0) grid.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    }
+  });
   if (filter) {
     filter.hidden = false;
-    var status = $("[data-filter-status]");
     filter.addEventListener("click", function (ev) {
       var btn = ev.target.closest("button[data-filter]");
       if (!btn) return;
-      var want = btn.getAttribute("data-filter"), shown = 0;
+      want = btn.getAttribute("data-filter"); expanded = false;
       $$("button", filter).forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
-      $$(".fl-card[data-group]", grid).forEach(function (card) {
-        var match = want === "all" || card.getAttribute("data-group") === want;
-        card.classList.toggle("is-entering", match && card.hidden);
-        card.hidden = !match;
-        if (match) shown += 1;
-      });
-      fitTile();
-      if (status) status.textContent = shown + " project" + (shown === 1 ? "" : "s") + " shown";
+      var total = apply(true);
+      if (status) status.textContent = Math.min(total, FIRST) + " of " + total + " project" + (total === 1 ? "" : "s") + " shown";
     });
   }
 

@@ -100,6 +100,11 @@ ul.fl-roles { display: grid; grid-template-columns: repeat(4, auto); justify-con
 .fl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 26px; margin: 0; padding: 0; list-style: none; }
 .fl-card { display: flex; flex-direction: column; min-width: 0; }
 .fl-card.is-entering { animation: rise .5s var(--ease-out) both; }
+.fl-card.is-leaving { animation: fl-leave .25s var(--ease) both; pointer-events: none; }
+@keyframes fl-leave { to { opacity: 0; transform: translateY(8px); } }
+.fl-more { display: flex; justify-content: center; margin-top: clamp(26px, 4vw, 44px); }
+.fl-more .btn span { display: inline-block; margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .fl-card.is-leaving { animation: none; } }
 .fl-card__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius); background: var(--sand); box-shadow: 0 0 0 1px var(--line); }
 .fl-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; transition: transform 1s var(--ease-out); }
 .fl-card:hover .fl-card__media img { transform: scale(1.04); }
