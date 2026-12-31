@@ -422,7 +422,7 @@ ul.fl-quotes { display: grid; gap: 10px; margin: 0; }
   .fl-svcs, .fl-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fl-why, .fl-stack dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 374px) {
+@media (max-width: 389px) {
   .fl-card--yours { padding: 14px 12px; }
   .page-freelance main .fl-card--yours .btn .icon, .fl-card__links .icon { display: none; }
   .fl-card__links .fl-link { gap: 0; font-size: 11px; letter-spacing: -.01em; }
