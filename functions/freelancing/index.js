@@ -18,10 +18,12 @@ export async function onRequestGet(context) {
     let rewriter = new HTMLRewriter()
       .on('[data-fl-slot="reviews"]', inner(renderReviews(reviews)));
     if (source === "admin") {
+      let art = [];
+      try { art = (await (await env.ASSETS.fetch(new URL("/freelancing/catalog.json", request.url))).json()).yours || []; } catch { /* card without art */ }
       rewriter = rewriter
         .on('[data-fl-slot="services"]', inner(renderServices(catalog.services || [])))
         .on('[data-fl-slot="scope"]', inner(renderScope(catalog.services || [])))
-        .on('[data-fl-slot="projects"]', inner(renderProjects(catalog.projects || [])));
+        .on('[data-fl-slot="projects"]', inner(renderProjects(catalog.projects || [], art)));
     }
     const out = rewriter.transform(response);
     const headers = new Headers(out.headers);

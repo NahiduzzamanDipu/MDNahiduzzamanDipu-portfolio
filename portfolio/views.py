@@ -588,6 +588,7 @@ def freelancing(request):
         "hero": freelance.HERO,
         "services": freelance.service_cards(catalog["services"]),
         "projects": freelance.cards(catalog["projects"]),
+        "yours_art": catalog["yours"],
         "groups": freelance.GROUPS,
         "process": freelance.PROCESS,
         "why": freelance.WHY,

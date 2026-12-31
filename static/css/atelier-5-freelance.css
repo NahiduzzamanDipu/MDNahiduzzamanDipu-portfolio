@@ -512,3 +512,29 @@ ul.fl-quotes { display: grid; gap: 10px; margin: 0; }
   .fla__tabs { flex-wrap: nowrap; overflow-x: auto; }
   .fla__tabs button { flex: 0 0 auto; padding: 0 12px; }
 }
+
+/* ---------------------------------------------------------------- "Your project could be next": collage of real work */
+.fl-card--yours { justify-content: flex-start; overflow: hidden; }
+.fl-card--yours .fl-card__name { margin-top: auto; }
+.fl-yours__art { position: relative; flex: 1 1 50%; width: 100%; max-width: 480px; min-height: 180px; margin: 4px 0 8px; }
+.fl-yours__shot {
+  position: absolute; margin: 0; width: 63%; aspect-ratio: 16 / 10; overflow: hidden;
+  border: 1px solid rgba(217, 188, 134, .5); border-radius: 8px; background: #FBF8F2;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 22px 40px -18px rgba(0, 0, 0, .6);
+  transition: transform .7s var(--ease-out), box-shadow .7s var(--ease-out);
+}
+.fl-yours__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.fl-yours__shot--1 { left: 0; top: 14%; z-index: 1; transform: rotate(-6deg); }
+.fl-yours__shot--2 { left: 20%; top: 0; z-index: 3; transform: rotate(1.5deg); }
+.fl-yours__shot--3 { right: 0; top: 24%; z-index: 2; transform: rotate(6deg); }
+.fl-card--yours:hover .fl-yours__shot--1, .fl-card--yours:focus-within .fl-yours__shot--1 { transform: translate(-6px, -2px) rotate(-8deg); }
+.fl-card--yours:hover .fl-yours__shot--2, .fl-card--yours:focus-within .fl-yours__shot--2 { transform: translateY(-8px) rotate(0deg); box-shadow: 0 30px 50px -20px rgba(0, 0, 0, .7); }
+.fl-card--yours:hover .fl-yours__shot--3, .fl-card--yours:focus-within .fl-yours__shot--3 { transform: translate(6px, -2px) rotate(8deg); }
+@media (max-width: 640px) {
+  .fl-card--yours { justify-content: flex-start; }
+  .fl-yours__art { flex-basis: auto; height: 92px; min-height: 0; margin: 2px 0 4px; }
+  .fl-yours__shot { width: 64%; border-radius: 5px; box-shadow: 0 12px 22px -12px rgba(0, 0, 0, .6); }
+  .fl-yours__shot--1 { top: 16%; }
+  .fl-yours__shot--3 { top: 26%; }
+}
+@media (prefers-reduced-motion: reduce) { .fl-yours__shot { transition: none; } }

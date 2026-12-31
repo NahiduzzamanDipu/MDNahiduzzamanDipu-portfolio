@@ -331,8 +331,24 @@ def services() -> list[dict]:
     return [dict(s, visible=True) for s in SERVICES]
 
 
+# The "Your project could be next" card shows three real screenshots of shipped work (no mock-ups).
+YOURS_ART = [
+    {"path": "img/projects/pos-odelltech/dashboard-1080.webp", "w": 1080, "h": 511,
+     "alt": "O'dell Tech POS dashboard with today's sales, stock alerts and best sellers"},
+    {"path": "img/projects/turfbari/homepage-800.webp", "w": 800, "h": 450,
+     "alt": "TurfBari home page for finding and booking football turfs"},
+    {"path": "img/projects/citizencare/police-reports-800.webp", "w": 800, "h": 450,
+     "alt": "CitizenCare police view listing incident reports"},
+]
+
+
+def yours_art() -> list[dict]:
+    return [{"src": static(a["path"]), "alt": a["alt"], "w": a["w"], "h": a["h"]} for a in YOURS_ART]
+
+
 def catalog() -> dict:
-    return {"version": 1, "updated": "", "services": services(), "projects": projects()}
+    # "yours" is read by functions/freelancing/index.js when it renders the project grid at the edge.
+    return {"version": 1, "updated": "", "services": services(), "projects": projects(), "yours": yours_art()}
 
 
 def cards(items: list[dict]) -> list[dict]:

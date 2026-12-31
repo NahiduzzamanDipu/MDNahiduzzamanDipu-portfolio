@@ -103,12 +103,14 @@ export function renderProject(p) {
 </li>`;
 }
 
-const YOURS = `<li class="fl-card fl-card--yours" data-yours>
+/** Mirrors the card in templates/portfolio/freelancing.html; art = catalog.json "yours" (real screenshots). */
+const yours = (art = []) => `<li class="fl-card fl-card--yours" data-yours>
+  ${art.length ? `<div class="fl-yours__art">${art.slice(0, 3).map((a, i) => `<figure class="fl-yours__shot fl-yours__shot--${i + 1}"><img src="${e(a.src)}" alt="${e(a.alt)}" width="${+a.w || 0}" height="${+a.h || 0}" loading="lazy" decoding="async"></figure>`).join("")}</div>` : ""}
   <p class="fl-card__name">Your project <em>could be next.</em></p>
   <a class="btn" href="#start">Start a Project ${icon("arrow-right", 16)}</a>
 </li>`;
 
-export const renderProjects = (projects) => [...shown(projects).map(renderProject), YOURS].join("\n");
+export const renderProjects = (projects, art = []) => [...shown(projects).map(renderProject), yours(art)].join("\n");
 
 export function stars(n) {
   const pct = Math.round((Math.min(5, Math.max(0, Number(n) || 0)) / 5) * 100);

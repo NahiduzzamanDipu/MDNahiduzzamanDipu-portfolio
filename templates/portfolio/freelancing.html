@@ -77,6 +77,7 @@
       {% for p in projects %}{% include "portfolio/partials/freelance_project.html" %}{% endfor %}
       {# Fills the end of the last row; site script hides it when the row is already full. #}
       <li class="fl-card fl-card--yours" data-yours>
+        {% if yours_art %}<div class="fl-yours__art">{% for a in yours_art %}<figure class="fl-yours__shot fl-yours__shot--{{ forloop.counter }}"><img src="{{ a.src }}" alt="{{ a.alt }}" width="{{ a.w }}" height="{{ a.h }}" loading="lazy" decoding="async"></figure>{% endfor %}</div>{% endif %}
         <p class="fl-card__name">Your project <em>could be next.</em></p>
         <a class="btn" href="#start">Start a Project {% icon "arrow-right" 16 %}</a>
       </li>
