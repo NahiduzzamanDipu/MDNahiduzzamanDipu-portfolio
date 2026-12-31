@@ -5,13 +5,19 @@ name = "mdnahiduzzaman-dipu"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-11-01"
 
+# Emails (contact form, inquiries, review confirmations, admin password resets) are sent from the
+# website's own domain, verified in Resend (DKIM resend._domainkey, MX + SPF on send.). Replies go to
+# the visitor (Reply-To) or to CONTACT_TO, never to this no-reply address.
+[vars]
+CONTACT_FROM = "MD Nahiduzzaman Dipu <noreply@mdnahiduzzamandipu.top>"
+
 # Secrets are NOT set here. Add them in the dashboard
 # (Workers & Pages → mdnahiduzzaman-dipu → Settings → Variables and Secrets)
 # or with:  npx wrangler pages secret put RESEND_API_KEY --project-name mdnahiduzzaman-dipu
 #
 #   RESEND_API_KEY        required for the contact form
 #   CONTACT_TO            optional (defaults to mdnahiduzzamandipu@gmail.com)
-#   CONTACT_FROM          optional (defaults to onboarding@resend.dev; needs a verified domain to change)
+#   CONTACT_FROM          set in [vars] above (sender on the verified domain)
 #   TURNSTILE_SECRET_KEY  optional
 
 # Contact form: per-IP rate limit (5 messages / 10 minutes) and duplicate blocking, stored in Workers KV.

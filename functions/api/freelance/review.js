@@ -111,7 +111,7 @@ export async function onRequest({ request, env }) {
   await kv.put(emailKey, id);
 
   const link = `${origin}/api/freelance/verify?id=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`;
-  const sent = await sendEmail(env, { to: data.email, idempotencyKey: `review-verify-${id}`, ...verifyEmail(record, link) });
+  const sent = await sendEmail(env, { to: data.email, replyTo: owner(env), idempotencyKey: `review-verify-${id}`, ...verifyEmail(record, link) });
   if (sent.ok) {
     record.verify_sent = true;
     await kv.put(`review:${id}`, JSON.stringify(record));
