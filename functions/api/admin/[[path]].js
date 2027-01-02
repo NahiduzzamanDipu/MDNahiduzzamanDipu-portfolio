@@ -580,7 +580,12 @@ async function publish(request, env, me) {
     body: JSON.stringify({ ref: "main", inputs: { publish_id: String(id) } }),
   }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
   if (!r.ok) {
-    const detail = (await r.text()).slice(0, 300);
+    // Diagnose without revealing the token: its kind (from the public prefix) and what GitHub says it needs.
+    const t = String(env.GITHUB_TOKEN).trim();
+    const kind = t.startsWith("github_pat_") ? "fine-grained token" : t.startsWith("ghp_") ? "classic token"
+      : `unrecognised token (${t.length} chars${t !== env.GITHUB_TOKEN ? ", has extra spaces" : ""})`;
+    const needs = r.headers?.get?.("x-accepted-github-permissions");
+    const detail = `[${kind}${needs ? `; GitHub needs: ${needs}` : ""}] ` + (await r.text()).slice(0, 300);
     await db.prepare("UPDATE cms_publish SET status = 'failed', finished_at = ?, detail = ? WHERE id = ?").bind(nowIso(), `GitHub ${r.status}: ${detail}`, id).run();
     await audit(db, { user: me.user, action: "publish.failed", detail: `GitHub ${r.status}`, ip: clientIp(request) });
     return json(502, { ok: false, message: `GitHub refused the publish request (${r.status}). Check the GITHUB_TOKEN permissions.` });
