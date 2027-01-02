@@ -180,7 +180,7 @@
     {% if more %}
       <div class="archive reveal">
         <h3 class="archive__head"><span class="eyebrow eyebrow--rule">More work</span></h3>
-        <ol class="index">
+        <ol class="index" id="more-work" data-archive-list>
           {% for p in more %}
             <li class="index__row {% if p.placeholder %}is-placeholder{% endif %}">
               <a href="{{ p.get_absolute_url }}" class="index__link">
@@ -196,6 +196,12 @@
             </li>
           {% endfor %}
         </ol>
+        {# The site script shows the first 8 rows and this button; without JavaScript the whole list stays visible. #}
+        {% if more|length > 8 %}
+          <div class="archive__more" data-archive-more hidden>
+            <button type="button" class="btn" aria-controls="more-work" aria-expanded="false" data-archive-toggle>Show all {{ more|length }} projects <span aria-hidden="true">↓</span></button>
+          </div>
+        {% endif %}
       </div>
     {% endif %}
   </div>

@@ -468,3 +468,10 @@
   .form__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
+
+/* "More work": the first 8 rows, then a Show all button (static/js/site.js) */
+.index__row[hidden] { display: none; }
+.index__row.is-entering { animation: rise .5s var(--ease-out) both; }
+.archive__more { display: flex; justify-content: center; margin-top: clamp(24px, 3.5vw, 40px); }
+.archive__more .btn span { display: inline-block; margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .index__row.is-entering { animation: none; } }

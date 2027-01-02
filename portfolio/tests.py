@@ -590,7 +590,8 @@ class RedesignTests(Base):
         self.assertIn('alt="CitizenCare police view listing incident reports', html)
         self.assertRegex(html, r'srcset="[^"]*landing-800\.webp 800w, [^"]*landing-1600\.webp 1600w"')
         self.assertIn('width="3360" height="1890"', html)
-        self.assertRegex(html, r'property="og:image" content="https://example\.pages\.dev/static/img/projects/citizencare/landing-1600')
+        # gallery[0] is the project cover (project_catalog_2027); the screenshots follow it.
+        self.assertRegex(html, r'property="og:image" content="https://example\.pages\.dev/static/img/projects/citizencare/cover-1600')
         data = json.loads(r.context["json_ld"])["@graph"][1]
         self.assertEqual(data["@type"], "SoftwareSourceCode")
         self.assertEqual(data["codeRepository"], "https://github.com/NahiduzzamanDipu/CitizenCare")

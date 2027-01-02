@@ -124,6 +124,30 @@
     reveals.forEach(function (n) { n.classList.add("is-in"); });
   }
 
+  /* ---------------------------------------------------------- "More work": first 8 rows, then Show all */
+  (function () {
+    var list = $("[data-archive-list]"), toggle = $("[data-archive-toggle]");
+    if (!list || !toggle) return;
+    var rows = $$(".index__row", list), LIMIT = 8, open = false;
+    function paint(animate) {
+      rows.forEach(function (row, i) {
+        var show = open || i < LIMIT;
+        row.classList.toggle("is-entering", Boolean(show && row.hidden && animate && !reduced));
+        row.hidden = !show;
+      });
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.innerHTML = open ? 'Show fewer <span aria-hidden="true">↑</span>'
+        : "Show all " + rows.length + ' projects <span aria-hidden="true">↓</span>';
+    }
+    toggle.closest("[data-archive-more]").hidden = false;
+    paint(false);
+    toggle.addEventListener("click", function () {
+      open = !open;
+      paint(true);
+      if (!open && list.getBoundingClientRect().top < 0) list.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
+  })();
+
   /* ---------------------------------------------------------- expertise: skill evidence + project lens */
   var caps = $("[data-caps]");
   if (caps) {
