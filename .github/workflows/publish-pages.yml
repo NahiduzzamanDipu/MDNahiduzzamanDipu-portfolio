@@ -28,22 +28,54 @@ on:
         description: "Admin publish request id (set by the admin panel)"
         required: false
         default: ""
+  # The admin Publish button queues a request in D1; this picks it up (no GitHub token needed).
+  # GitHub runs scheduled workflows late at busy times, so a queued publish can wait 5-15 minutes.
+  schedule:
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: read
-
-concurrency:
-  group: deploy-pages
-  cancel-in-progress: false
 
 env:
   SITE_URL: https://mdnahiduzzamandipu.top
   PAGES_PROJECT: mdnahiduzzaman-dipu
 
 jobs:
+  # Scheduled runs only: is there a queued admin publish request? (A cheap D1 query; nothing else runs if not.)
+  queue:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      id: ${{ steps.q.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4   # wrangler.toml names the D1 database
+        with:
+          sparse-checkout: wrangler.toml
+          sparse-checkout-cone-mode: false
+
+      - name: Look for a queued publish request
+        id: q
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::notice::No Cloudflare secrets."; exit 0; }
+          out=$(npx -y wrangler@4 d1 execute portfolio --remote --json --command \
+            "SELECT id FROM cms_publish WHERE status = 'requested' ORDER BY id LIMIT 1")
+          id=$(echo "$out" | jq -r '.[0].results[0].id // empty')
+          echo "Queued request: ${id:-none}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   deploy:
+    needs: queue
+    # Pushes and manual runs always; scheduled runs only when a request is queued.
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.queue.outputs.id != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: deploy-pages
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
@@ -91,7 +123,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PUBLISH_ID: ${{ github.event.inputs.publish_id }}
+          PUBLISH_ID: ${{ github.event.inputs.publish_id || needs.queue.outputs.id }}
         run: python tools/publish.py --commit "$GITHUB_SHA" ${PUBLISH_ID:+--publish-id "$PUBLISH_ID"}
 
       - name: Check the live site

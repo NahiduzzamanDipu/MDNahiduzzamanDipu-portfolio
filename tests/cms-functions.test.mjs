@@ -93,7 +93,8 @@ test("editing validates against the Django field definitions and marks the site 
   assert.deepEqual(r.item.roles, ["Developer", "ML Engineer"]);
   const pub = await j(call("publish", { cookie }));
   assert.equal(pub.pending, true);
-  assert.equal(pub.configured, false);
+  assert.equal(pub.configured, true);
+  assert.equal(pub.instant, false);
   const audit = env.DB.raw.prepare("SELECT detail FROM audit_log WHERE action = 'content.updated'").get();
   assert.match(audit.detail, /headline/);
   // choices, slugs, links
@@ -162,6 +163,29 @@ test("publish asks GitHub to run the workflow when connected, one at a time", as
   assert.match(fetched[0].url, /actions\/workflows\/publish-pages\.yml\/dispatches$/);
   assert.equal(JSON.parse(fetched[0].init.body).inputs.publish_id, String(r.id));
   assert.equal((await call("publish", { method: "POST", cookie })).status, 409);
+});
+
+test("publish without a GitHub token queues the request for the scheduled workflow", async () => {
+  delete env.GITHUB_TOKEN;
+  const cookie = await login();
+  const r = await j(call("publish", { method: "POST", cookie }));
+  assert.equal(r.ok, true, r.message);
+  assert.equal(r.queued, true);
+  assert.equal(fetched.length, 0);
+  assert.equal(env.DB.raw.prepare("SELECT status FROM cms_publish WHERE id = ?").get(r.id).status, "requested");
+  assert.equal((await call("publish", { method: "POST", cookie })).status, 409);
+});
+
+test("publish stays queued when GitHub refuses the token", async () => {
+  env.GITHUB_TOKEN = "github_pat_test";
+  globalThis.fetch = async () => new Response("{}", { status: 403 });
+  const cookie = await login();
+  const r = await j(call("publish", { method: "POST", cookie }));
+  assert.equal(r.ok, true, r.message);
+  assert.equal(r.queued, true);
+  const row = env.DB.raw.prepare("SELECT status, detail FROM cms_publish WHERE id = ?").get(r.id);
+  assert.equal(row.status, "requested");
+  assert.match(row.detail, /GitHub 403/);
 });
 
 test("maintenance mode: owner switch, public pages answer 503, admin keeps working", async () => {

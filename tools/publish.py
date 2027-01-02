@@ -128,7 +128,11 @@ def main():
         d1_sql(f"INSERT INTO cms_state (key, value, updated_at) VALUES ('last_publish', '{started}', '{started}') "
                f"ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;"
                + (f"\nUPDATE cms_publish SET status = 'done', finished_at = '{datetime.now(timezone.utc).isoformat()}' WHERE id = {int(args.publish_id)};"
-                  if args.publish_id else ""))
+                  if args.publish_id else "")
+               # Requests queued before this publish started are covered by it (e.g. a push published them).
+               + f"\nUPDATE cms_publish SET status = 'done', finished_at = '{datetime.now(timezone.utc).isoformat()}', "
+                 f"detail = 'Included in a publish started at {started[:19]}Z' "
+                 f"WHERE status = 'requested' AND requested_at < '{started[:23]}';")
         print("Published.")
     except BaseException:
         if args.publish_id:

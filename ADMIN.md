@@ -78,14 +78,21 @@ python tools/publish.py
 **Never deploy with `build_site` from a fresh checkout any more** — that would replace your admin edits
 with the repository's starting content (the edits stay safe in D1 and come back at the next publish).
 
-**One-click Publish from the panel** (one-time setup, done by you):
+**Publish from the panel.** The button queues a request in D1 (table `cms_publish`). The workflow
+`.github/workflows/publish-pages.yml` checks the queue every 5 minutes on a schedule and publishes with
+the Cloudflare key it already has, so no GitHub token is needed. GitHub often runs scheduled workflows
+late, so a queued publish usually starts within 5-15 minutes. Any publish (a push, or `tools/publish.py`)
+also marks older queued requests as done. GitHub pauses scheduled workflows after 60 days without
+repository activity: re-enable it under Actions if publishing stops.
 
-1. Cloudflare → My Profile → API Tokens → Create a custom token with *Account → Cloudflare Pages: Edit*,
-   *Account → D1: Edit*, *Account → Workers KV Storage: Read*. In GitHub → repository → Settings →
-   Secrets and variables → Actions, add it as `CLOUDFLARE_API_TOKEN`, plus `CLOUDFLARE_ACCOUNT_ID`.
-2. GitHub → Settings → Developer settings → Fine-grained tokens → for this repository only, permission
-   *Actions: Read and write*. Add it to Cloudflare Pages as a secret:
-   `npx.cmd wrangler pages secret put GITHUB_TOKEN --project-name mdnahiduzzaman-dipu`
+One-time setup: Cloudflare → My Profile → API Tokens → Create a custom token with *Account → Cloudflare
+Pages: Edit*, *Account → D1: Edit*, *Account → Workers KV Storage: Read*. In GitHub → repository →
+Settings → Secrets and variables → Actions, add it as `CLOUDFLARE_API_TOKEN`, plus `CLOUDFLARE_ACCOUNT_ID`.
+
+Optional, for an immediate start: a fine-grained GitHub token for this repository with *Repository
+permissions → Actions: Read and write*, saved as the Pages secret `GITHUB_TOKEN`
+(`npx.cmd wrangler pages secret put GITHUB_TOKEN --project-name mdnahiduzzaman-dipu`). If GitHub refuses it,
+the request simply stays queued.
 
 ### Content tools
 
@@ -177,7 +184,7 @@ npx wrangler d1 migrations apply portfolio --remote
 | `CONTACT_TO`, `CONTACT_FROM` | Pages variables (optional) | Recipient / sender |
 | `FREELANCE`, `CONTACT_RATE_LIMIT` | `wrangler.toml` (KV) | Freelancing data, contact rate limit |
 | `CMS_MEDIA` | `wrangler.toml` (KV) | Media library files and the maintenance switch |
-| `GITHUB_TOKEN` | Pages secret (optional) | Lets the Publish button start the GitHub workflow |
+| `GITHUB_TOKEN` | Pages secret (optional) | Optional: lets the Publish button start the workflow at once instead of waiting for the 5-minute queue check |
 | `GITHUB_REPO` | Pages variable (optional) | Defaults to NahiduzzamanDipu/MDNahiduzzamanDipu-portfolio |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions secrets | Let the workflow export D1 and deploy |
 

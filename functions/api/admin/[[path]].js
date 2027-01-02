@@ -562,36 +562,34 @@ async function publish(request, env, me) {
   const db = env.DB;
   const state = Object.fromEntries(((await db.prepare("SELECT key, value, updated_at FROM cms_state").all()).results || []).map((r) => [r.key, r]));
   const recent = (await db.prepare("SELECT * FROM cms_publish ORDER BY id DESC LIMIT 10").all()).results || [];
-  const stale = Date.now() - 40 * 60 * 1000;
+  const stale = Date.now() - 90 * 60 * 1000; // the scheduled check can run late
   for (const r of recent) if (["requested", "running"].includes(r.status) && Date.parse(r.requested_at) < stale) r.status = "failed";
   const lastChange = state.last_change?.updated_at || null;
   const lastPublish = state.last_publish?.value || null;
-  const info = { configured: Boolean(env.GITHUB_TOKEN), last_change: lastChange, last_change_summary: state.last_change?.value || "",
+  const info = { configured: true, instant: Boolean(env.GITHUB_TOKEN), last_change: lastChange, last_change_summary: state.last_change?.value || "",
                  last_publish: lastPublish, pending: Boolean(lastChange && (!lastPublish || lastChange > lastPublish)), recent };
   if (request.method === "GET") return json(200, { ok: true, ...info });
   if (request.method !== "POST") return json(405, { ok: false });
-  if (!env.GITHUB_TOKEN) return json(503, { ok: false, ...info, message: "Publishing from the panel isn't connected yet (GITHUB_TOKEN). Ask for the one-time setup, or run: python tools/publish.py" });
-  if (recent.some((r) => ["requested", "running"].includes(r.status))) return json(409, { ok: false, ...info, message: "A publish is already running. It usually takes 3–5 minutes." });
+  if (recent.some((r) => ["requested", "running"].includes(r.status))) return json(409, { ok: false, ...info, message: "A publish is already queued or running. The site updates when it finishes." });
+  // The request is queued in D1. A scheduled GitHub workflow (every 5 minutes) picks it up with the
+  // Cloudflare key it already has, so no GitHub token is needed. If a working GITHUB_TOKEN is set,
+  // the workflow is also started straight away; if GitHub refuses, the queue still publishes it.
   const row = await db.prepare("INSERT INTO cms_publish (requested_at, requested_by, source) VALUES (?, ?, 'admin')").bind(nowIso(), me.user.email).run();
   const id = row.meta.last_row_id;
-  const r = await fetch(`https://api.github.com/repos/${REPO(env)}/actions/workflows/publish-pages.yml/dispatches`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "portfolio-admin", "X-GitHub-Api-Version": "2022-11-28" },
-    body: JSON.stringify({ ref: "main", inputs: { publish_id: String(id) } }),
-  }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
-  if (!r.ok) {
-    // Diagnose without revealing the token: its kind (from the public prefix) and what GitHub says it needs.
-    const t = String(env.GITHUB_TOKEN).trim();
-    const kind = t.startsWith("github_pat_") ? "fine-grained token" : t.startsWith("ghp_") ? "classic token"
-      : `unrecognised token (${t.length} chars${t !== env.GITHUB_TOKEN ? ", has extra spaces" : ""})`;
-    const needs = r.headers?.get?.("x-accepted-github-permissions");
-    const detail = `[${kind}${needs ? `; GitHub needs: ${needs}` : ""}] ` + (await r.text()).slice(0, 300);
-    await db.prepare("UPDATE cms_publish SET status = 'failed', finished_at = ?, detail = ? WHERE id = ?").bind(nowIso(), `GitHub ${r.status}: ${detail}`, id).run();
-    await audit(db, { user: me.user, action: "publish.failed", detail: `GitHub ${r.status}`, ip: clientIp(request) });
-    return json(502, { ok: false, message: `GitHub refused the publish request (${r.status}). Check the GITHUB_TOKEN permissions.` });
+  let started = false;
+  if (env.GITHUB_TOKEN) {
+    const r = await fetch(`https://api.github.com/repos/${REPO(env)}/actions/workflows/publish-pages.yml/dispatches`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "portfolio-admin", "X-GitHub-Api-Version": "2022-11-28" },
+      body: JSON.stringify({ ref: "main", inputs: { publish_id: String(id) } }),
+    }).catch(() => ({ ok: false, status: 0 }));
+    started = r.ok;
+    if (!r.ok) await db.prepare("UPDATE cms_publish SET detail = ? WHERE id = ?").bind(`Queued (direct start refused: GitHub ${r.status})`, id).run();
   }
-  await audit(db, { user: me.user, action: "publish.requested", target: `#${id}`, ip: clientIp(request) });
-  return json(200, { ok: true, id, message: "Publishing started. The site updates in about 3–5 minutes." });
+  await audit(db, { user: me.user, action: "publish.requested", target: `#${id}`, detail: started ? "started" : "queued", ip: clientIp(request) });
+  return json(200, { ok: true, id, queued: !started, message: started
+    ? "Publishing started. The site updates in about 3–5 minutes."
+    : "Publish queued. It starts within about 5–15 minutes, then takes 3–5 minutes." });
 }
 
 /* ------------------------------------------------------------------ site visibility (instant, no publish) */
