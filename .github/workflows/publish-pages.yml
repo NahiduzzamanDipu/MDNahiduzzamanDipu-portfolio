@@ -31,7 +31,7 @@ on:
   # The admin Publish button queues a request in D1; this picks it up (no GitHub token needed).
   # GitHub runs scheduled workflows late at busy times, so a queued publish can wait 5-15 minutes.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"   # off the busy minutes GitHub drops first
 
 permissions:
   contents: read
