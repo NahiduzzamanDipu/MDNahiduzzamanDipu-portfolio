@@ -1299,3 +1299,30 @@ class CmsSchemaTests(Base):
         saved = json.loads((Path(settings.BASE_DIR) / "functions-lib" / "cms-schema.json").read_text(encoding="utf-8"))
         current = json.loads(json.dumps({m.__name__: describe(m) for m in EDITABLE}, ensure_ascii=False))
         self.assertEqual(saved, current, "functions-lib/cms-schema.json is out of date: run python manage.py export_cms_schema")
+
+
+class SecurityHeaderTests(Base):
+    """The Content-Security-Policy must allow the analytics the pages really load, and nothing more."""
+
+    def headers_for(self, pages):
+        from portfolio.management.commands.build_site import Command
+        return Command().headers(pages)
+
+    def test_google_analytics_is_allowed_when_a_page_loads_its_tag(self):
+        # The ID can come from Website Settings (D1), not only the environment.
+        page = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST123"></script>'
+        csp = self.headers_for({"index.html": page})
+        self.assertIn("https://www.googletagmanager.com", csp)
+        self.assertRegex(csp, r"connect-src [^;]*https://www\.google\.com")
+        self.assertRegex(csp, r"connect-src [^;]*https://\*\.google-analytics\.com")
+
+    def test_google_is_not_allowed_without_the_tag(self):
+        with self.settings(GA4_MEASUREMENT_ID=""):
+            csp = self.headers_for({"index.html": "<p>No analytics</p>"})
+        self.assertNotIn("googletagmanager", csp)
+        self.assertNotIn("https://www.google.com", csp)
+
+    def test_cloudflare_web_analytics_beacon_is_allowed(self):
+        csp = self.headers_for({"index.html": "<p>Hi</p>"})
+        self.assertRegex(csp, r"script-src [^;]*https://static\.cloudflareinsights\.com")
+        self.assertRegex(csp, r"connect-src [^;]*https://cloudflareinsights\.com")

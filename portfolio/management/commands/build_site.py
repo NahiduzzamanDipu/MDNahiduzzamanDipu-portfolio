@@ -214,10 +214,17 @@ class Command(BaseCommand):
         frame = []
         if site_assets.intro_video():
             frame.append("https://www.youtube-nocookie.com")
-        if settings.GA4_MEASUREMENT_ID:
+        # Google Analytics: allowed when a page actually loads the tag. The ID can come from the environment
+        # or from Website Settings in the admin, so look at the rendered pages rather than one setting.
+        # GA4 also sends hits to www.google.com/g/collect.
+        if settings.GA4_MEASUREMENT_ID or any("googletagmanager.com/gtag/js" in c for c in pages.values()):
             script.append("https://www.googletagmanager.com")
-            connect += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com"]
-            img += ["https://*.google-analytics.com", "https://www.googletagmanager.com"]
+            connect += ["https://*.google-analytics.com", "https://*.analytics.google.com",
+                        "https://www.googletagmanager.com", "https://www.google.com"]
+            img += ["https://*.google-analytics.com", "https://www.googletagmanager.com", "https://www.google.com"]
+        # Cloudflare Web Analytics: Cloudflare injects its beacon on the custom domain by itself.
+        script.append("https://static.cloudflareinsights.com")
+        connect.append("https://cloudflareinsights.com")
         if settings.TURNSTILE_SITE_KEY:
             script.append("https://challenges.cloudflare.com")
             frame.append("https://challenges.cloudflare.com")
